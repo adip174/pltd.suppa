@@ -334,7 +334,7 @@
           <!-- Loading Overlay 3D -->
           <div id="viewer-loading" class="hidden absolute inset-0 z-20 bg-[#E5E7EB] flex flex-col items-center justify-center gap-2 text-[#0B1F3A]">
             <div class="w-9 h-9 border-4 border-[#D1D5DB] border-t-[#EA580C] rounded-full animate-spin"></div>
-            <p class="text-xs font-bold tracking-wide">Memuat Model 3D...</p>
+            <p id="viewer-loading-text" class="text-xs font-bold tracking-wide">Memuat Model 3D...</p>
           </div>
 
           <!-- FLOATING CONTROL DOCK (SOLID NAVY #0B1F3A + AKTIF ORANGE #EA580C) -->
@@ -984,7 +984,62 @@
       bannerImageRemoved: false,
       pendingEq3DFile: null,
       eqFileRemoved: false,
-      confirmResolver: null
+      confirmResolver: null,
+      adminDashboardFresh: false
+    };
+
+    // =========================================================================
+    // 2B. INDEXEDDB PERSISTENT CACHE (MODEL 3D .GLB & GAMBAR BANNER)
+    // =========================================================================
+    const AssetCache = {
+      dbPromise: null,
+      open() {
+        if (this.dbPromise) return this.dbPromise;
+        this.dbPromise = new Promise(resolve => {
+          try {
+            const req = indexedDB.open('pltd_suppa_assets_v1', 1);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains('assets')) {
+                db.createObjectStore('assets');
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+          } catch (e) {
+            resolve(null);
+          }
+        });
+        return this.dbPromise;
+      },
+      async get(key) {
+        const db = await this.open();
+        if (!db) return null;
+        return new Promise(resolve => {
+          try {
+            const tx = db.transaction('assets', 'readonly');
+            const req = tx.objectStore('assets').get(key);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          } catch (e) {
+            resolve(null);
+          }
+        });
+      },
+      async set(key, val) {
+        const db = await this.open();
+        if (!db) return;
+        return new Promise(resolve => {
+          try {
+            const tx = db.transaction('assets', 'readwrite');
+            tx.objectStore('assets').put(val, key);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch (e) {
+            resolve();
+          }
+        });
+      }
     };
 
     function isDemoMode() {
@@ -1251,12 +1306,16 @@
       loadCatalogFromCache();
       renderHome();
 
-      // 2. Pulihkan & verifikasi sesi Admin dari cache PC (localStorage)
-      await restoreAdminSession();
-      renderAuthUI();
-
-      // 3. Sinkronisasi data terbaru dari server GAS
-      await refreshPublicCatalog(true);
+      // 2. Pulihkan sesi & sinkronisasi katalog secara PARALEL (lebih cepat)
+      const savedSession = getSavedSession();
+      if (savedSession) {
+        state.session = savedSession;
+        renderAuthUI();
+      }
+      await Promise.all([
+        restoreAdminSession().then(() => renderAuthUI()),
+        refreshPublicCatalog(true)
+      ]);
     });
 
     function getSavedSession() {
@@ -1457,33 +1516,31 @@
       const slides = getActiveBannerSlides();
       if (state.bannerIndex >= slides.length) state.bannerIndex = 0;
 
-      // Preload seluruh gambar banner aktif agar perpindahan slideshow langsung tampil mulus
-      slides.forEach(b => {
-        if (b.drive_image_id && !b.drive_image_id.startsWith('data:') && !state.bannerImageCache[b.drive_image_id] && !isDemoMode()) {
-          fetchBannerImageFromGAS(b.drive_image_id);
-        }
-      });
-
       track.innerHTML = slides.map(b => {
         const hasImg = Boolean(b.drive_image_id);
-        const cachedImgUrl = b.drive_image_id && b.drive_image_id.startsWith('data:')
-          ? b.drive_image_id
-          : state.bannerImageCache[b.drive_image_id];
-
-        if (hasImg && cachedImgUrl) {
+        if (hasImg) {
           const imgPos = resolveBannerImagePos(b);
+          let imgSrc = '';
+          if (b.drive_image_id.startsWith('data:')) {
+            imgSrc = b.drive_image_id;
+          } else if (state.bannerImageCache[b.drive_image_id]) {
+            imgSrc = state.bannerImageCache[b.drive_image_id];
+          } else {
+            // Muat langsung dari CDN Google Drive (jauh lebih cepat daripada Base64 GAS)
+            imgSrc = `https://lh3.googleusercontent.com/d/${encodeURIComponent(b.drive_image_id)}=w1600`;
+          }
           return `
             <div class="w-full h-full shrink-0 relative bg-[#0B1F3A] overflow-hidden">
-              <img src="${cachedImgUrl}" alt="Banner PLTD Suppa" class="w-full h-full object-cover" style="object-position: center ${imgPos}%;" draggable="false" />
-            </div>
-          `;
-        }
-
-        if (hasImg && !cachedImgUrl) {
-          return `
-            <div class="w-full h-full shrink-0 flex flex-col items-center justify-center gap-2 bg-[#0B1F3A] text-white/80">
-              <div class="w-7 h-7 border-3 border-white/25 border-t-[#EA580C] rounded-full animate-spin"></div>
-              <span class="text-[11px] font-medium">Memuat gambar banner...</span>
+              <img
+                src="${imgSrc}"
+                alt="Banner PLTD Suppa"
+                loading="eager"
+                decoding="async"
+                class="w-full h-full object-cover"
+                style="object-position: center ${imgPos}%;"
+                draggable="false"
+                onerror="handleBannerImgError(this, '${escapeAttr(b.drive_image_id)}')"
+              />
             </div>
           `;
         }
@@ -1514,6 +1571,25 @@
       updateBannerSlidePosition();
     }
 
+    async function handleBannerImgError(imgEl, fileId) {
+      if (!fileId || fileId.startsWith('data:') || imgEl.dataset.fallbackDone === '1') return;
+      imgEl.dataset.fallbackDone = '1';
+
+      // 1. Cek IndexedDB terlebih dahulu (instan)
+      const cached = await AssetCache.get('banner_' + fileId);
+      if (cached) {
+        state.bannerImageCache[fileId] = cached;
+        imgEl.src = cached;
+        return;
+      }
+
+      // 2. Fallback terakhir via GAS (otomatis menyetel izin CDN untuk kunjungan berikutnya)
+      const dataUrl = await fetchBannerImageFromGAS(fileId);
+      if (dataUrl) {
+        imgEl.src = dataUrl;
+      }
+    }
+
     function updateBannerSlidePosition() {
       const track = document.getElementById('hero-slides-track');
       const dots = document.getElementById('hero-dots');
@@ -1528,19 +1604,23 @@
     }
 
     async function fetchBannerImageFromGAS(fileId) {
-      if (!fileId || state.bannerImageCache[fileId] || state.bannerImageLoading.has(fileId)) return;
+      if (!fileId || isDemoMode()) return null;
+      if (state.bannerImageCache[fileId]) return state.bannerImageCache[fileId];
+      if (state.bannerImageLoading.has(fileId)) return null;
       state.bannerImageLoading.add(fileId);
       try {
         const res = await apiGet({ action: 'getImage', fileId });
         if (res && res.success && res.dataUrl) {
           state.bannerImageCache[fileId] = res.dataUrl;
-          if (state.view === 'home') renderHeroCarousel();
+          AssetCache.set('banner_' + fileId, res.dataUrl);
+          return res.dataUrl;
         }
       } catch (e) {
         // Abaikan jika gagal sementara
       } finally {
         state.bannerImageLoading.delete(fileId);
       }
+      return null;
     }
 
     function prevBannerSlide() {
@@ -2015,80 +2095,6 @@
         { light: rimLight, base: 0.35 },
         { light: bottomFill, base: 0.15 }
       ];
-      boxPanels.forEach(p => {
-        const mesh = new THREE.Mesh(
-          new THREE.BoxGeometry(p.size[0], p.size[1], p.size[2]),
-          new THREE.MeshBasicMaterial({ color: p.color })
-        );
-        mesh.position.set(p.pos[0], p.pos[1], p.pos[2]);
-        envScene.add(mesh);
-      });
-
-      const envRT = pmremGenerator.fromScene(envScene, 0.04);
-      pmremGenerator.dispose();
-      return envRT.texture;
-    }
-
-    function init3DScene() {
-      if (viewer3D.initialized) return;
-      const container = document.getElementById('viewer-canvas-wrap');
-      const width = container.clientWidth || 800;
-      const height = container.clientHeight || 440;
-
-      viewer3D.scene = new THREE.Scene();
-      viewer3D.scene.background = new THREE.Color(0xE5E7EB);
-
-      viewer3D.camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
-      viewer3D.camera.position.copy(viewer3D.defaultCamPos);
-
-      viewer3D.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-      viewer3D.renderer.setSize(width, height);
-      viewer3D.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      viewer3D.renderer.outputEncoding = THREE.sRGBEncoding;
-      viewer3D.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      viewer3D.renderer.toneMappingExposure = 1.25;
-      viewer3D.renderer.physicallyCorrectLights = false;
-      viewer3D.renderer.shadowMap.enabled = true;
-      viewer3D.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      container.appendChild(viewer3D.renderer.domElement);
-
-      // Studio Environment Map agar material metalik PBR pada .glb terang & jelas
-      viewer3D.scene.environment = createStudioEnvironmentMap(viewer3D.renderer);
-
-      // Pencahayaan Studio Multi-Arah (Terang Merata)
-      const ambientLight = new THREE.AmbientLight(0xffffff, 0.9);
-      viewer3D.scene.add(ambientLight);
-
-      const hemiLight = new THREE.HemisphereLight(0xffffff, 0xd1d5db, 1.15);
-      hemiLight.position.set(0, 12, 0);
-      viewer3D.scene.add(hemiLight);
-
-      const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
-      keyLight.position.set(7, 11, 8);
-      keyLight.castShadow = true;
-      viewer3D.scene.add(keyLight);
-
-      const fillLight = new THREE.DirectionalLight(0xf8fafc, 0.95);
-      fillLight.position.set(-8, 6, 5);
-      viewer3D.scene.add(fillLight);
-
-      const rimLight = new THREE.DirectionalLight(0xe0ecff, 0.85);
-      rimLight.position.set(0, 7, -9);
-      viewer3D.scene.add(rimLight);
-
-      const bottomFill = new THREE.DirectionalLight(0xffffff, 0.45);
-      bottomFill.position.set(0, -6, 0);
-      viewer3D.scene.add(bottomFill);
-
-      // Simpan referensi lampu untuk pengaturan toggle pencahayaan
-      viewer3D.lights = [
-        { light: ambientLight, base: 0.9 },
-        { light: hemiLight, base: 1.15 },
-        { light: keyLight, base: 1.35 },
-        { light: fillLight, base: 0.95 },
-        { light: rimLight, base: 0.85 },
-        { light: bottomFill, base: 0.45 }
-      ];
 
       // Grid Lantai Netral
       const gridHelper = new THREE.GridHelper(12, 24, 0x9CA3AF, 0xCBD5E1);
@@ -2137,6 +2143,7 @@
       setTimeout(resize3DViewer, 50);
 
       const loadingEl = document.getElementById('viewer-loading');
+      const loadingText = document.getElementById('viewer-loading-text');
       viewer3D.xrayEnabled = false;
       update3DControlsUI();
 
@@ -2147,23 +2154,41 @@
       }
 
       if (eq.drive_file_id) {
+        if (loadingText) loadingText.textContent = 'Memuat Model 3D...';
         loadingEl.classList.remove('hidden');
         try {
+          // 1. Cek RAM cache
           let arrayBuffer = state.modelCache[eq.drive_file_id];
+
+          // 2. Cek IndexedDB persistent cache (instan meski halaman di-refresh)
+          if (!arrayBuffer && !eq.drive_file_id.startsWith('data:')) {
+            const cachedBuf = await AssetCache.get('model_' + eq.drive_file_id);
+            if (cachedBuf) {
+              arrayBuffer = cachedBuf;
+              state.modelCache[eq.drive_file_id] = arrayBuffer;
+            }
+          }
+
+          // 3. Unduh dari server GAS hanya jika belum ada di cache
           if (!arrayBuffer) {
             if (eq.drive_file_id.startsWith('data:')) {
               const base64 = eq.drive_file_id.split(',')[1];
-              arrayBuffer = base64ToArrayBuffer(base64);
+              arrayBuffer = await base64ToArrayBufferAsync(base64);
             } else if (!isDemoMode()) {
+              if (loadingText) loadingText.textContent = 'Mengunduh Model 3D (akan tersimpan di cache)...';
               const res = await apiGet({ action: 'getModel', fileId: eq.drive_file_id });
               if (!res.success || !res.base64) throw new Error(res.error || 'Gagal memuat file 3D.');
-              arrayBuffer = base64ToArrayBuffer(res.base64);
+              if (loadingText) loadingText.textContent = 'Memproses Geometri 3D...';
+              arrayBuffer = await base64ToArrayBufferAsync(res.base64);
+              // Simpan permanen di IndexedDB agar kunjungan berikutnya instan
+              AssetCache.set('model_' + eq.drive_file_id, arrayBuffer.slice(0));
             }
             if (arrayBuffer) state.modelCache[eq.drive_file_id] = arrayBuffer;
           }
 
           if (arrayBuffer) {
-            await loadGLBFromArrayBuffer(arrayBuffer);
+            // Gunakan salinan buffer agar cache tidak ter-detach oleh GLTFLoader
+            await loadGLBFromArrayBuffer(arrayBuffer.slice(0));
             loadingEl.classList.add('hidden');
             return;
           }
@@ -2476,6 +2501,15 @@
 
         state.session = res.session;
         localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(res.session));
+
+        // Langsung isi data Dashboard dari respons login (tanpa 3 request tambahan!)
+        if (res.dashboard) {
+          state.adminBanners = res.dashboard.banners || [];
+          state.adminEquipment = res.dashboard.equipment || [];
+          state.adminUsers = res.dashboard.admins || [];
+          state.adminDashboardFresh = true;
+        }
+
         closeModal('modal-login');
         renderAuthUI();
         showToast(`Selamat datang, ${res.session.username}!`, 'success');
@@ -2526,14 +2560,47 @@
 
     async function loadAdminDashboardData() {
       renderAuthUI();
+
+      // Jika data baru saja diterima dari respons login, langsung render tanpa tunggu server
+      if (state.adminDashboardFresh) {
+        state.adminDashboardFresh = false;
+        renderAdminBannersList();
+        renderAdminEquipmentTable();
+        if (state.session && state.session.role === 'superadmin') {
+          renderAdminUsersTable();
+        }
+        return;
+      }
+
+      // Render data yang sudah ada di memori terlebih dahulu agar UI langsung tampil
+      if (state.adminBanners.length || state.adminEquipment.length) {
+        renderAdminBannersList();
+        renderAdminEquipmentTable();
+        if (state.session && state.session.role === 'superadmin') renderAdminUsersTable();
+      }
+
       try {
+        // Cukup 1x request gabungan ke GAS (3x lebih cepat daripada 3 request terpisah)
+        const dashRes = await apiPost({ action: 'getAdminDashboard' });
+        if (dashRes && dashRes.success && dashRes.data) {
+          state.adminBanners = dashRes.data.banners || [];
+          state.adminEquipment = dashRes.data.equipment || [];
+          if (state.session && state.session.role === 'superadmin') {
+            state.adminUsers = dashRes.data.admins || [];
+            renderAdminUsersTable();
+          }
+          renderAdminBannersList();
+          renderAdminEquipmentTable();
+          return;
+        }
+
+        // Fallback jika GAS belum di-deploy ulang ke versi terbaru
         const [bRes, eRes] = await Promise.all([
           apiPost({ action: 'getAdminBanners' }),
           apiPost({ action: 'getAdminCatalog' })
         ]);
         if (bRes.success) state.adminBanners = bRes.data || [];
         if (eRes.success) state.adminEquipment = eRes.data || [];
-
         renderAdminBannersList();
         renderAdminEquipmentTable();
 
@@ -2661,22 +2728,12 @@
       const prevBox = document.getElementById('bnr-preview-box');
       const prevImg = document.getElementById('bnr-preview-img');
       if (b && b.drive_image_id) {
-        const src = b.drive_image_id.startsWith('data:') ? b.drive_image_id : (state.bannerImageCache[b.drive_image_id] || '');
-        if (src) {
-          prevImg.src = src;
-          prevBox.classList.remove('hidden');
-        } else if (!isDemoMode()) {
-          apiGet({ action: 'getImage', fileId: b.drive_image_id }).then(res => {
-            if (res && res.success && res.dataUrl) {
-              state.bannerImageCache[b.drive_image_id] = res.dataUrl;
-              prevImg.src = res.dataUrl;
-              prevBox.classList.remove('hidden');
-            }
-          }).catch(() => {});
-          prevBox.classList.add('hidden');
-        } else {
-          prevBox.classList.add('hidden');
-        }
+        const src = b.drive_image_id.startsWith('data:')
+          ? b.drive_image_id
+          : (state.bannerImageCache[b.drive_image_id] || `https://lh3.googleusercontent.com/d/${encodeURIComponent(b.drive_image_id)}=w1200`);
+        prevImg.src = src;
+        prevImg.onerror = () => handleBannerImgError(prevImg, b.drive_image_id);
+        prevBox.classList.remove('hidden');
       } else {
         prevBox.classList.add('hidden');
       }
@@ -2687,24 +2744,63 @@
     function previewBannerFile(e) {
       const file = e.target.files[0];
       if (!file) return;
-      if (file.size > 3 * 1024 * 1024) {
-        showToast('Ukuran gambar banner maksimal 3 MB.', 'error');
+      if (file.size > 5 * 1024 * 1024) {
+        showToast('Ukuran gambar banner maksimal 5 MB.', 'error');
         e.target.value = '';
         return;
       }
-      const reader = new FileReader();
-      reader.onload = () => {
-        state.pendingBannerImage = {
-          fileName: file.name,
-          mimeType: file.type,
-          dataUrl: reader.result,
-          base64: reader.result.split(',')[1]
-        };
+      // Kompresi otomatis gambar banner ke lebar maks 1600px (JPEG 0.84) agar unggah & muat sangat cepat
+      compressBannerImage(file, 1600, 0.84).then(result => {
+        state.pendingBannerImage = result;
         state.bannerImageRemoved = false;
-        document.getElementById('bnr-preview-img').src = reader.result;
+        document.getElementById('bnr-preview-img').src = result.dataUrl;
         document.getElementById('bnr-preview-box').classList.remove('hidden');
-      };
-      reader.readAsDataURL(file);
+      }).catch(() => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.pendingBannerImage = {
+            fileName: file.name,
+            mimeType: file.type,
+            dataUrl: reader.result,
+            base64: reader.result.split(',')[1]
+          };
+          state.bannerImageRemoved = false;
+          document.getElementById('bnr-preview-img').src = reader.result;
+          document.getElementById('bnr-preview-box').classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function compressBannerImage(file, maxWidth = 1600, quality = 0.84) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+          const w = Math.round(img.width * scale);
+          const h = Math.round(img.height * scale);
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', quality);
+          const cleanName = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+          resolve({
+            fileName: cleanName,
+            mimeType: 'image/jpeg',
+            dataUrl,
+            base64: dataUrl.split(',')[1]
+          });
+        };
+        img.onerror = err => {
+          URL.revokeObjectURL(url);
+          reject(err);
+        };
+        img.src = url;
+      });
     }
 
     function clearBannerImageSelection() {
@@ -2721,7 +2817,7 @@
       btn.textContent = 'Menyimpan...';
 
       try {
-        const bannerId = document.getElementById('bnr-id').value;
+        const bnrId = document.getElementById('bnr-id').value;
         let driveImageId = state.bannerImageRemoved ? '' : document.getElementById('bnr-existing-image-id').value;
         let imageName = state.bannerImageRemoved ? '' : document.getElementById('bnr-existing-image-name').value;
 
@@ -2730,6 +2826,7 @@
             driveImageId = state.pendingBannerImage.dataUrl;
             imageName = state.pendingBannerImage.fileName;
           } else {
+            showToast('Mengunggah gambar banner ke Google Drive...', 'info');
             const up = await apiPost({
               action: 'uploadBannerImage',
               fileName: state.pendingBannerImage.fileName,
@@ -2741,30 +2838,31 @@
             driveImageId = up.drive_image_id;
             imageName = up.image_name;
             state.bannerImageCache[driveImageId] = state.pendingBannerImage.dataUrl;
+            AssetCache.set('banner_' + driveImageId, state.pendingBannerImage.dataUrl);
           }
         }
 
+        const imagePos = Math.min(100, Math.max(0, Number(document.getElementById('bnr-image-pos').value) || 50));
         const bannerPayload = {
-          banner_id: bannerId || undefined,
+          banner_id: bnrId || undefined,
           badge_text: document.getElementById('bnr-badge').value.trim(),
           title: document.getElementById('bnr-title').value.trim(),
           subtitle: document.getElementById('bnr-subtitle').value.trim(),
           drive_image_id: driveImageId,
           image_name: imageName,
-          image_position: Number(document.getElementById('bnr-image-pos').value),
-          sort_order: Number(document.getElementById('bnr-sort').value) || 1,
+          image_position: imagePos,
+          sort_order: Math.min(MAX_BANNERS, Math.max(1, Number(document.getElementById('bnr-sort').value) || 1)),
           is_active: document.getElementById('bnr-active').value === 'true'
         };
 
         const res = await apiPost({
-          action: bannerId ? 'updateBanner' : 'createBanner',
+          action: bnrId ? 'updateBanner' : 'createBanner',
           banner: bannerPayload
         });
-
         if (!res.success) throw new Error(res.error || 'Gagal menyimpan banner.');
 
-        const savedId = bannerId || res.banner_id;
-        if (savedId) saveBannerPosLocal(savedId, bannerPayload.image_position);
+        const savedId = bnrId || res.banner_id;
+        if (savedId) saveBannerPosLocal(savedId, imagePos);
 
         state.adminBanners = res.data || [];
         renderAdminBannersList();
@@ -2772,7 +2870,7 @@
         showToast('Hero Banner berhasil disimpan.', 'success');
         await refreshPublicCatalog(true);
       } catch (err) {
-        showToast(err.message || 'Terjadi kesalahan saat menyimpan banner.', 'error');
+        showToast(err.message || 'Gagal menyimpan Hero Banner.', 'error');
       } finally {
         btn.disabled = false;
         btn.textContent = 'Simpan Banner';
@@ -2780,28 +2878,30 @@
     }
 
     async function deleteBanner(bannerId) {
-      const ok = await showConfirmDialog('Hapus Hero Banner', 'Banner ini (dan gambar terkait di Drive) akan dihapus. Lanjutkan?');
+      const ok = await showConfirmDialog('Hapus Hero Banner', 'Banner beserta gambar terkait di Google Drive akan dihapus. Lanjutkan?');
       if (!ok) return;
       try {
         const res = await apiPost({ action: 'deleteBanner', banner_id: bannerId });
-        if (!res.success) throw new Error(res.error);
+        if (!res.success) throw new Error(res.error || 'Gagal menghapus banner.');
         state.adminBanners = res.data || [];
         renderAdminBannersList();
-        showToast('Banner berhasil dihapus.', 'success');
+        showToast('Hero Banner berhasil dihapus.', 'success');
         await refreshPublicCatalog(true);
       } catch (err) {
         showToast(err.message || 'Gagal menghapus banner.', 'error');
       }
     }
 
-    // --- 8B. CRUD PERALATAN & ASET 3D ---
     function populateLocationSelects() {
-      const filterSel = document.getElementById('admin-eq-loc-filter');
-      const formSel = document.getElementById('eq-location');
-      FIXED_LOCATIONS.forEach(loc => {
-        filterSel.insertAdjacentHTML('beforeend', `<option value="${loc.id}">${loc.name}</option>`);
-        formSel.insertAdjacentHTML('beforeend', `<option value="${loc.id}">${loc.name}</option>`);
-      });
+      const filterEl = document.getElementById('admin-eq-loc-filter');
+      const formEl = document.getElementById('eq-location');
+      if (filterEl) {
+        filterEl.innerHTML = '<option value="">Semua 6 Lokasi</option>' +
+          FIXED_LOCATIONS.map(l => `<option value="${l.id}">${escapeHtml(l.name)}</option>`).join('');
+      }
+      if (formEl) {
+        formEl.innerHTML = FIXED_LOCATIONS.map(l => `<option value="${l.id}">${escapeHtml(l.name)}</option>`).join('');
+      }
     }
 
     function renderAdminEquipmentTable() {
@@ -3240,8 +3340,13 @@
       return bytes.buffer;
     }
 
-    function slugify(str) {
-      return String(str || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'alat';
+    async function base64ToArrayBufferAsync(base64) {
+      try {
+        const res = await fetch('data:application/octet-stream;base64,' + base64);
+        return await res.arrayBuffer();
+      } catch (e) {
+        return base64ToArrayBuffer(base64);
+      }
     }
 
     function escapeHtml(str) {
@@ -3250,6 +3355,13 @@
 
     function escapeAttr(str) {
       return String(str || '').replace(/"/g, '&quot;');
+    }
+
+    function slugify(text) {
+      return String(text || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'item';
     }
   </script>
 </body>
