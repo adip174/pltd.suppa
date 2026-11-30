@@ -170,17 +170,17 @@
     <!-- =================================================================== -->
     <section id="view-home" class="space-y-4 sm:space-y-6">
 
-      <!-- 1. Hero Banner Slideshow (Dinamis Max 5 Banner — Solid Dark Navy) -->
+      <!-- 1. Hero Banner Slideshow (Dinamis Max 5 Banner — Ukuran Seragam, Gambar Bersih) -->
       <div class="space-y-2.5">
-        <div id="hero-carousel" class="relative w-full rounded-2xl overflow-hidden bg-[#0B1F3A] border border-[#0B1F3A] select-none">
-          <div id="hero-slides-track" class="w-full"></div>
+        <div id="hero-carousel" class="relative w-full h-[155px] sm:h-[240px] md:h-[300px] rounded-2xl overflow-hidden bg-[#0B1F3A] border border-[#0B1F3A] select-none">
+          <div id="hero-slides-track" class="flex w-full h-full transition-transform duration-500 ease-out"></div>
 
           <!-- Panah Navigasi Kiri & Kanan -->
-          <button id="hero-prev-btn" onclick="prevBannerSlide()" aria-label="Banner sebelumnya" class="hidden absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#0B1F3A] hover:bg-[#EA580C] text-white border border-[#334155] flex items-center justify-center transition-colors z-10">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          <button id="hero-prev-btn" type="button" onclick="prevBannerSlide()" aria-label="Banner sebelumnya" class="hidden absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#0B1F3A]/85 hover:bg-[#EA580C] text-white border border-white/25 flex items-center justify-center transition-colors z-10 cursor-pointer">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
           </button>
-          <button id="hero-next-btn" onclick="nextBannerSlide()" aria-label="Banner berikutnya" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#0B1F3A] hover:bg-[#EA580C] text-white border border-[#334155] flex items-center justify-center transition-colors z-10">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          <button id="hero-next-btn" type="button" onclick="nextBannerSlide()" aria-label="Banner berikutnya" class="hidden absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#0B1F3A]/85 hover:bg-[#EA580C] text-white border border-white/25 flex items-center justify-center transition-colors z-10 cursor-pointer">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
           </button>
         </div>
 
@@ -326,6 +326,9 @@
             <span id="viewer-mode-indicator" class="hidden sm:inline-block font-mono text-[11px] font-semibold bg-white text-[#0B1F3A] border border-[#D1D5DB] px-2.5 py-1 rounded-lg">
               Mode: Rotate
             </span>
+            <span id="viewer-light-indicator" class="font-mono text-[11px] font-semibold bg-white/95 text-[#0B1F3A] border border-[#D1D5DB] px-2.5 py-1 rounded-lg">
+              Cahaya: Normal
+            </span>
           </div>
 
           <!-- Loading Overlay 3D -->
@@ -356,6 +359,10 @@
             <button onclick="zoom3DStep(0.85)" title="Perbesar (+)" class="w-8 h-8 rounded-lg bg-[#132E52] hover:bg-[#1E3A5F] text-white font-mono font-bold text-sm flex items-center justify-center shrink-0">+</button>
             <button onclick="zoom3DStep(1.18)" title="Perkecil (-)" class="w-8 h-8 rounded-lg bg-[#132E52] hover:bg-[#1E3A5F] text-white font-mono font-bold text-sm flex items-center justify-center shrink-0">−</button>
             <div class="w-px h-5 bg-[#1E3A5F] mx-0.5 shrink-0"></div>
+            <button id="ctrl-lighting" onclick="toggle3DLighting()" title="Atur Pencahayaan 3D (Normal / Terang / Ekstra / Redup)" class="px-2.5 py-2 rounded-lg text-[11px] font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors bg-[#132E52] text-[#CBD5E1] hover:text-white">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414m12.728 0l-1.414-1.414M7.05 7.05L5.636 5.636M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+              <span id="ctrl-lighting-label" class="hidden sm:inline">Normal</span>
+            </button>
             <button id="ctrl-xray" onclick="toggle3DXRay()" title="Mode X-Ray / Wireframe" class="px-2.5 py-2 rounded-lg text-[11px] font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors bg-[#132E52] text-[#CBD5E1] hover:text-white">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/></svg>
               <span class="hidden sm:inline">X-Ray</span>
@@ -969,7 +976,9 @@
       session: null,
       bannerIndex: 0,
       bannerTimer: null,
+      bannerPaused: false,
       bannerImageCache: {},
+      bannerImageLoading: new Set(),
       modelCache: {},
       pendingBannerImage: null,
       bannerImageRemoved: false,
@@ -1430,62 +1439,69 @@
       return 50;
     }
 
+    function getActiveBannerSlides() {
+      const activeBanners = (state.banners || [])
+        .filter(b => b.is_active !== false)
+        .slice()
+        .sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0))
+        .slice(0, MAX_BANNERS);
+      return activeBanners.length > 0 ? activeBanners : getDefaultSeedData().banners;
+    }
+
     function renderHeroCarousel() {
       const track = document.getElementById('hero-slides-track');
       const dots = document.getElementById('hero-dots');
       const prevBtn = document.getElementById('hero-prev-btn');
       const nextBtn = document.getElementById('hero-next-btn');
 
-      const activeBanners = (state.banners || []).filter(b => b.is_active !== false).slice(0, MAX_BANNERS);
-      const slides = activeBanners.length > 0 ? activeBanners : getDefaultSeedData().banners;
-
+      const slides = getActiveBannerSlides();
       if (state.bannerIndex >= slides.length) state.bannerIndex = 0;
-      const b = slides[state.bannerIndex];
 
-      const hasImg = Boolean(b.drive_image_id);
-      const cachedImgUrl = b.drive_image_id && b.drive_image_id.startsWith('data:')
-        ? b.drive_image_id
-        : state.bannerImageCache[b.drive_image_id];
+      // Preload seluruh gambar banner aktif agar perpindahan slideshow langsung tampil mulus
+      slides.forEach(b => {
+        if (b.drive_image_id && !b.drive_image_id.startsWith('data:') && !state.bannerImageCache[b.drive_image_id] && !isDemoMode()) {
+          fetchBannerImageFromGAS(b.drive_image_id);
+        }
+      });
 
-      if (hasImg && !cachedImgUrl && !isDemoMode()) {
-        fetchBannerImageFromGAS(b.drive_image_id);
-      }
+      track.innerHTML = slides.map(b => {
+        const hasImg = Boolean(b.drive_image_id);
+        const cachedImgUrl = b.drive_image_id && b.drive_image_id.startsWith('data:')
+          ? b.drive_image_id
+          : state.bannerImageCache[b.drive_image_id];
 
-      if (hasImg && cachedImgUrl) {
-        const imgPos = resolveBannerImagePos(b);
-        track.innerHTML = `
-          <div class="relative w-full h-48 sm:h-64 md:h-72 bg-[#0B1F3A]">
-            <img src="${cachedImgUrl}" alt="${escapeHtml(b.title || 'Banner PLTD Suppa')}" class="w-full h-full object-cover" style="object-position: center ${imgPos}%;" />
-            ${(b.badge_text || b.title || b.subtitle) ? `
-              <div class="absolute inset-0 bg-[#0B1F3A]/60 flex flex-col justify-end p-5 sm:p-8 text-white">
-                ${b.badge_text ? `<span class="self-start font-mono text-[10px] sm:text-xs font-bold bg-[#EA580C] text-white px-2.5 py-1 rounded-md mb-2">${escapeHtml(b.badge_text)}</span>` : ''}
-                ${b.title ? `<h2 class="text-lg sm:text-2xl md:text-3xl font-extrabold leading-tight max-w-2xl">${escapeHtml(b.title)}</h2>` : ''}
-                ${b.subtitle ? `<p class="text-xs sm:text-sm text-[#E5E7EB] mt-1.5 max-w-xl line-clamp-2">${escapeHtml(b.subtitle)}</p>` : ''}
-              </div>
-            ` : ''}
+        if (hasImg && cachedImgUrl) {
+          const imgPos = resolveBannerImagePos(b);
+          return `
+            <div class="w-full h-full shrink-0 relative bg-[#0B1F3A] overflow-hidden">
+              <img src="${cachedImgUrl}" alt="Banner PLTD Suppa" class="w-full h-full object-cover" style="object-position: center ${imgPos}%;" draggable="false" />
+            </div>
+          `;
+        }
+
+        if (hasImg && !cachedImgUrl) {
+          return `
+            <div class="w-full h-full shrink-0 flex flex-col items-center justify-center gap-2 bg-[#0B1F3A] text-white/80">
+              <div class="w-7 h-7 border-3 border-white/25 border-t-[#EA580C] rounded-full animate-spin"></div>
+              <span class="text-[11px] font-medium">Memuat gambar banner...</span>
+            </div>
+          `;
+        }
+
+        // Fallback seragam jika banner belum memiliki gambar
+        return `
+          <div class="w-full h-full shrink-0 bg-[#0B1F3A] text-white flex flex-col items-center justify-center text-center px-6">
+            <span class="font-mono text-xs sm:text-sm font-bold bg-[#EA580C] text-white px-3 py-1 rounded-md mb-2">PLTD SUPPA • 6 x 10,3 MW</span>
+            <p class="text-base sm:text-2xl font-extrabold tracking-tight">Portal Edukasi PLTD Suppa</p>
           </div>
         `;
-      } else {
-        track.innerHTML = `
-          <div class="w-full min-h-[192px] sm:min-h-[248px] bg-[#0B1F3A] text-white p-6 sm:p-9 flex flex-col justify-between relative overflow-hidden">
-            <div class="relative z-10 max-w-2xl space-y-2.5">
-              ${b.badge_text ? `<span class="inline-block font-mono text-[11px] font-bold bg-[#EA580C] text-white px-3 py-1 rounded-md tracking-wide">${escapeHtml(b.badge_text)}</span>` : ''}
-              <h2 class="text-xl sm:text-3xl font-extrabold leading-tight">${escapeHtml(b.title || 'Portal Edukasi Peralatan Pembangkit 3D')}</h2>
-              <p class="text-xs sm:text-sm text-[#CBD5E1] leading-relaxed">${escapeHtml(b.subtitle || '')}</p>
-            </div>
-            <div class="hidden md:flex items-center gap-2 absolute right-8 bottom-7 opacity-20 pointer-events-none">
-              <span class="font-mono font-extrabold text-5xl tracking-tighter text-white">6×10,3</span>
-              <span class="font-mono font-bold text-xl text-[#EA580C]">MW</span>
-            </div>
-          </div>
-        `;
-      }
+      }).join('');
 
       if (slides.length > 1) {
         prevBtn.classList.remove('hidden');
         nextBtn.classList.remove('hidden');
         dots.innerHTML = slides.map((_, idx) => `
-          <button onclick="goToBannerSlide(${idx})" aria-label="Slide ${idx + 1}" class="h-2.5 rounded-full transition-all ${idx === state.bannerIndex ? 'w-7 bg-[#EA580C]' : 'w-2.5 bg-[#9CA3AF] hover:bg-[#4B5563]'}"></button>
+          <button type="button" onclick="goToBannerSlide(${idx})" aria-label="Slide ${idx + 1}" class="h-2.5 rounded-full transition-all cursor-pointer ${idx === state.bannerIndex ? 'w-7 bg-[#EA580C]' : 'w-2.5 bg-[#9CA3AF] hover:bg-[#4B5563]'}"></button>
         `).join('');
         restartBannerAutoSlide(slides.length);
       } else {
@@ -1494,46 +1510,74 @@
         dots.innerHTML = '';
         stopBannerAutoSlide();
       }
+
+      updateBannerSlidePosition();
+    }
+
+    function updateBannerSlidePosition() {
+      const track = document.getElementById('hero-slides-track');
+      const dots = document.getElementById('hero-dots');
+      if (track) {
+        track.style.transform = `translateX(-${state.bannerIndex * 100}%)`;
+      }
+      if (dots && dots.children.length > 0) {
+        Array.from(dots.children).forEach((btn, idx) => {
+          btn.className = `h-2.5 rounded-full transition-all cursor-pointer ${idx === state.bannerIndex ? 'w-7 bg-[#EA580C]' : 'w-2.5 bg-[#9CA3AF] hover:bg-[#4B5563]'}`;
+        });
+      }
     }
 
     async function fetchBannerImageFromGAS(fileId) {
-      if (state.bannerImageCache[fileId] === 'loading') return;
-      state.bannerImageCache[fileId] = 'loading';
+      if (!fileId || state.bannerImageCache[fileId] || state.bannerImageLoading.has(fileId)) return;
+      state.bannerImageLoading.add(fileId);
       try {
         const res = await apiGet({ action: 'getImage', fileId });
         if (res && res.success && res.dataUrl) {
           state.bannerImageCache[fileId] = res.dataUrl;
           if (state.view === 'home') renderHeroCarousel();
-        } else {
-          delete state.bannerImageCache[fileId];
         }
       } catch (e) {
-        delete state.bannerImageCache[fileId];
+        // Abaikan jika gagal sementara
+      } finally {
+        state.bannerImageLoading.delete(fileId);
       }
     }
 
     function prevBannerSlide() {
-      const count = Math.max(1, (state.banners || []).filter(b => b.is_active !== false).slice(0, MAX_BANNERS).length);
+      const count = getActiveBannerSlides().length;
+      if (count <= 1) return;
       state.bannerIndex = (state.bannerIndex - 1 + count) % count;
-      renderHeroCarousel();
+      updateBannerSlidePosition();
+      if (!state.bannerPaused) restartBannerAutoSlide(count);
     }
 
     function nextBannerSlide() {
-      const count = Math.max(1, (state.banners || []).filter(b => b.is_active !== false).slice(0, MAX_BANNERS).length);
+      const count = getActiveBannerSlides().length;
+      if (count <= 1) return;
       state.bannerIndex = (state.bannerIndex + 1) % count;
-      renderHeroCarousel();
+      updateBannerSlidePosition();
+      if (!state.bannerPaused) restartBannerAutoSlide(count);
     }
 
     function goToBannerSlide(idx) {
+      const count = getActiveBannerSlides().length;
+      if (count <= 1) return;
       state.bannerIndex = idx;
-      renderHeroCarousel();
+      updateBannerSlidePosition();
+      if (!state.bannerPaused) restartBannerAutoSlide(count);
     }
 
     function restartBannerAutoSlide(slideCount) {
       stopBannerAutoSlide();
-      if (slideCount <= 1) return;
+      if (slideCount <= 1 || state.bannerPaused) return;
       state.bannerTimer = setInterval(() => {
-        if (state.view === 'home') nextBannerSlide();
+        if (state.view === 'home' && !state.bannerPaused) {
+          const count = getActiveBannerSlides().length;
+          if (count > 1) {
+            state.bannerIndex = (state.bannerIndex + 1) % count;
+            updateBannerSlidePosition();
+          }
+        }
       }, 5000);
     }
 
@@ -1547,20 +1591,27 @@
     function setupCarouselTouchSwipe() {
       const el = document.getElementById('hero-carousel');
       let startX = 0;
-      el.addEventListener('mouseenter', stopBannerAutoSlide);
+      el.addEventListener('mouseenter', () => {
+        state.bannerPaused = true;
+        stopBannerAutoSlide();
+      });
       el.addEventListener('mouseleave', () => {
-        const count = (state.banners || []).filter(b => b.is_active !== false).slice(0, MAX_BANNERS).length;
-        restartBannerAutoSlide(count);
+        state.bannerPaused = false;
+        restartBannerAutoSlide(getActiveBannerSlides().length);
       });
       el.addEventListener('touchstart', e => {
         startX = e.touches[0].clientX;
+        state.bannerPaused = true;
         stopBannerAutoSlide();
       }, { passive: true });
       el.addEventListener('touchend', e => {
         const diff = e.changedTouches[0].clientX - startX;
+        state.bannerPaused = false;
         if (Math.abs(diff) > 40) {
           if (diff < 0) nextBannerSlide();
           else prevBannerSlide();
+        } else {
+          restartBannerAutoSlide(getActiveBannerSlides().length);
         }
       }, { passive: true });
     }
@@ -1852,6 +1903,13 @@
     // =========================================================================
     // 6. THREE.JS INTERACTIVE 3D VIEWER (STUDIO LIGHTING + PROCEDURAL FALLBACK)
     // =========================================================================
+    const LIGHTING_PRESETS = [
+      { key: 'normal', label: 'Normal', exposure: 0.92, mult: 1.0, envIntensity: 0.55, bg: 0xE5E7EB },
+      { key: 'bright', label: 'Terang', exposure: 1.18, mult: 1.25, envIntensity: 0.8, bg: 0xEEF2F6 },
+      { key: 'extra', label: 'Ekstra', exposure: 1.45, mult: 1.55, envIntensity: 1.1, bg: 0xF8FAFC },
+      { key: 'dim', label: 'Redup', exposure: 0.72, mult: 0.65, envIntensity: 0.35, bg: 0xCBD5E1 }
+    ];
+
     const viewer3D = {
       initialized: false,
       scene: null,
@@ -1859,6 +1917,8 @@
       renderer: null,
       controls: null,
       currentModel: null,
+      lights: [],
+      lightingIndex: 0,
       xrayEnabled: false,
       autoRotate: true,
       interactionMode: 'rotate',
@@ -1871,15 +1931,89 @@
       pmremGenerator.compileEquirectangularShader();
 
       const envScene = new THREE.Scene();
-      envScene.background = new THREE.Color(0xf1f5f9);
+      envScene.background = new THREE.Color(0xdbe2ea);
 
-      // Softbox studio di atas, depan, belakang, dan samping untuk pantulan material metalik .glb
+      // Softbox studio seimbang agar material metalik .glb tetap jelas tanpa silau berlebih
       const boxPanels = [
-        { pos: [0, 8, 0], size: [14, 0.4, 14], color: 0xffffff },
-        { pos: [8, 4, 6], size: [0.4, 8, 12], color: 0xfff8f0 },
-        { pos: [-8, 4, -6], size: [0.4, 8, 12], color: 0xe8f1ff },
-        { pos: [0, 3, 9], size: [12, 6, 0.4], color: 0xffffff },
-        { pos: [0, 3, -9], size: [12, 6, 0.4], color: 0xe2e8f0 }
+        { pos: [0, 8, 0], size: [12, 0.4, 12], color: 0xe2e8f0 },
+        { pos: [8, 4, 6], size: [0.4, 7, 10], color: 0xf1f5f9 },
+        { pos: [-8, 4, -6], size: [0.4, 7, 10], color: 0xcbd5e1 },
+        { pos: [0, 3, 9], size: [10, 5, 0.4], color: 0xe2e8f0 },
+        { pos: [0, 3, -9], size: [10, 5, 0.4], color: 0xcbd5e1 }
+      ];
+      boxPanels.forEach(p => {
+        const mesh = new THREE.Mesh(
+          new THREE.BoxGeometry(p.size[0], p.size[1], p.size[2]),
+          new THREE.MeshBasicMaterial({ color: p.color })
+        );
+        mesh.position.set(p.pos[0], p.pos[1], p.pos[2]);
+        envScene.add(mesh);
+      });
+
+      const envRT = pmremGenerator.fromScene(envScene, 0.04);
+      pmremGenerator.dispose();
+      return envRT.texture;
+    }
+
+    function init3DScene() {
+      if (viewer3D.initialized) return;
+      const container = document.getElementById('viewer-canvas-wrap');
+      const width = container.clientWidth || 800;
+      const height = container.clientHeight || 440;
+
+      viewer3D.scene = new THREE.Scene();
+      viewer3D.scene.background = new THREE.Color(0xE5E7EB);
+
+      viewer3D.camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+      viewer3D.camera.position.copy(viewer3D.defaultCamPos);
+
+      viewer3D.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      viewer3D.renderer.setSize(width, height);
+      viewer3D.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      viewer3D.renderer.outputEncoding = THREE.sRGBEncoding;
+      viewer3D.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      viewer3D.renderer.toneMappingExposure = 0.92;
+      viewer3D.renderer.physicallyCorrectLights = false;
+      viewer3D.renderer.shadowMap.enabled = true;
+      viewer3D.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.appendChild(viewer3D.renderer.domElement);
+
+      // Studio Environment Map agar material metalik PBR pada .glb tetap alami
+      viewer3D.scene.environment = createStudioEnvironmentMap(viewer3D.renderer);
+
+      // Pencahayaan Studio Multi-Arah Seimbang (Natural & Kontras Terjaga)
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
+      viewer3D.scene.add(ambientLight);
+
+      const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x94a3b8, 0.45);
+      hemiLight.position.set(0, 12, 0);
+      viewer3D.scene.add(hemiLight);
+
+      const keyLight = new THREE.DirectionalLight(0xffffff, 0.85);
+      keyLight.position.set(7, 11, 8);
+      keyLight.castShadow = true;
+      viewer3D.scene.add(keyLight);
+
+      const fillLight = new THREE.DirectionalLight(0xf1f5f9, 0.4);
+      fillLight.position.set(-8, 6, 5);
+      viewer3D.scene.add(fillLight);
+
+      const rimLight = new THREE.DirectionalLight(0xdbeafe, 0.35);
+      rimLight.position.set(0, 7, -9);
+      viewer3D.scene.add(rimLight);
+
+      const bottomFill = new THREE.DirectionalLight(0xe2e8f0, 0.15);
+      bottomFill.position.set(0, -6, 0);
+      viewer3D.scene.add(bottomFill);
+
+      // Simpan referensi lampu untuk pengaturan toggle pencahayaan
+      viewer3D.lights = [
+        { light: ambientLight, base: 0.35 },
+        { light: hemiLight, base: 0.45 },
+        { light: keyLight, base: 0.85 },
+        { light: fillLight, base: 0.4 },
+        { light: rimLight, base: 0.35 },
+        { light: bottomFill, base: 0.15 }
       ];
       boxPanels.forEach(p => {
         const mesh = new THREE.Mesh(
@@ -1946,6 +2080,16 @@
       bottomFill.position.set(0, -6, 0);
       viewer3D.scene.add(bottomFill);
 
+      // Simpan referensi lampu untuk pengaturan toggle pencahayaan
+      viewer3D.lights = [
+        { light: ambientLight, base: 0.9 },
+        { light: hemiLight, base: 1.15 },
+        { light: keyLight, base: 1.35 },
+        { light: fillLight, base: 0.95 },
+        { light: rimLight, base: 0.85 },
+        { light: bottomFill, base: 0.45 }
+      ];
+
       // Grid Lantai Netral
       const gridHelper = new THREE.GridHelper(12, 24, 0x9CA3AF, 0xCBD5E1);
       viewer3D.scene.add(gridHelper);
@@ -1964,6 +2108,7 @@
       document.addEventListener('fullscreenchange', () => setTimeout(resize3DViewer, 100));
 
       viewer3D.initialized = true;
+      apply3DLightingPreset();
       animate3D();
     }
 
@@ -2045,12 +2190,13 @@
     }
 
     function normalizeAndAddModel(object3D) {
+      const preset = LIGHTING_PRESETS[viewer3D.lightingIndex] || LIGHTING_PRESETS[0];
       object3D.traverse(child => {
         if (child.isMesh && child.material) {
           const mats = Array.isArray(child.material) ? child.material : [child.material];
           mats.forEach(mat => {
             if (mat.isMeshStandardMaterial || mat.isMeshPhysicalMaterial) {
-              mat.envMapIntensity = 1.4;
+              mat.envMapIntensity = preset.envIntensity;
               if (mat.metalness > 0.85) mat.metalness = 0.7;
               if (mat.roughness < 0.15) mat.roughness = 0.25;
               mat.needsUpdate = true;
@@ -2237,6 +2383,40 @@
       update3DControlsUI();
     }
 
+    function toggle3DLighting() {
+      viewer3D.lightingIndex = (viewer3D.lightingIndex + 1) % LIGHTING_PRESETS.length;
+      apply3DLightingPreset();
+      update3DControlsUI();
+    }
+
+    function apply3DLightingPreset() {
+      const preset = LIGHTING_PRESETS[viewer3D.lightingIndex] || LIGHTING_PRESETS[0];
+      if (viewer3D.initialized) {
+        viewer3D.renderer.toneMappingExposure = preset.exposure;
+        viewer3D.scene.background = new THREE.Color(preset.bg);
+        viewer3D.lights.forEach(item => {
+          item.light.intensity = item.base * preset.mult;
+        });
+        if (viewer3D.currentModel) {
+          viewer3D.currentModel.traverse(child => {
+            if (child.isMesh && child.material) {
+              const mats = Array.isArray(child.material) ? child.material : [child.material];
+              mats.forEach(mat => {
+                if (mat.isMeshStandardMaterial || mat.isMeshPhysicalMaterial) {
+                  mat.envMapIntensity = preset.envIntensity;
+                  mat.needsUpdate = true;
+                }
+              });
+            }
+          });
+        }
+      }
+      const ind = document.getElementById('viewer-light-indicator');
+      if (ind) ind.textContent = `Cahaya: ${preset.label}`;
+      const lbl = document.getElementById('ctrl-lighting-label');
+      if (lbl) lbl.textContent = preset.label;
+    }
+
     function reset3DCamera() {
       if (!viewer3D.initialized) return;
       viewer3D.camera.position.copy(viewer3D.defaultCamPos);
@@ -2263,6 +2443,7 @@
       setBtn('ctrl-rotate', viewer3D.interactionMode === 'rotate');
       setBtn('ctrl-pan', viewer3D.interactionMode === 'pan');
       setBtn('ctrl-zoom-toggle', viewer3D.zoomEnabled);
+      setBtn('ctrl-lighting', viewer3D.lightingIndex !== 0);
       setBtn('ctrl-xray', viewer3D.xrayEnabled);
     }
 
