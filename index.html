@@ -78,6 +78,7 @@
       -webkit-backdrop-filter: blur(10px);
       border: 1.5px solid rgba(209, 213, 219, 0.85);
       box-shadow: 0 4px 14px rgba(11, 31, 58, 0.04);
+      transition: all 0.2s ease;
     }
     .glass-tile:hover {
       background: rgba(255, 255, 255, 0.94);
@@ -609,9 +610,24 @@
           <label class="block text-xs font-bold text-[#0B1F3A] uppercase mb-1.5">Gambar Banner (Opsional, Maks 3 MB)</label>
           <input id="bnr-file-input" type="file" accept="image/jpeg,image/png,image/webp" onchange="previewBannerFile(event)" class="w-full text-xs text-[#4B5563] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-[#0B1F3A] file:text-white file:font-semibold" />
           <p class="text-[11px] text-[#4B5563] mt-1">Disarankan rasio lanskap 16:6. Kosongkan jika menggunakan banner warna solid Biru Tua Gelap.</p>
-          <div id="bnr-preview-box" class="hidden mt-2 relative rounded-xl overflow-hidden border border-[#D1D5DB] h-32 bg-[#0B1F3A]">
-            <img id="bnr-preview-img" class="w-full h-full object-cover" alt="Preview Banner" />
-            <button type="button" onclick="clearBannerImageSelection()" class="absolute top-2 right-2 bg-[#B91C1C] text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">Hapus Gambar</button>
+          <div id="bnr-preview-box" class="hidden mt-2 space-y-2.5">
+            <div class="relative rounded-xl overflow-hidden border border-[#D1D5DB] h-36 bg-[#0B1F3A]">
+              <img id="bnr-preview-img" class="w-full h-full object-cover" style="object-position: center 50%;" alt="Preview Banner" />
+              <button type="button" onclick="clearBannerImageSelection()" class="absolute top-2 right-2 bg-[#B91C1C] text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">Hapus Gambar</button>
+            </div>
+            <!-- Pengatur Posisi Fokus Gambar Banner (Vertikal 0% - 100%) -->
+            <div class="bg-[#F8F9FA] border border-[#D1D5DB] rounded-xl p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="bnr-image-pos" class="text-[11px] font-bold text-[#0B1F3A] uppercase">Posisi Gambar</label>
+                <span id="bnr-image-pos-label" class="font-mono text-[11px] font-bold text-[#EA580C]">Tengah (50%)</span>
+              </div>
+              <input id="bnr-image-pos" type="range" min="0" max="100" value="50" oninput="updateBannerImagePositionUI(this.value)" class="w-full accent-[#EA580C] cursor-pointer" />
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" onclick="setBannerImagePosition(0)" class="py-1 rounded-lg bg-white hover:bg-[#FFF7ED] border border-[#D1D5DB] hover:border-[#EA580C] text-[11px] font-bold text-[#0B1F3A]">Atas (0%)</button>
+                <button type="button" onclick="setBannerImagePosition(50)" class="py-1 rounded-lg bg-white hover:bg-[#FFF7ED] border border-[#D1D5DB] hover:border-[#EA580C] text-[11px] font-bold text-[#0B1F3A]">Tengah (50%)</button>
+                <button type="button" onclick="setBannerImagePosition(100)" class="py-1 rounded-lg bg-white hover:bg-[#FFF7ED] border border-[#D1D5DB] hover:border-[#EA580C] text-[11px] font-bold text-[#0B1F3A]">Bawah (100%)</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -811,7 +827,7 @@
     </div>
   </div>
 
-  <!-- Modal Informasi (Info Pembangkit / Panduan 3D / Cara Setup) -->
+  <!-- Modal Informasi (Info Pembangkit / Cara Setup) -->
   <div id="modal-info" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white border border-[#D1D5DB] rounded-2xl w-full max-w-lg overflow-hidden">
       <div class="bg-[#0B1F3A] text-white p-5 flex items-center justify-between">
@@ -849,150 +865,124 @@
     // =========================================================================
     // 1. KONFIGURASI UTAMA & MASTER 6 LOKASI FIX
     // =========================================================================
-    /**
-     * Tempel URL Web App hasil Deploy Google Apps Script di bawah ini.
-     * Jika dikosongkan (""), aplikasi otomatis berjalan dalam Mode Pratinjau Lokal
-     * menggunakan localStorage agar langsung bisa diuji & di-preview 100%.
-     */
     const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbz48gsfUZ2QoPXjnnoPAQ8ifBhOZYuc5JJANksyoys92TVeM4YldxVGnGZDO0ZbmaO4MQ/exec";
 
     const STORAGE_KEYS = {
       SESSION: 'pltd_suppa_admin_session',
       CATALOG: 'pltd_suppa_catalog_cache',
-      DEMO_DB: 'pltd_suppa_demo_db_v1'
+      DEMO_DB: 'pltd_suppa_demo_db_v1',
+      BANNER_POS: 'pltd_suppa_banner_pos_v1'
     };
 
     const MAX_BANNERS = 5;
+    const LOC_PAGE_SIZE = 6;
+    const ADMIN_EQ_PAGE_SIZE = 10;
 
-    // 6 LOKASI PERALATAN UTAMA (FIX — TIDAK BISA DITAMBAH/DIHAPUS)
+    // 6 Lokasi Peralatan Utama (FIX — Tidak dapat ditambah/dihapus)
     const FIXED_LOCATIONS = [
       {
         id: 'switchyard',
         name: 'Switchyard',
-        short: 'Switchyard',
-        desc: 'Area gardu induk, transformator utama, pemutus tenaga (PMT/CB), dan penyaluran daya tegangan tinggi.',
-        icon: `<svg class="w-9 h-9" viewBox="0 0 36 36" fill="none">
-          <path d="M18 4L10 31M18 4L26 31" stroke="#0B1F3A" stroke-width="2.4" stroke-linecap="round"/>
-          <path d="M7 11.5H29M9.5 18.5H26.5M12 25.5H24" stroke="#0B1F3A" stroke-width="2.2" stroke-linecap="round"/>
-          <path d="M13 11.5L23 18.5M23 11.5L13 18.5M11.5 18.5L24 25.5M24.5 18.5L12 25.5" stroke="#0B1F3A" stroke-width="1.5" stroke-opacity="0.6"/>
-          <circle cx="7" cy="11.5" r="2.3" fill="#EA580C"/>
-          <circle cx="29" cy="11.5" r="2.3" fill="#EA580C"/>
-          <circle cx="9.5" cy="18.5" r="2" fill="#EA580C"/>
-          <circle cx="26.5" cy="18.5" r="2" fill="#EA580C"/>
-          <circle cx="18" cy="4" r="2.2" fill="#EA580C"/>
+        desc: 'Area gardu induk, transformator daya, PMT/PMS, dan penyaluran energi tegangan tinggi ke jaringan transmisi.',
+        icon: `<svg class="w-6 h-6 sm:w-8 sm:h-8" viewBox="0 0 32 32" fill="none">
+          <path d="M16 4L9.5 28M16 4L22.5 28M7 11H25M9 17.5H23M11.5 24H20.5" stroke="#0B1F3A" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M11 11L20.5 17.5M21 11L11.5 17.5" stroke="#0B1F3A" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="7" cy="11" r="2" fill="#EA580C"/>
+          <circle cx="25" cy="11" r="2" fill="#EA580C"/>
+          <circle cx="16" cy="4" r="2" fill="#EA580C"/>
         </svg>`
       },
       {
         id: 'ccr',
         name: 'CCR',
-        short: 'CCR',
-        desc: 'Central Control Room — Pusat pemantauan SCADA, sinkronisasi generator, proteksi, dan kendali operasi pembangkit.',
-        icon: `<svg class="w-9 h-9" viewBox="0 0 36 36" fill="none">
-          <rect x="4" y="6" width="28" height="18" rx="3" fill="#0B1F3A" fill-opacity="0.08" stroke="#0B1F3A" stroke-width="2.3"/>
-          <path d="M12 30H24M18 24V30" stroke="#0B1F3A" stroke-width="2.4" stroke-linecap="round"/>
-          <path d="M8.5 17.5L13 13L16.5 16.5L21.5 11L27.5 15" stroke="#EA580C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="21.5" cy="11" r="2" fill="#EA580C"/>
-          <circle cx="9" cy="10" r="1.2" fill="#0B1F3A"/>
-          <circle cx="12.5" cy="10" r="1.2" fill="#0B1F3A"/>
+        desc: 'Central Control Room — pusat kendali operasi, sistem SCADA, sinkronisasi unit, dan pemantauan parameter pembangkit.',
+        icon: `<svg class="w-6 h-6 sm:w-8 sm:h-8" viewBox="0 0 32 32" fill="none">
+          <rect x="4" y="6" width="24" height="15" rx="3" stroke="#0B1F3A" stroke-width="2.2" fill="#0B1F3A" fill-opacity="0.06"/>
+          <path d="M8.5 15.5L12.5 12L15.8 14.8L20.5 10L23.5 12.5" stroke="#EA580C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12.5 21V25.5M19.5 21V25.5M9.5 25.5H22.5" stroke="#0B1F3A" stroke-width="2.2" stroke-linecap="round"/>
         </svg>`
       },
       {
         id: 'mv-room',
         name: 'MV Room',
-        short: 'MV Room',
-        desc: 'Medium Voltage Room — Ruang kubikel switchgear tegangan menengah, busbar distribusi, dan relai proteksi.',
-        icon: `<svg class="w-9 h-9" viewBox="0 0 36 36" fill="none">
-          <rect x="5" y="5" width="26" height="26" rx="3" fill="#0B1F3A" fill-opacity="0.08" stroke="#0B1F3A" stroke-width="2.3"/>
-          <path d="M18 5V31" stroke="#0B1F3A" stroke-width="2"/>
-          <path d="M12.5 11L9.5 17H13L11 23.5L15.5 16H12L12.5 11Z" fill="#EA580C"/>
-          <rect x="21.5" y="10" width="6" height="4.5" rx="1" stroke="#0B1F3A" stroke-width="1.8"/>
-          <circle cx="23" cy="19" r="1.6" fill="#EA580C"/>
-          <circle cx="26.5" cy="19" r="1.6" fill="#0B1F3A"/>
-          <path d="M21.5 24.5H27.5" stroke="#0B1F3A" stroke-width="2" stroke-linecap="round"/>
+        desc: 'Medium Voltage Room — ruang kubikel switchgear tegangan menengah, busbar, relai proteksi, dan panel distribusi.',
+        icon: `<svg class="w-6 h-6 sm:w-8 sm:h-8" viewBox="0 0 32 32" fill="none">
+          <rect x="5" y="5" width="22" height="22" rx="3" stroke="#0B1F3A" stroke-width="2.2" fill="#0B1F3A" fill-opacity="0.05"/>
+          <path d="M16 5V27" stroke="#0B1F3A" stroke-width="1.8"/>
+          <rect x="8.5" y="8.5" width="4" height="3.5" rx="0.8" fill="#0B1F3A"/>
+          <rect x="19.5" y="8.5" width="4" height="3.5" rx="0.8" fill="#0B1F3A"/>
+          <path d="M11.2 15.5L9.2 19.5H11.5L10.3 23L13 18.5H10.8L11.2 15.5Z" fill="#EA580C"/>
+          <circle cx="21.5" cy="18.5" r="2" fill="#EA580C"/>
+          <path d="M19.5 23H23.5" stroke="#0B1F3A" stroke-width="1.8" stroke-linecap="round"/>
         </svg>`
       },
       {
         id: 'power-house',
         name: 'Power House',
-        short: 'Power House',
-        desc: 'Gedung utama pembangkit berisi 6 unit Mesin Diesel & Generator Sinkron 10,3 MW (DG #1 – DG #6) beserta alat bantu.',
-        icon: `<svg class="w-9 h-9" viewBox="0 0 36 36" fill="none">
-          <path d="M4 30H32" stroke="#0B1F3A" stroke-width="2.4" stroke-linecap="round"/>
-          <path d="M6 30V14.5L14 10V15L22 10V15L30 11.5V30" fill="#0B1F3A" fill-opacity="0.08" stroke="#0B1F3A" stroke-width="2.3" stroke-linejoin="round"/>
-          <path d="M18.2 16.5L14.5 22H18L16.8 27L21.5 20.5H18L18.2 16.5Z" fill="#EA580C"/>
-          <rect x="9.5" y="21" width="3" height="4" rx="0.6" fill="#0B1F3A"/>
-          <rect x="23.5" y="21" width="3" height="4" rx="0.6" fill="#0B1F3A"/>
+        desc: 'Gedung pembangkit utama yang menampung 6 unit mesin diesel (DG #1–#6) beserta Generator Sinkron 10,3 MW dan sistem bantu.',
+        icon: `<svg class="w-6 h-6 sm:w-8 sm:h-8" viewBox="0 0 32 32" fill="none">
+          <path d="M4 26H28" stroke="#0B1F3A" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M6 26V13L13 9V14L20 9V26" stroke="#0B1F3A" stroke-width="2.2" stroke-linejoin="round" fill="#0B1F3A" fill-opacity="0.06"/>
+          <path d="M20 13H26V26" stroke="#0B1F3A" stroke-width="2.2" stroke-linejoin="round"/>
+          <rect x="22" y="16" width="2" height="2.5" rx="0.5" fill="#EA580C"/>
+          <rect x="22" y="20.5" width="2" height="2.5" rx="0.5" fill="#EA580C"/>
+          <path d="M14.2 15L11.5 19.5H14.5L13.2 23.5L17 18.5H14L14.2 15Z" fill="#EA580C"/>
         </svg>`
       },
       {
         id: 'fuel-treatment',
         name: 'Fuel Treatment',
-        short: 'Fuel Treatment',
-        desc: 'Area tangki penyimpanan bahan bakar, purifier/separator, pompa transfer, dan sistem pemurnian bahan bakar.',
-        icon: `<svg class="w-9 h-9" viewBox="0 0 36 36" fill="none">
-          <rect x="6" y="8" width="16" height="22" rx="3" fill="#0B1F3A" fill-opacity="0.08" stroke="#0B1F3A" stroke-width="2.3"/>
-          <path d="M6 14.5H22" stroke="#0B1F3A" stroke-width="2"/>
-          <path d="M22 13H26.5C27.6 13 28.5 13.9 28.5 15V24.5C28.5 25.6 29.4 26.5 30.5 26.5" stroke="#0B1F3A" stroke-width="2.3" stroke-linecap="round"/>
-          <path d="M14 17.5C14 17.5 10.8 20.9 10.8 23.1C10.8 24.9 12.2 26.3 14 26.3C15.8 26.3 17.2 24.9 17.2 23.1C17.2 20.9 14 17.5 14 17.5Z" fill="#EA580C"/>
+        desc: 'Area tangki penyimpanan, purifier/separator, pompa transfer, dan sistem pemurnian bahan bakar pembangkit.',
+        icon: `<svg class="w-6 h-6 sm:w-8 sm:h-8" viewBox="0 0 32 32" fill="none">
+          <rect x="6" y="7" width="14" height="19" rx="2.5" stroke="#0B1F3A" stroke-width="2.2" fill="#0B1F3A" fill-opacity="0.06"/>
+          <path d="M20 11H23.5C24.6 11 25.5 11.9 25.5 13V21.5C25.5 22.6 24.6 23.5 23.5 23.5H22" stroke="#0B1F3A" stroke-width="2" stroke-linecap="round"/>
+          <path d="M25.5 13V10.5L23.5 8.5" stroke="#0B1F3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M13 12.5C13 12.5 9.5 16.5 9.5 19C9.5 20.9 11.1 22.5 13 22.5C14.9 22.5 16.5 20.9 16.5 19C16.5 16.5 13 12.5 13 12.5Z" fill="#EA580C"/>
         </svg>`
       },
       {
         id: 'workshop',
         name: 'Workshop',
-        short: 'Workshop',
-        desc: 'Bengkel pemeliharaan mekanik & elektrik, peralatan kalibrasi, overhead crane, dan overhaul komponen pembangkit.',
-        icon: `<svg class="w-9 h-9" viewBox="0 0 36 36" fill="none">
-          <path d="M24.2 7.2A6.5 6.5 0 0015.8 15.6L7.5 23.9A2.6 2.6 0 0011.2 27.6L19.5 19.3A6.5 6.5 0 0027.9 10.9L23.8 15L20.1 11.3L24.2 7.2Z" fill="#0B1F3A" fill-opacity="0.1" stroke="#0B1F3A" stroke-width="2.3" stroke-linejoin="round"/>
-          <circle cx="9.8" cy="25.3" r="1.8" fill="#EA580C"/>
-          <path d="M21 23L27.5 29.5" stroke="#EA580C" stroke-width="2.5" stroke-linecap="round"/>
+        desc: 'Bengkel pemeliharaan mekanik & elektrik, peralatan overhaul, kalibrasi, serta penyimpanan suku cadang teknik.',
+        icon: `<svg class="w-6 h-6 sm:w-8 sm:h-8" viewBox="0 0 32 32" fill="none">
+          <path d="M23.5 7.5A5.5 5.5 0 0016.2 14.8L8.2 22.8A2.2 2.2 0 1011.3 25.9L19.3 17.9A5.5 5.5 0 0026.6 10.6L23.3 13.9L20.2 10.8L23.5 7.5Z" stroke="#0B1F3A" stroke-width="2.1" stroke-linejoin="round" fill="#0B1F3A" fill-opacity="0.06"/>
+          <circle cx="9.8" cy="24.3" r="1.4" fill="#EA580C"/>
+          <path d="M7.5 8.5L12 13M10.5 6.5L13.5 9.5" stroke="#EA580C" stroke-width="2.1" stroke-linecap="round"/>
         </svg>`
       }
     ];
 
     // =========================================================================
-    // 2. STATE APLIKASI
+    // 2. STATE APLIKASI & SEED DATA DEFAULT (FALLBACK / MODE PRATINJAU)
     // =========================================================================
     const state = {
-      view: 'home', // 'home' | 'location' | 'detail' | 'admin'
-      currentLocationId: null,
-      currentEquipmentId: null,
-      detailTab: 'overview',
-      adminTab: 'banners',
-
-      // Pagination State
+      view: 'home',
+      selectedLocationId: null,
+      selectedEquipmentId: null,
       locPage: 1,
-      locPerPage: 6,
       adminEqPage: 1,
-      adminEqPerPage: 10,
-
-      // Data Katalog & Admin
       banners: [],
       equipment: [],
       adminBanners: [],
       adminEquipment: [],
       adminUsers: [],
       session: null,
-
-      // Hero Banner Slideshow
       bannerIndex: 0,
       bannerTimer: null,
       bannerImageCache: {},
-
-      // Form Upload Temporary State
+      modelCache: {},
       pendingBannerImage: null,
       bannerImageRemoved: false,
       pendingEq3DFile: null,
-      eq3DFileRemoved: false,
-
-      // Confirm Dialog Promise Resolver
+      eqFileRemoved: false,
       confirmResolver: null
     };
 
-    // =========================================================================
-    // 3. SEED DATA DEFAULT (FALLBACK / MODE PRATINJAU LOKAL)
-    // =========================================================================
+    function isDemoMode() {
+      return !GAS_WEBAPP_URL || GAS_WEBAPP_URL.trim() === '';
+    }
+
     function getDefaultSeedData() {
-      const nowIso = new Date().toISOString();
       return {
         banners: [
           {
@@ -1002,9 +992,9 @@
             subtitle: 'Eksplorasi interaktif peralatan di area Switchyard, CCR, MV Room, Power House, Fuel Treatment, dan Workshop.',
             drive_image_id: '',
             image_name: '',
+            image_position: 50,
             sort_order: 1,
-            is_active: true,
-            updated_at: nowIso
+            is_active: true
           }
         ],
         equipment: [
@@ -1028,51 +1018,39 @@
             overview_summary: 'Generator Sinkron 10,3 MW pada PLTD Suppa adalah mesin listrik berputar 3 fasa yang mengubah energi mekanik dari mesin diesel penggerak mula (prime mover) menjadi energi listrik arus bolak-balik (AC) dengan kapasitas 10,3 MW per unit (6 x 10,3 MW).',
             working_principle: 'Mesin diesel memutar rotor berkutub 10 pada kecepatan sinkron 600 RPM. Sistem eksitasi brushless yang dikendalikan AVR ABB UNITROL 1020 menyuplai arus DC ke kumparan rotor sehingga menghasilkan medan magnet berputar. Medan magnet ini memotong belitan stator 3 fasa dan menginduksikan gaya gerak listrik (GGL) pada frekuensi 50 Hz yang kemudian disalurkan melalui Main Terminal Box menuju MV Room dan Switchyard.',
             highlights: [
-              'Beroperasi paralel pada 6 unit pembangkit (DG #1 – DG #6) dengan konfigurasi 6 x 10,3 MW.',
+              'Beroperasi paralel pada 6 unit pembangkit (DG #1 – DG #6) dengan kapasitas 6 x 10,3 MW.',
               'Dilengkapi sistem eksitasi brushless presisi tinggi menggunakan AVR ABB UNITROL 1020.',
               'Menggunakan sistem pendinginan tertutup Air-to-Water Cooler (CACW) untuk menjaga stabilitas temperatur belitan.',
               'Dilengkapi sensor proteksi temperatur RTD pada stator dan bearing serta pemanas anti-kondensasi (space heater).'
             ],
             specifications: [
-              { spec_id: 'SPEC-1', label: 'Tipe Mesin', value: 'Synchronous AC Generator 3 Fasa', sort_order: 1 },
-              { spec_id: 'SPEC-2', label: 'Pabrikan / Referensi', value: 'ABB (Replacement Generator PLTD Suppa — Doc. 5767HH_401)', sort_order: 2 },
-              { spec_id: 'SPEC-3', label: 'Jumlah Unit Pembangkit', value: '6 Unit (DG #1 – DG #6)', sort_order: 3 },
-              { spec_id: 'SPEC-4', label: 'Daya Aktif Nominal', value: '10,3 MW (10.300 kW)', sort_order: 4 },
-              { spec_id: 'SPEC-5', label: 'Daya Semu Nominal', value: '12.875 kVA', sort_order: 5 },
-              { spec_id: 'SPEC-6', label: 'Faktor Daya (Power Factor)', value: '0,8 Lagging (cos φ = 0,8)', sort_order: 6 },
-              { spec_id: 'SPEC-7', label: 'Kecepatan Sinkron / Kutub', value: '600 RPM / 10 Kutub (Poles)', sort_order: 7 },
-              { spec_id: 'SPEC-8', label: 'Frekuensi Operasi', value: '50 Hz', sort_order: 8 },
-              { spec_id: 'SPEC-9', label: 'Sistem Eksitasi & AVR', value: 'Brushless Excitation — ABB UNITROL 1020', sort_order: 9 },
-              { spec_id: 'SPEC-10', label: 'Sistem Pendinginan', value: 'CACW (Closed Air Circuit Water Cooled)', sort_order: 10 },
-              { spec_id: 'SPEC-11', label: 'Konfigurasi Bearing', value: 'Pedestal Sleeve Bearing (DE & NDE)', sort_order: 11 },
-              { spec_id: 'SPEC-12', label: 'Proteksi & Instrumentasi', value: 'RTD Stator & Bearing, Anti-Condensation Heater, CT Proteksi', sort_order: 12 }
+              { label: 'Tipe Mesin', value: 'Synchronous AC Generator 3 Fasa' },
+              { label: 'Pabrikan / Referensi', value: 'ABB (Replacement Generator PLTD Suppa — Doc. 5767HH_401)' },
+              { label: 'Jumlah Unit Pembangkit', value: '6 Unit (DG #1 – DG #6)' },
+              { label: 'Daya Aktif Nominal', value: '10,3 MW (10.300 kW)' },
+              { label: 'Daya Semu Nominal', value: '12.875 kVA' },
+              { label: 'Faktor Daya (Power Factor)', value: '0,8 Lagging (cos φ = 0,8)' },
+              { label: 'Kecepatan Sinkron / Kutub', value: '600 RPM / 10 Kutub (Poles)' },
+              { label: 'Frekuensi Operasi', value: '50 Hz' },
+              { label: 'Sistem Eksitasi & AVR', value: 'Brushless Excitation — ABB UNITROL 1020' },
+              { label: 'Sistem Pendinginan', value: 'CACW (Closed Air Circuit Water Cooled)' },
+              { label: 'Konfigurasi Bearing', value: 'Pedestal Sleeve Bearing (DE & NDE)' },
+              { label: 'Proteksi & Instrumentasi', value: 'RTD Stator & Bearing, Anti-Condensation Heater, CT Proteksi' }
             ],
             components: [
-              { comp_id: 'COMP-1', name: 'Stator & Inti Besi', description: 'Bagian diam yang menampung belitan jangkar 3 fasa tempat timbulnya tegangan induksi listrik AC menuju jaringan MV Room.', sort_order: 1 },
-              { comp_id: 'COMP-2', name: 'Rotor & Kutub Magnet (10 Poles)', description: 'Bagian berputar yang dikopel langsung dengan mesin diesel pada 600 RPM untuk membangkitkan medan magnet utama.', sort_order: 2 },
-              { comp_id: 'COMP-3', name: 'Sistem Eksitasi & AVR (UNITROL 1020)', description: 'Mengatur arus eksitasi DC pada rotor secara otomatis agar tegangan terminal dan daya reaktif tetap stabil di segala kondisi beban.', sort_order: 3 },
-              { comp_id: 'COMP-4', name: 'Air-to-Water Cooler (CACW)', description: 'Unit penukar kalor di bagian atas rangka generator untuk menyerap panas dari sirkulasi udara dalam stator menggunakan air pendingin.', sort_order: 4 },
-              { comp_id: 'COMP-5', name: 'Main & Accessories Terminal Box', description: 'Kotak terminasi kabel daya utama 3 fasa, titik netral, CT pengukuran/proteksi, serta terminasi sensor RTD dan space heater.', sort_order: 5 },
-              { comp_id: 'COMP-6', name: 'Bearing Pedestal (DE & NDE)', description: 'Penyangga poros rotor pada sisi Drive End (DE) dan Non-Drive End (NDE) dengan sistem pelumasan terkontrol untuk meminimalkan gesekan.', sort_order: 6 }
-            ],
-            updated_at: nowIso
+              { name: 'Stator & Inti Besi', description: 'Bagian diam yang menampung belitan jangkar 3 fasa tempat timbulnya tegangan induksi listrik AC menuju jaringan MV Room.' },
+              { name: 'Rotor & Kutub Magnet (10 Poles)', description: 'Bagian berputar yang dikopel langsung dengan mesin diesel pada 600 RPM untuk membangkitkan medan magnet utama.' },
+              { name: 'Sistem Eksitasi & AVR (UNITROL 1020)', description: 'Mengatur arus eksitasi DC pada rotor secara otomatis agar tegangan terminal dan daya reaktif tetap stabil di segala kondisi beban.' },
+              { name: 'Air-to-Water Cooler (CACW)', description: 'Unit penukar kalor di bagian atas rangka generator untuk menyerap panas dari sirkulasi udara dalam stator menggunakan air pendingin.' },
+              { name: 'Main & Accessories Terminal Box', description: 'Kotak terminasi kabel daya utama 3 fasa, titik netral, CT pengukuran/proteksi, serta terminasi sensor RTD dan space heater.' },
+              { name: 'Bearing Pedestal (DE & NDE)', description: 'Penyangga poros rotor pada sisi Drive End (DE) dan Non-Drive End (NDE) dengan sistem pelumasan terkontrol untuk meminimalkan gesekan.' }
+            ]
           }
         ],
         admins: [
-          {
-            admin_id: 'ADM-001',
-            username: 'adip',
-            password_plain: '@30Oktober3991',
-            role: 'superadmin',
-            is_active: true,
-            last_login: ''
-          }
+          { admin_id: 'ADM-001', username: 'adip', password: '@30Oktober3991', role: 'superadmin', is_active: true, last_login: '' }
         ]
       };
-    }
-
-    function isDemoMode() {
-      return !GAS_WEBAPP_URL || GAS_WEBAPP_URL.trim() === '';
     }
 
     function getDemoDB() {
@@ -1089,12 +1067,12 @@
       try {
         localStorage.setItem(STORAGE_KEYS.DEMO_DB, JSON.stringify(db));
       } catch (e) {
-        console.warn('Gagal menyimpan Demo DB ke localStorage:', e);
+        showToast('Penyimpanan lokal penuh untuk file besar.', 'error');
       }
     }
 
     // =========================================================================
-    // 4. API CLIENT (GOOGLE APPS SCRIPT + FALLBACK DEMO LOKAL)
+    // 3. API LAYER (GAS WEB APP + FALLBACK MODE PRATINJAU LOKAL)
     // =========================================================================
     async function apiGet(params) {
       if (isDemoMode()) {
@@ -1103,171 +1081,218 @@
           return {
             success: true,
             data: {
-              banners: (db.banners || []).filter(b => b.is_active).sort((a, b) => a.sort_order - b.sort_order).slice(0, MAX_BANNERS),
-              equipment: (db.equipment || []).filter(e => e.status !== 'draft')
+              banners: db.banners.filter(b => b.is_active).sort((a, b) => a.sort_order - b.sort_order).slice(0, MAX_BANNERS),
+              equipment: db.equipment.filter(e => e.status !== 'draft')
             }
           };
         }
-        return { success: false, error: 'Mode demo lokal.' };
+        return { success: false, error: 'Aksi GET tidak tersedia di mode demo.' };
       }
 
       const qs = new URLSearchParams(params).toString();
       const res = await fetch(`${GAS_WEBAPP_URL}?${qs}`, { method: 'GET' });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return await res.json();
     }
 
-    async function apiPost(payload) {
+    async function apiPost(body) {
       if (isDemoMode()) {
-        return handleDemoPost(payload);
+        return handleDemoPost(body);
       }
-
-      const body = Object.assign({}, payload);
-      if (state.session && state.session.token && !body.token) {
-        body.token = state.session.token;
+      const payload = Object.assign({}, body);
+      if (state.session && state.session.token && !payload.token) {
+        payload.token = state.session.token;
       }
-
       const res = await fetch(GAS_WEBAPP_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(body)
+        body: JSON.stringify(payload)
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return await res.json();
     }
 
     function handleDemoPost(payload) {
       const db = getDemoDB();
       const action = payload.action;
-      const nowIso = new Date().toISOString();
 
       if (action === 'login') {
-        const u = (db.admins || []).find(a => a.username.toLowerCase() === String(payload.username || '').toLowerCase());
+        const u = db.admins.find(a => a.username.toLowerCase() === String(payload.username || '').toLowerCase());
         if (!u) return { success: false, error: 'Username tidak ditemukan.' };
         if (!u.is_active) return { success: false, error: 'Akun admin dinonaktifkan.' };
-        if (u.password_plain !== payload.password) return { success: false, error: 'Password salah.' };
-        u.last_login = nowIso;
+        if (u.password !== payload.password) return { success: false, error: 'Password salah.' };
+        u.last_login = new Date().toISOString();
         saveDemoDB(db);
-        const exp = new Date(Date.now() + 30 * 86400000).toISOString();
+        const expires = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
         return {
           success: true,
-          session: { admin_id: u.admin_id, username: u.username, role: u.role, token: 'DEMO-' + Date.now(), expires_at: exp }
+          session: { admin_id: u.admin_id, username: u.username, role: u.role, token: 'demo-token-' + u.admin_id, expires_at: expires }
         };
       }
+
       if (action === 'verifySession') {
-        return state.session ? { success: true, session: state.session } : { success: false };
+        const saved = getSavedSession();
+        if (saved && saved.token === payload.token) return { success: true, session: saved };
+        return { success: false, error: 'Sesi tidak valid.' };
       }
+
       if (action === 'logout') return { success: true };
 
       if (action === 'getAdminBanners') {
-        return { success: true, data: (db.banners || []).sort((a, b) => a.sort_order - b.sort_order) };
+        return { success: true, data: db.banners.slice().sort((a, b) => a.sort_order - b.sort_order) };
       }
-      if (action === 'uploadBannerImage') {
-        return { success: true, drive_image_id: 'data:' + payload.mimeType + ';base64,' + payload.base64, image_name: payload.fileName };
-      }
+
       if (action === 'createBanner') {
         if (db.banners.length >= MAX_BANNERS) return { success: false, error: 'Maksimal 5 banner telah tercapai.' };
-        const b = Object.assign({ banner_id: 'BNR-' + Date.now().toString().slice(-5), updated_at: nowIso }, payload.banner);
+        const b = Object.assign({ banner_id: 'BNR-' + Date.now().toString().slice(-5), image_position: 50 }, payload.banner);
         db.banners.push(b);
         saveDemoDB(db);
-        return { success: true, data: db.banners.sort((a, b2) => a.sort_order - b2.sort_order) };
-      }
-      if (action === 'updateBanner') {
-        const idx = db.banners.findIndex(b => b.banner_id === payload.banner.banner_id);
-        if (idx === -1) return { success: false, error: 'Banner tidak ditemukan.' };
-        db.banners[idx] = Object.assign({}, db.banners[idx], payload.banner, { updated_at: nowIso });
-        saveDemoDB(db);
-        return { success: true, data: db.banners.sort((a, b2) => a.sort_order - b2.sort_order) };
-      }
-      if (action === 'deleteBanner') {
-        db.banners = db.banners.filter(b => b.banner_id !== payload.banner_id);
-        saveDemoDB(db);
-        return { success: true, data: db.banners };
+        return { success: true, banner_id: b.banner_id, data: db.banners.slice().sort((a, b) => a.sort_order - b.sort_order) };
       }
 
-      if (action === 'getAdminCatalog') return { success: true, data: db.equipment };
+      if (action === 'updateBanner') {
+        const idx = db.banners.findIndex(x => x.banner_id === payload.banner.banner_id);
+        if (idx === -1) return { success: false, error: 'Banner tidak ditemukan.' };
+        db.banners[idx] = Object.assign({}, db.banners[idx], payload.banner);
+        saveDemoDB(db);
+        return { success: true, data: db.banners.slice().sort((a, b) => a.sort_order - b.sort_order) };
+      }
+
+      if (action === 'deleteBanner') {
+        db.banners = db.banners.filter(x => x.banner_id !== payload.banner_id);
+        saveDemoDB(db);
+        return { success: true, data: db.banners.slice().sort((a, b) => a.sort_order - b.sort_order) };
+      }
+
+      if (action === 'getAdminCatalog') {
+        return { success: true, data: db.equipment };
+      }
+
       if (action === 'createEquipment') {
-        const eq = Object.assign({
-          id: slugify(payload.equipment.name) + '-' + Date.now().toString().slice(-4),
-          updated_at: nowIso
-        }, payload.equipment);
+        const eq = Object.assign({ id: slugify(payload.equipment.name) + '-' + Date.now().toString().slice(-4) }, payload.equipment);
         db.equipment.push(eq);
         saveDemoDB(db);
-        return { success: true, data: db.equipment };
-      }
-      if (action === 'updateEquipment') {
-        const idx = db.equipment.findIndex(e => e.id === payload.equipment.id);
-        if (idx === -1) return { success: false, error: 'Peralatan tidak ditemukan.' };
-        db.equipment[idx] = Object.assign({}, db.equipment[idx], payload.equipment, { updated_at: nowIso });
-        saveDemoDB(db);
-        return { success: true, data: db.equipment };
-      }
-      if (action === 'deleteEquipment') {
-        db.equipment = db.equipment.filter(e => e.id !== payload.id);
-        saveDemoDB(db);
-        return { success: true, data: db.equipment };
-      }
-      if (action === 'uploadModel') {
-        return { success: true, drive_file_id: '', drive_file_name: payload.fileName };
+        return { success: true, id: eq.id, data: db.equipment };
       }
 
-      if (action === 'getAdmins') return { success: true, data: db.admins };
-      if (action === 'createAdmin') {
-        const adm = Object.assign({ admin_id: 'ADM-' + Date.now().toString().slice(-4), password_plain: payload.admin.password, last_login: '' }, payload.admin);
-        db.admins.push(adm);
+      if (action === 'updateEquipment') {
+        const idx = db.equipment.findIndex(x => x.id === payload.equipment.id);
+        if (idx === -1) return { success: false, error: 'Peralatan tidak ditemukan.' };
+        db.equipment[idx] = Object.assign({}, db.equipment[idx], payload.equipment);
         saveDemoDB(db);
-        return { success: true, data: db.admins };
+        return { success: true, data: db.equipment };
       }
+
+      if (action === 'deleteEquipment') {
+        db.equipment = db.equipment.filter(x => x.id !== payload.id);
+        saveDemoDB(db);
+        return { success: true, data: db.equipment };
+      }
+
+      if (action === 'getAdmins') {
+        return { success: true, data: db.admins.map(({ password, ...rest }) => rest) };
+      }
+
+      if (action === 'createAdmin') {
+        if (db.admins.some(a => a.username.toLowerCase() === payload.admin.username.toLowerCase())) {
+          return { success: false, error: 'Username sudah dipakai.' };
+        }
+        db.admins.push({
+          admin_id: 'ADM-' + Date.now().toString().slice(-4),
+          username: payload.admin.username,
+          password: payload.admin.password,
+          role: payload.admin.role,
+          is_active: payload.admin.is_active !== false,
+          last_login: ''
+        });
+        saveDemoDB(db);
+        return { success: true, data: db.admins.map(({ password, ...rest }) => rest) };
+      }
+
       if (action === 'updateAdmin') {
         const idx = db.admins.findIndex(a => a.admin_id === payload.admin.admin_id);
-        if (idx !== -1) {
-          db.admins[idx] = Object.assign({}, db.admins[idx], payload.admin);
-          if (payload.admin.password) db.admins[idx].password_plain = payload.admin.password;
-          saveDemoDB(db);
-        }
-        return { success: true, data: db.admins };
+        if (idx === -1) return { success: false, error: 'Admin tidak ditemukan.' };
+        db.admins[idx].role = payload.admin.role;
+        db.admins[idx].is_active = payload.admin.is_active;
+        if (payload.admin.password) db.admins[idx].password = payload.admin.password;
+        saveDemoDB(db);
+        return { success: true, data: db.admins.map(({ password, ...rest }) => rest) };
       }
+
       if (action === 'deleteAdmin') {
         db.admins = db.admins.filter(a => a.admin_id !== payload.admin_id);
         saveDemoDB(db);
-        return { success: true, data: db.admins };
+        return { success: true, data: db.admins.map(({ password, ...rest }) => rest) };
       }
 
-      return { success: false, error: 'Action tidak dikenal.' };
+      return { success: true };
     }
 
     // =========================================================================
-    // 5. INISIALISASI APLIKASI & SESI CACHE
+    // 4. INISIALISASI APLIKASI & CACHE SESI ADMIN
     // =========================================================================
-    async function initApp() {
+    window.addEventListener('DOMContentLoaded', async () => {
       if (isDemoMode()) {
         document.getElementById('demo-mode-bar').classList.remove('hidden');
       }
 
-      populateLocationDropdowns();
-      bindGlobalSearch();
-      bindLocationSearch();
-      bindHeroTouchSwipe();
+      populateLocationSelects();
+      setupSearchListeners();
+      setupCarouselTouchSwipe();
 
-      // 1. Muat cache katalog agar langsung tampil cepat
-      loadCachedCatalog();
-      renderHomeView();
-      renderAdminControls();
+      // 1. Muat cache katalog instan dari localStorage
+      loadCatalogFromCache();
+      renderHome();
 
-      // 2. Pulihkan sesi Admin dari localStorage (silent verify)
+      // 2. Pulihkan & verifikasi sesi Admin dari cache PC (localStorage)
       await restoreAdminSession();
+      renderAuthUI();
 
-      // 3. Ambil data terbaru dari GAS
+      // 3. Sinkronisasi data terbaru dari server GAS
       await refreshPublicCatalog(true);
+    });
+
+    function getSavedSession() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.SESSION);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed.expires_at && new Date(parsed.expires_at).getTime() < Date.now()) {
+          localStorage.removeItem(STORAGE_KEYS.SESSION);
+          return null;
+        }
+        return parsed;
+      } catch (e) {
+        return null;
+      }
     }
 
-    function loadCachedCatalog() {
+    async function restoreAdminSession() {
+      const saved = getSavedSession();
+      if (!saved) {
+        state.session = null;
+        return;
+      }
+      state.session = saved;
+      try {
+        const res = await apiPost({ action: 'verifySession', token: saved.token });
+        if (res && res.success && res.session) {
+          state.session = res.session;
+          localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(res.session));
+        } else {
+          state.session = null;
+          localStorage.removeItem(STORAGE_KEYS.SESSION);
+        }
+      } catch (e) {
+        // Tetap pertahankan cache sesi saat jaringan sementara lambat
+      }
+    }
+
+    function loadCatalogFromCache() {
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.CATALOG);
         if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.banners)) state.banners = parsed.banners;
-          if (Array.isArray(parsed.equipment)) state.equipment = parsed.equipment;
+          const cached = JSON.parse(raw);
+          state.banners = cached.banners || [];
+          state.equipment = cached.equipment || [];
           return;
         }
       } catch (e) {}
@@ -1280,103 +1305,24 @@
       try {
         const res = await apiGet({ action: 'getCatalog' });
         if (res && res.success && res.data) {
-          state.banners = Array.isArray(res.data.banners) ? res.data.banners : [];
-          state.equipment = Array.isArray(res.data.equipment) ? res.data.equipment : [];
+          state.banners = res.data.banners || [];
+          state.equipment = res.data.equipment || [];
           try {
-            localStorage.setItem(STORAGE_KEYS.CATALOG, JSON.stringify({
-              banners: state.banners,
-              equipment: state.equipment,
-              cached_at: Date.now()
-            }));
+            localStorage.setItem(STORAGE_KEYS.CATALOG, JSON.stringify(res.data));
           } catch (e) {}
-
-          if (state.view === 'home') renderHomeView();
-          else if (state.view === 'location' && state.currentLocationId) renderLocationView(state.currentLocationId);
-          else if (state.view === 'detail' && state.currentEquipmentId) renderDetailView(state.currentEquipmentId);
+          if (state.view === 'home') renderHome();
+          if (state.view === 'location') renderLocationView();
+          if (state.view === 'detail') renderDetailView();
         }
       } catch (err) {
-        console.warn('Gagal memuat katalog dari GAS, memakai cache/seed lokal:', err);
-        if (!silent) showToast('Gagal terhubung ke server GAS. Menampilkan data cache lokal.', 'error');
-      }
-    }
-
-    async function restoreAdminSession() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.SESSION);
-        if (!raw) return;
-        const saved = JSON.parse(raw);
-        if (!saved || !saved.token) return;
-        if (saved.expires_at && new Date(saved.expires_at).getTime() < Date.now()) {
-          localStorage.removeItem(STORAGE_KEYS.SESSION);
-          return;
-        }
-        state.session = saved;
-        renderAdminControls();
-
-        // Verifikasi senyap ke GAS
-        if (!isDemoMode()) {
-          const res = await apiPost({ action: 'verifySession', token: saved.token });
-          if (res && res.success && res.session) {
-            state.session = res.session;
-            localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(res.session));
-          } else {
-            state.session = null;
-            localStorage.removeItem(STORAGE_KEYS.SESSION);
-          }
-          renderAdminControls();
-        }
-      } catch (e) {
-        console.warn('Gagal verifikasi sesi:', e);
-      }
-    }
-
-    function renderAdminControls() {
-      const stripSlot = document.getElementById('info-strip-admin-btn');
-      const detailEditSlot = document.getElementById('detail-admin-edit-slot');
-      const adminUsersTab = document.getElementById('admin-tab-admins');
-
-      if (state.session) {
-        stripSlot.innerHTML = `
-          <button onclick="navigateTo('admin')" title="Dashboard Admin" class="px-2.5 sm:px-3.5 h-8 sm:h-10 rounded-lg sm:rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-[11px] sm:text-sm font-bold flex items-center gap-1 sm:gap-1.5 transition-colors shadow-sm">
-            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
-            <span class="hidden sm:inline">Dashboard</span>
-          </button>
-          <button onclick="handleLogout()" title="Logout (${escapeHtml(state.session.username)})" class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-[#0B1F3A] hover:bg-[#B91C1C] text-white flex items-center justify-center transition-colors shadow-sm">
-            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-          </button>
-        `;
-        if (adminUsersTab) {
-          adminUsersTab.classList.toggle('hidden', state.session.role !== 'superadmin');
-        }
-        if (detailEditSlot && state.currentEquipmentId) {
-          detailEditSlot.innerHTML = `
-            <button onclick="openEquipmentModal('${state.currentEquipmentId}')" class="px-3.5 py-2 rounded-xl bg-[#0B1F3A] hover:bg-[#132E52] text-white text-xs font-bold">
-              Edit Peralatan
-            </button>
-          `;
-        }
-      } else {
-        stripSlot.innerHTML = `
-          <button onclick="openLoginModal()" title="Login Admin" aria-label="Login Admin" class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-[#0B1F3A] hover:bg-[#132E52] text-white flex items-center justify-center transition-colors shadow-sm shrink-0">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
-              <circle cx="12" cy="8.25" r="3.75"/>
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4.75 19.25c0-3.3 3.25-5.5 7.25-5.5s7.25 2.2 7.25 5.5"/>
-            </svg>
-          </button>
-        `;
-        if (detailEditSlot) detailEditSlot.innerHTML = '';
+        if (!silent) showToast('Gagal menyinkronkan data dari server.', 'error');
       }
     }
 
     // =========================================================================
-    // 6. NAVIGASI 3 TINGKAT + ADMIN
+    // 5. NAVIGASI 3 TINGKAT & RENDER UI
     // =========================================================================
     function navigateTo(view, param = null) {
-      // Hentikan animasi 3D jika keluar dari detail
-      if (state.view === 'detail' && view !== 'detail') {
-        stop3DViewer();
-      }
-
       if (view === 'admin' && !state.session) {
         openLoginModal();
         return;
@@ -1388,19 +1334,18 @@
       });
 
       if (view === 'home') {
-        state.currentLocationId = null;
-        state.currentEquipmentId = null;
         document.getElementById('view-home').classList.remove('hidden');
-        renderHomeView();
+        renderHome();
       } else if (view === 'location') {
-        state.currentLocationId = param || FIXED_LOCATIONS[0].id;
-        state.currentEquipmentId = null;
+        state.selectedLocationId = param || FIXED_LOCATIONS[0].id;
+        state.locPage = 1;
+        document.getElementById('loc-search-input').value = '';
         document.getElementById('view-location').classList.remove('hidden');
-        renderLocationView(state.currentLocationId);
+        renderLocationView();
       } else if (view === 'detail') {
-        state.currentEquipmentId = param;
+        state.selectedEquipmentId = param;
         document.getElementById('view-detail').classList.remove('hidden');
-        renderDetailView(param);
+        renderDetailView();
       } else if (view === 'admin') {
         document.getElementById('view-admin').classList.remove('hidden');
         loadAdminDashboardData();
@@ -1409,78 +1354,82 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // =========================================================================
-    // 7. TINGKAT 1: BERANDA (GLOBAL SEARCH, HERO BANNER, 6 LOKASI FIX)
-    // =========================================================================
-    function renderHomeView() {
+    function renderAuthUI() {
+      const stripSlot = document.getElementById('info-strip-admin-btn');
+      if (!stripSlot) return;
+
+      if (state.session) {
+        stripSlot.innerHTML = `
+          <button onclick="navigateTo('admin')" title="Dashboard Admin (${escapeHtml(state.session.username)})" aria-label="Dashboard Admin" class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white flex items-center justify-center transition-colors shadow-sm shrink-0">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="8" r="3.5"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5.5 19.5c0-3.2 2.9-5.5 6.5-5.5s6.5 2.3 6.5 5.5"/>
+            </svg>
+          </button>
+          <button onclick="handleLogout()" title="Logout" aria-label="Logout" class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] text-white flex items-center justify-center transition-colors shadow-sm shrink-0">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/>
+            </svg>
+          </button>
+        `;
+      } else {
+        stripSlot.innerHTML = `
+          <button onclick="openLoginModal()" title="Login Admin" aria-label="Login Admin" class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-[#0B1F3A] hover:bg-[#132E52] text-white flex items-center justify-center transition-colors shadow-sm shrink-0">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="8" r="3.5"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5.5 19.5c0-3.2 2.9-5.5 6.5-5.5s6.5 2.3 6.5 5.5"/>
+            </svg>
+          </button>
+        `;
+      }
+
+      // Tab Kelola Admin khusus superadmin
+      const admTab = document.getElementById('admin-tab-admins');
+      if (admTab) {
+        if (state.session && state.session.role === 'superadmin') {
+          admTab.classList.remove('hidden');
+        } else {
+          admTab.classList.add('hidden');
+        }
+      }
+    }
+
+    // --- TINGKAT 1: BERANDA ---
+    function renderHome() {
       renderHeroCarousel();
       renderLocationsGrid();
     }
 
-    function bindGlobalSearch() {
-      const input = document.getElementById('global-search-input');
-      const clearBtn = document.getElementById('global-search-clear');
-      const resultsBox = document.getElementById('global-search-results');
-      if (!input || !clearBtn || !resultsBox) return;
-
-      input.addEventListener('input', () => {
-        const q = input.value.trim().toLowerCase();
-        clearBtn.classList.toggle('hidden', q.length === 0);
-        if (!q) {
-          resultsBox.classList.add('hidden');
-          resultsBox.innerHTML = '';
-          return;
-        }
-
-        const matches = state.equipment.filter(eq => {
-          const loc = FIXED_LOCATIONS.find(l => l.id === eq.location_id);
-          const locName = loc ? loc.name.toLowerCase() : '';
-          const compMatch = (eq.components || []).some(c => (c.name || '').toLowerCase().includes(q));
-          return (
-            (eq.name || '').toLowerCase().includes(q) ||
-            (eq.category || '').toLowerCase().includes(q) ||
-            (eq.subtitle || '').toLowerCase().includes(q) ||
-            locName.includes(q) ||
-            compMatch
-          );
-        });
-
-        if (matches.length === 0) {
-          resultsBox.innerHTML = `<div class="p-4 text-xs sm:text-sm text-[#4B5563] text-center">Tidak ditemukan peralatan untuk kata kunci "<strong>${escapeHtml(q)}</strong>".</div>`;
-        } else {
-          resultsBox.innerHTML = matches.slice(0, 8).map(eq => {
-            const loc = FIXED_LOCATIONS.find(l => l.id === eq.location_id);
-            return `
-              <button onclick="clearGlobalSearch(); navigateTo('detail', '${eq.id}')" class="w-full text-left px-4 py-3 hover:bg-[#FFF7ED] border-b border-[#E5E7EB] last:border-b-0 flex items-center justify-between gap-3">
-                <div class="min-w-0">
-                  <p class="font-bold text-sm text-[#111827] truncate">${escapeHtml(eq.name)}</p>
-                  <p class="text-xs text-[#4B5563] truncate">${loc ? loc.name : eq.location_id} • ${escapeHtml(eq.category || '')}</p>
-                </div>
-                <span class="shrink-0 text-xs font-bold text-[#EA580C]">Buka →</span>
-              </button>
-            `;
-          }).join('');
-        }
-        resultsBox.classList.remove('hidden');
-      });
-
-      document.addEventListener('click', e => {
-        if (!input.contains(e.target) && !resultsBox.contains(e.target)) {
-          resultsBox.classList.add('hidden');
-        }
-      });
-    }
-
-    function clearGlobalSearch() {
-      const input = document.getElementById('global-search-input');
-      const clearBtn = document.getElementById('global-search-clear');
-      const resultsBox = document.getElementById('global-search-results');
-      if (input) input.value = '';
-      if (clearBtn) clearBtn.classList.add('hidden');
-      if (resultsBox) resultsBox.classList.add('hidden');
-    }
-
     // --- Hero Banner Slideshow (Max 5) ---
+    function getSavedBannerPosMap() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.BANNER_POS) || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveBannerPosLocal(bannerId, pos) {
+      if (!bannerId) return;
+      try {
+        const map = getSavedBannerPosMap();
+        map[bannerId] = Number(pos);
+        localStorage.setItem(STORAGE_KEYS.BANNER_POS, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function resolveBannerImagePos(banner) {
+      if (banner && banner.image_position !== undefined && banner.image_position !== '') {
+        const n = Number(banner.image_position);
+        if (!isNaN(n)) return Math.min(100, Math.max(0, n));
+      }
+      const localMap = getSavedBannerPosMap();
+      if (banner && banner.banner_id && localMap[banner.banner_id] !== undefined) {
+        return Math.min(100, Math.max(0, Number(localMap[banner.banner_id])));
+      }
+      return 50;
+    }
+
     function renderHeroCarousel() {
       const track = document.getElementById('hero-slides-track');
       const dots = document.getElementById('hero-dots');
@@ -1503,9 +1452,10 @@
       }
 
       if (hasImg && cachedImgUrl) {
+        const imgPos = resolveBannerImagePos(b);
         track.innerHTML = `
           <div class="relative w-full h-48 sm:h-64 md:h-72 bg-[#0B1F3A]">
-            <img src="${cachedImgUrl}" alt="${escapeHtml(b.title || 'Banner PLTD Suppa')}" class="w-full h-full object-cover" />
+            <img src="${cachedImgUrl}" alt="${escapeHtml(b.title || 'Banner PLTD Suppa')}" class="w-full h-full object-cover" style="object-position: center ${imgPos}%;" />
             ${(b.badge_text || b.title || b.subtitle) ? `
               <div class="absolute inset-0 bg-[#0B1F3A]/60 flex flex-col justify-end p-5 sm:p-8 text-white">
                 ${b.badge_text ? `<span class="self-start font-mono text-[10px] sm:text-xs font-bold bg-[#EA580C] text-white px-2.5 py-1 rounded-md mb-2">${escapeHtml(b.badge_text)}</span>` : ''}
@@ -1517,61 +1467,60 @@
         `;
       } else {
         track.innerHTML = `
-          <div class="relative w-full min-h-[190px] sm:min-h-[240px] bg-[#0B1F3A] p-6 sm:p-9 flex flex-col justify-center overflow-hidden">
-            <div class="absolute right-6 bottom-4 opacity-10 pointer-events-none hidden sm:block">
-              <span class="font-mono font-extrabold text-6xl tracking-tighter text-white">6 x 10,3 MW</span>
-            </div>
+          <div class="w-full min-h-[192px] sm:min-h-[248px] bg-[#0B1F3A] text-white p-6 sm:p-9 flex flex-col justify-between relative overflow-hidden">
             <div class="relative z-10 max-w-2xl space-y-2.5">
-              ${b.badge_text ? `<span class="inline-block font-mono text-[11px] font-bold bg-[#EA580C] text-white px-3 py-1 rounded-md">${escapeHtml(b.badge_text)}</span>` : ''}
-              <h2 class="text-xl sm:text-3xl font-extrabold text-white leading-tight">${escapeHtml(b.title || 'Portal Edukasi Peralatan Pembangkit 3D')}</h2>
+              ${b.badge_text ? `<span class="inline-block font-mono text-[11px] font-bold bg-[#EA580C] text-white px-3 py-1 rounded-md tracking-wide">${escapeHtml(b.badge_text)}</span>` : ''}
+              <h2 class="text-xl sm:text-3xl font-extrabold leading-tight">${escapeHtml(b.title || 'Portal Edukasi Peralatan Pembangkit 3D')}</h2>
               <p class="text-xs sm:text-sm text-[#CBD5E1] leading-relaxed">${escapeHtml(b.subtitle || '')}</p>
+            </div>
+            <div class="hidden md:flex items-center gap-2 absolute right-8 bottom-7 opacity-20 pointer-events-none">
+              <span class="font-mono font-extrabold text-5xl tracking-tighter text-white">6×10,3</span>
+              <span class="font-mono font-bold text-xl text-[#EA580C]">MW</span>
             </div>
           </div>
         `;
       }
 
-      const showNav = slides.length > 1;
-      prevBtn.classList.toggle('hidden', !showNav);
-      nextBtn.classList.toggle('hidden', !showNav);
-
-      dots.innerHTML = showNav ? slides.map((_, i) => `
-        <button onclick="goToBannerSlide(${i})" aria-label="Slide ${i + 1}" class="h-2.5 rounded-full transition-all ${i === state.bannerIndex ? 'w-7 bg-[#EA580C]' : 'w-2.5 bg-[#9CA3AF] hover:bg-[#0B1F3A]'}"></button>
-      `).join('') : '';
-
-      restartBannerAutoSlide(slides.length);
+      if (slides.length > 1) {
+        prevBtn.classList.remove('hidden');
+        nextBtn.classList.remove('hidden');
+        dots.innerHTML = slides.map((_, idx) => `
+          <button onclick="goToBannerSlide(${idx})" aria-label="Slide ${idx + 1}" class="h-2.5 rounded-full transition-all ${idx === state.bannerIndex ? 'w-7 bg-[#EA580C]' : 'w-2.5 bg-[#9CA3AF] hover:bg-[#4B5563]'}"></button>
+        `).join('');
+        restartBannerAutoSlide(slides.length);
+      } else {
+        prevBtn.classList.add('hidden');
+        nextBtn.classList.add('hidden');
+        dots.innerHTML = '';
+        stopBannerAutoSlide();
+      }
     }
 
     async function fetchBannerImageFromGAS(fileId) {
-      if (!fileId || state.bannerImageCache[fileId]) return;
+      if (state.bannerImageCache[fileId] === 'loading') return;
+      state.bannerImageCache[fileId] = 'loading';
       try {
         const res = await apiGet({ action: 'getImage', fileId });
         if (res && res.success && res.dataUrl) {
           state.bannerImageCache[fileId] = res.dataUrl;
           if (state.view === 'home') renderHeroCarousel();
+        } else {
+          delete state.bannerImageCache[fileId];
         }
       } catch (e) {
-        console.warn('Gagal memuat gambar banner dari Drive:', e);
-      }
-    }
-
-    function restartBannerAutoSlide(count) {
-      if (state.bannerTimer) clearInterval(state.bannerTimer);
-      if (count > 1) {
-        state.bannerTimer = setInterval(() => {
-          if (state.view === 'home') nextBannerSlide();
-        }, 5000);
+        delete state.bannerImageCache[fileId];
       }
     }
 
     function prevBannerSlide() {
-      const len = Math.max(1, (state.banners || []).filter(b => b.is_active !== false).slice(0, MAX_BANNERS).length);
-      state.bannerIndex = (state.bannerIndex - 1 + len) % len;
+      const count = Math.max(1, (state.banners || []).filter(b => b.is_active !== false).slice(0, MAX_BANNERS).length);
+      state.bannerIndex = (state.bannerIndex - 1 + count) % count;
       renderHeroCarousel();
     }
 
     function nextBannerSlide() {
-      const len = Math.max(1, (state.banners || []).filter(b => b.is_active !== false).slice(0, MAX_BANNERS).length);
-      state.bannerIndex = (state.bannerIndex + 1) % len;
+      const count = Math.max(1, (state.banners || []).filter(b => b.is_active !== false).slice(0, MAX_BANNERS).length);
+      state.bannerIndex = (state.bannerIndex + 1) % count;
       renderHeroCarousel();
     }
 
@@ -1580,15 +1529,35 @@
       renderHeroCarousel();
     }
 
-    function bindHeroTouchSwipe() {
+    function restartBannerAutoSlide(slideCount) {
+      stopBannerAutoSlide();
+      if (slideCount <= 1) return;
+      state.bannerTimer = setInterval(() => {
+        if (state.view === 'home') nextBannerSlide();
+      }, 5000);
+    }
+
+    function stopBannerAutoSlide() {
+      if (state.bannerTimer) {
+        clearInterval(state.bannerTimer);
+        state.bannerTimer = null;
+      }
+    }
+
+    function setupCarouselTouchSwipe() {
       const el = document.getElementById('hero-carousel');
       let startX = 0;
+      el.addEventListener('mouseenter', stopBannerAutoSlide);
+      el.addEventListener('mouseleave', () => {
+        const count = (state.banners || []).filter(b => b.is_active !== false).slice(0, MAX_BANNERS).length;
+        restartBannerAutoSlide(count);
+      });
       el.addEventListener('touchstart', e => {
-        startX = e.changedTouches[0].screenX;
-        if (state.bannerTimer) clearInterval(state.bannerTimer);
+        startX = e.touches[0].clientX;
+        stopBannerAutoSlide();
       }, { passive: true });
       el.addEventListener('touchend', e => {
-        const diff = e.changedTouches[0].screenX - startX;
+        const diff = e.changedTouches[0].clientX - startX;
         if (Math.abs(diff) > 40) {
           if (diff < 0) nextBannerSlide();
           else prevBannerSlide();
@@ -1596,83 +1565,54 @@
       }, { passive: true });
     }
 
-    // --- Grid 6 Lokasi Utama (3 Kolom Mobile & Desktop) ---
+    // --- Grid 6 Lokasi Utama (FIX) ---
     function renderLocationsGrid() {
       const grid = document.getElementById('locations-grid');
 
       grid.innerHTML = FIXED_LOCATIONS.map(loc => {
         const count = state.equipment.filter(e => e.location_id === loc.id).length;
         return `
-          <button onclick="navigateTo('location', '${loc.id}')" class="group text-left glass-tile rounded-xl sm:rounded-2xl p-2.5 sm:p-5 flex flex-col items-center text-center transition-all duration-200">
-            <div class="w-11 h-11 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-[#0B1F3A]/[0.06] group-hover:bg-[#FFF7ED] border border-[#D1D5DB]/80 group-hover:border-[#FDBA74] flex items-center justify-center mb-2 sm:mb-3 transition-colors shadow-inner [&>svg]:w-6 [&>svg]:h-6 sm:[&>svg]:w-9 sm:[&>svg]:h-9">
+          <button onclick="navigateTo('location', '${loc.id}')" class="group glass-tile rounded-xl sm:rounded-2xl p-2.5 sm:p-5 text-center flex flex-col items-center gap-1.5 sm:gap-2.5 focus:outline-none">
+            <div class="w-11 h-11 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-[#0B1F3A]/[0.06] group-hover:bg-[#FFF7ED] border border-[#0B1F3A]/10 group-hover:border-[#FDBA74] flex items-center justify-center transition-colors">
               ${loc.icon}
             </div>
-            <h3 class="font-extrabold text-[11px] sm:text-base text-[#0B1F3A] group-hover:text-[#EA580C] transition-colors leading-tight">${loc.name}</h3>
-            <span class="mt-1 sm:mt-1.5 font-mono text-[10px] sm:text-[11px] font-bold px-1.5 sm:px-2.5 py-0.5 rounded-md ${count > 0 ? 'bg-[#0B1F3A] text-white' : 'bg-[#E5E7EB]/90 text-[#4B5563]'}">
-              ${count} Alat
-            </span>
+            <div class="space-y-0.5 sm:space-y-1">
+              <p class="font-extrabold text-[11px] sm:text-base text-[#111827] group-hover:text-[#0B1F3A] leading-tight">${loc.name}</p>
+              <span class="inline-block font-mono text-[9px] sm:text-[11px] font-bold px-1.5 sm:px-2.5 py-0.5 rounded-md ${count > 0 ? 'bg-[#0B1F3A] text-white' : 'bg-[#E5E7EB]/90 text-[#4B5563]'}">
+                ${count} Alat
+              </span>
+            </div>
           </button>
         `;
       }).join('');
     }
 
-    // =========================================================================
-    // 8. TINGKAT 2: HALAMAN LOKASI + PAGINATION SUB MENU
-    // =========================================================================
-    function renderLocationPillBar(containerId, activeLocId) {
-      const el = document.getElementById(containerId);
-      el.innerHTML = FIXED_LOCATIONS.map(loc => {
-        const active = loc.id === activeLocId;
-        return `
-          <button onclick="navigateTo('location', '${loc.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border transition-colors ${
-            active
-              ? 'bg-[#EA580C] text-white border-[#EA580C]'
-              : 'bg-white text-[#0B1F3A] border-[#D1D5DB] hover:border-[#0B1F3A]'
-          }">
-            ${loc.name}
-          </button>
-        `;
-      }).join('');
-    }
+    // --- TINGKAT 2: HALAMAN LOKASI TERPILIH ---
+    function renderLocationView() {
+      const loc = FIXED_LOCATIONS.find(l => l.id === state.selectedLocationId) || FIXED_LOCATIONS[0];
+      const keyword = (document.getElementById('loc-search-input').value || '').trim().toLowerCase();
 
-    function renderLocationView(locId) {
-      const loc = FIXED_LOCATIONS.find(l => l.id === locId) || FIXED_LOCATIONS[0];
-      state.locPage = 1;
       document.getElementById('loc-breadcrumb-name').textContent = loc.name;
       document.getElementById('loc-header-icon').innerHTML = loc.icon;
       document.getElementById('loc-header-title').textContent = loc.name;
       document.getElementById('loc-header-desc').textContent = loc.desc;
-      document.getElementById('loc-search-input').value = '';
 
       renderLocationPillBar('loc-pill-bar', loc.id);
-      renderLocationEquipmentCards(loc.id, '');
-    }
 
-    function bindLocationSearch() {
-      document.getElementById('loc-search-input').addEventListener('input', e => {
-        if (state.currentLocationId) {
-          state.locPage = 1;
-          renderLocationEquipmentCards(state.currentLocationId, e.target.value.trim().toLowerCase());
-        }
+      const allLocItems = state.equipment.filter(e => e.location_id === loc.id);
+      const filtered = allLocItems.filter(e => {
+        if (!keyword) return true;
+        return (e.name || '').toLowerCase().includes(keyword) ||
+               (e.category || '').toLowerCase().includes(keyword) ||
+               (e.subtitle || '').toLowerCase().includes(keyword);
       });
-    }
 
-    function renderLocationEquipmentCards(locId, query) {
+      document.getElementById('loc-header-count').textContent = `${allLocItems.length} Peralatan`;
+
       const grid = document.getElementById('loc-equipment-grid');
       const pagEl = document.getElementById('loc-pagination');
-      const items = state.equipment.filter(e => {
-        if (e.location_id !== locId) return false;
-        if (!query) return true;
-        return (
-          (e.name || '').toLowerCase().includes(query) ||
-          (e.category || '').toLowerCase().includes(query) ||
-          (e.subtitle || '').toLowerCase().includes(query)
-        );
-      });
 
-      document.getElementById('loc-header-count').textContent = `${items.length} Peralatan`;
-
-      if (items.length === 0) {
+      if (filtered.length === 0) {
         pagEl.classList.add('hidden');
         pagEl.innerHTML = '';
         grid.innerHTML = `
@@ -1680,123 +1620,123 @@
             <div class="w-12 h-12 rounded-xl bg-[#E5E7EB] text-[#4B5563] mx-auto flex items-center justify-center">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg>
             </div>
-            <h3 class="font-bold text-base text-[#111827]">Belum ada peralatan terdaftar di area ini</h3>
-            <p class="text-xs sm:text-sm text-[#4B5563]">Admin dapat menambahkan peralatan baru beserta model 3D melalui Dashboard Admin.</p>
+            <h3 class="font-extrabold text-base text-[#111827]">Belum ada peralatan terdaftar di area ${loc.name}</h3>
+            <p class="text-xs sm:text-sm text-[#4B5563] max-w-md mx-auto">Admin dapat menambahkan data peralatan, spesifikasi, dan file model 3D untuk area ini melalui Dashboard Admin.</p>
           </div>
         `;
         return;
       }
 
-      // Hitung Pagination Sub Menu Lokasi
-      const totalPages = Math.max(1, Math.ceil(items.length / state.locPerPage));
+      // Hitung Pagination (6 item per halaman)
+      const totalPages = Math.ceil(filtered.length / LOC_PAGE_SIZE);
       if (state.locPage > totalPages) state.locPage = totalPages;
-      const startIdx = (state.locPage - 1) * state.locPerPage;
-      const pagedItems = items.slice(startIdx, startIdx + state.locPerPage);
+      if (state.locPage < 1) state.locPage = 1;
+      const startIdx = (state.locPage - 1) * LOC_PAGE_SIZE;
+      const pageItems = filtered.slice(startIdx, startIdx + LOC_PAGE_SIZE);
 
-      grid.innerHTML = pagedItems.map(eq => {
-        const badge = getStatusBadgeHTML(eq.status);
-        const has3D = Boolean(eq.drive_file_id || eq.id === 'generator-sinkron-10-3-mw');
+      grid.innerHTML = pageItems.map(eq => {
+        const isActive = eq.status === 'active';
+        const statusBadge = isActive
+          ? `<span class="text-[11px] font-bold bg-[#DCFCE7] text-[#15803D] px-2 py-0.5 rounded-md">3D Aktif</span>`
+          : `<span class="text-[11px] font-bold bg-[#FFEDD5] text-[#C2410C] px-2 py-0.5 rounded-md">Segera Hadir</span>`;
         return `
-          <div class="bg-white border border-[#D1D5DB] rounded-2xl p-5 flex flex-col justify-between gap-4">
-            <div class="space-y-2.5">
+          <div class="bg-white border border-[#D1D5DB] hover:border-[#0B1F3A] rounded-2xl p-5 flex flex-col justify-between gap-4 transition-colors">
+            <div class="space-y-2">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold uppercase tracking-wider bg-[#E5E7EB] text-[#0B1F3A] px-2.5 py-0.5 rounded-md truncate">${escapeHtml(eq.category || 'Umum')}</span>
-                ${badge}
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#4B5563] bg-[#F3F4F6] px-2 py-0.5 rounded">${escapeHtml(eq.category || 'Peralatan')}</span>
+                ${statusBadge}
               </div>
-              <div>
-                <h3 class="font-extrabold text-base sm:text-lg text-[#111827] leading-snug">${escapeHtml(eq.name)}</h3>
-                <p class="text-xs text-[#4B5563] mt-1 line-clamp-2">${escapeHtml(eq.subtitle || eq.overview_summary || '')}</p>
-              </div>
-              <div class="flex items-center gap-2 text-[11px] font-mono text-[#4B5563]">
-                <span class="px-2 py-0.5 rounded bg-[#F8F9FA] border border-[#D1D5DB]">${has3D ? '3D Tersedia' : '3D Prosedural'}</span>
-                <span class="px-2 py-0.5 rounded bg-[#F8F9FA] border border-[#D1D5DB]">${(eq.specifications || []).length} Spesifikasi</span>
-              </div>
+              <h3 class="font-extrabold text-base sm:text-lg text-[#111827] leading-snug">${escapeHtml(eq.name)}</h3>
+              <p class="text-xs sm:text-sm text-[#4B5563] line-clamp-2">${escapeHtml(eq.subtitle || eq.overview_summary || '')}</p>
             </div>
-            <button onclick="navigateTo('detail', '${eq.id}')" class="w-full py-2.5 px-4 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs sm:text-sm font-bold flex items-center justify-center transition-colors">
-              Buka
+            <button onclick="navigateTo('detail', '${eq.id}')" class="w-full py-2.5 px-4 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors">
+              <span>Buka</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
             </button>
           </div>
         `;
       }).join('');
 
-      renderPaginationBar(pagEl, items.length, state.locPage, state.locPerPage, 'goToLocationPage');
+      renderPaginationControls(pagEl, state.locPage, totalPages, filtered.length, startIdx + 1, startIdx + pageItems.length, 'goToLocationPage');
     }
 
     function goToLocationPage(page) {
       state.locPage = page;
-      const q = (document.getElementById('loc-search-input').value || '').trim().toLowerCase();
-      renderLocationEquipmentCards(state.currentLocationId, q);
+      renderLocationView();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    /**
-     * Helper Pagination Reusable untuk Sub Menu Lokasi & Tabel Peralatan Admin.
-     */
-    function renderPaginationBar(containerEl, totalItems, currentPage, perPage, handlerName) {
-      const totalPages = Math.ceil(totalItems / perPage);
+    function goToAdminEqPage(page) {
+      state.adminEqPage = page;
+      renderAdminEquipmentTable();
+    }
+
+    function renderPaginationControls(container, currentPage, totalPages, totalItems, fromItem, toItem, handlerName) {
       if (totalPages <= 1) {
-        containerEl.classList.add('hidden');
-        containerEl.innerHTML = '';
+        container.classList.add('hidden');
+        container.innerHTML = '';
         return;
       }
-
-      const startNum = (currentPage - 1) * perPage + 1;
-      const endNum = Math.min(totalItems, currentPage * perPage);
+      container.classList.remove('hidden');
 
       const pages = [];
-      for (let p = 1; p <= totalPages; p++) {
-        if (p === 1 || p === totalPages || (p >= currentPage - 1 && p <= currentPage + 1)) {
-          pages.push(p);
+      for (let i = 1; i <= totalPages; i++) {
+        if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
+          pages.push(i);
         } else if (pages[pages.length - 1] !== '...') {
           pages.push('...');
         }
       }
 
       const pageButtons = pages.map(p => {
-        if (p === '...') return `<span class="px-2 text-xs font-bold text-[#6B7280]">…</span>`;
+        if (p === '...') {
+          return `<span class="px-2 text-xs text-[#4B5563] font-bold">…</span>`;
+        }
         const active = p === currentPage;
-        return `
-          <button onclick="${handlerName}(${p})" class="min-w-[34px] h-8 px-2 rounded-lg font-mono text-xs font-bold border transition-colors ${
-            active
-              ? 'bg-[#EA580C] text-white border-[#EA580C]'
-              : 'bg-white text-[#0B1F3A] border-[#D1D5DB] hover:border-[#EA580C]'
-          }">${p}</button>
-        `;
+        return `<button onclick="${handlerName}(${p})" class="min-w-[34px] h-8 px-2.5 rounded-lg text-xs font-bold transition-colors ${active ? 'bg-[#0B1F3A] text-white' : 'bg-white border border-[#D1D5DB] text-[#0B1F3A] hover:border-[#EA580C]'}">${p}</button>`;
       }).join('');
 
-      containerEl.classList.remove('hidden');
-      containerEl.innerHTML = `
-        <p class="text-xs font-medium text-[#4B5563]">
-          Menampilkan <span class="font-mono font-bold text-[#0B1F3A]">${startNum}–${endNum}</span> dari <span class="font-mono font-bold text-[#0B1F3A]">${totalItems}</span> peralatan
+      container.innerHTML = `
+        <p class="text-xs text-[#4B5563] font-medium">
+          Menampilkan <span class="font-mono font-bold text-[#0B1F3A]">${fromItem}–${toItem}</span> dari <span class="font-mono font-bold text-[#0B1F3A]">${totalItems}</span> peralatan
         </p>
-        <div class="flex items-center gap-1.5 flex-wrap justify-center">
-          <button onclick="${handlerName}(${currentPage - 1})" ${currentPage <= 1 ? 'disabled' : ''} class="px-3 h-8 rounded-lg bg-white border border-[#D1D5DB] hover:border-[#0B1F3A] text-xs font-bold text-[#0B1F3A] disabled:opacity-40 disabled:cursor-not-allowed">
-            ‹ Prev
+        <div class="flex items-center gap-1.5">
+          <button onclick="${handlerName}(${currentPage - 1})" ${currentPage <= 1 ? 'disabled' : ''} class="h-8 px-3 rounded-lg bg-white border border-[#D1D5DB] hover:border-[#0B1F3A] text-xs font-bold text-[#0B1F3A] disabled:opacity-40 disabled:cursor-not-allowed">
+            ← Prev
           </button>
           ${pageButtons}
-          <button onclick="${handlerName}(${currentPage + 1})" ${currentPage >= totalPages ? 'disabled' : ''} class="px-3 h-8 rounded-lg bg-white border border-[#D1D5DB] hover:border-[#0B1F3A] text-xs font-bold text-[#0B1F3A] disabled:opacity-40 disabled:cursor-not-allowed">
-            Next ›
+          <button onclick="${handlerName}(${currentPage + 1})" ${currentPage >= totalPages ? 'disabled' : ''} class="h-8 px-3 rounded-lg bg-white border border-[#D1D5DB] hover:border-[#0B1F3A] text-xs font-bold text-[#0B1F3A] disabled:opacity-40 disabled:cursor-not-allowed">
+            Next →
           </button>
         </div>
       `;
     }
 
-    // =========================================================================
-    // 9. TINGKAT 3: HALAMAN DETAIL PERALATAN & TAB EDUKASI
-    // =========================================================================
-    function renderDetailView(eqId) {
-      const allList = state.adminEquipment.length > 0 ? state.adminEquipment : state.equipment;
-      const eq = state.equipment.find(e => e.id === eqId) || allList.find(e => e.id === eqId);
+    function renderLocationPillBar(containerId, activeLocId) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = FIXED_LOCATIONS.map(loc => {
+        const active = loc.id === activeLocId;
+        return `
+          <button onclick="navigateTo('location', '${loc.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition-colors ${active ? 'bg-[#0B1F3A] text-white border-[#0B1F3A]' : 'bg-white text-[#4B5563] border-[#D1D5DB] hover:border-[#EA580C] hover:text-[#0B1F3A]'}">
+            ${loc.name}
+          </button>
+        `;
+      }).join('');
+    }
+
+    // --- TINGKAT 3: HALAMAN DETAIL PERALATAN + VIEWER 3D ---
+    function renderDetailView() {
+      const eq = state.equipment.find(e => e.id === state.selectedEquipmentId) ||
+                 state.adminEquipment.find(e => e.id === state.selectedEquipmentId);
       if (!eq) {
-        showToast('Data peralatan tidak ditemukan.', 'error');
         navigateTo('home');
         return;
       }
 
       const loc = FIXED_LOCATIONS.find(l => l.id === eq.location_id) || FIXED_LOCATIONS[0];
-      state.currentLocationId = loc.id;
+      state.selectedLocationId = loc.id;
 
-      // Breadcrumb & Back
+      // Breadcrumb & Back button
       const bcLoc = document.getElementById('detail-breadcrumb-loc');
       bcLoc.textContent = loc.name;
       bcLoc.onclick = () => navigateTo('location', loc.id);
@@ -1804,478 +1744,503 @@
       document.getElementById('detail-back-btn').onclick = () => navigateTo('location', loc.id);
       renderLocationPillBar('detail-pill-bar', loc.id);
 
-      // Header Info
+      // Header Detail
       document.getElementById('detail-category-badge').textContent = eq.category || 'Peralatan';
-      const stBadge = document.getElementById('detail-status-badge');
-      stBadge.outerHTML = getStatusBadgeHTML(eq.status, 'detail-status-badge');
+      const statusEl = document.getElementById('detail-status-badge');
+      if (eq.status === 'active') {
+        statusEl.textContent = 'Active';
+        statusEl.className = 'text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-[#DCFCE7] text-[#15803D]';
+      } else if (eq.status === 'coming-soon') {
+        statusEl.textContent = 'Coming Soon';
+        statusEl.className = 'text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-[#FFEDD5] text-[#C2410C]';
+      } else {
+        statusEl.textContent = 'Draft';
+        statusEl.className = 'text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-[#E5E7EB] text-[#4B5563]';
+      }
+
       document.getElementById('detail-title').textContent = eq.name;
       document.getElementById('detail-subtitle').textContent = eq.subtitle || '';
-      renderAdminControls();
+
+      const editSlot = document.getElementById('detail-admin-edit-slot');
+      if (state.session) {
+        editSlot.innerHTML = `<button onclick="openEquipmentModal('${eq.id}')" class="px-3.5 py-2 rounded-xl bg-[#0B1F3A] hover:bg-[#132E52] text-white text-xs font-bold">Edit Peralatan Ini</button>`;
+      } else {
+        editSlot.innerHTML = '';
+      }
 
       // Quick Stats
-      const statsWrap = document.getElementById('detail-quick-stats');
+      const statsEl = document.getElementById('detail-quick-stats');
       const stats = Array.isArray(eq.quick_stats) ? eq.quick_stats : [];
-      statsWrap.innerHTML = stats.length > 0 ? stats.map(s => `
+      statsEl.innerHTML = stats.map(s => `
         <div class="bg-white border border-[#D1D5DB] rounded-xl p-3.5 sm:p-4">
           <p class="text-[11px] font-bold uppercase tracking-wider text-[#4B5563]">${escapeHtml(s.label)}</p>
-          <p class="font-mono text-base sm:text-lg font-extrabold text-[#0B1F3A] mt-1">${escapeHtml(s.value)}</p>
+          <p class="font-mono font-extrabold text-lg sm:text-xl text-[#0B1F3A] mt-1">${escapeHtml(s.value)}</p>
         </div>
-      `).join('') : '';
+      `).join('');
 
-      // Tab 1: Penjelasan
+      // Tab Penjelasan
       document.getElementById('detail-overview-heading').textContent = eq.overview_heading || `Apa itu ${eq.name}?`;
-      document.getElementById('detail-overview-summary').textContent = eq.overview_summary || 'Belum ada penjelasan.';
-      document.getElementById('detail-working-principle').textContent = eq.working_principle || 'Belum ada keterangan prinsip kerja.';
+      document.getElementById('detail-overview-summary').textContent = eq.overview_summary || 'Belum ada deskripsi.';
+      document.getElementById('detail-working-principle').textContent = eq.working_principle || 'Belum ada uraian prinsip kerja.';
+
       const hlList = document.getElementById('detail-highlights-list');
       const highlights = Array.isArray(eq.highlights) ? eq.highlights : [];
-      hlList.innerHTML = highlights.length > 0 ? highlights.map(h => `
-        <li class="flex items-start gap-2.5 text-sm text-[#111827]">
-          <span class="w-5 h-5 rounded-md bg-[#FFF7ED] border border-[#FDBA74] text-[#EA580C] font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">✓</span>
-          <span>${escapeHtml(h)}</span>
-        </li>
-      `).join('') : '<li class="text-xs text-[#4B5563]">Belum ada poin operasional.</li>';
+      hlList.innerHTML = highlights.length > 0
+        ? highlights.map(h => `
+            <li class="flex items-start gap-2.5 text-sm text-[#111827]">
+              <span class="w-5 h-5 rounded-md bg-[#FFF7ED] border border-[#FDBA74] text-[#EA580C] font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">✓</span>
+              <span>${escapeHtml(h)}</span>
+            </li>
+          `).join('')
+        : '<li class="text-xs text-[#4B5563]">Belum ada poin operasional.</li>';
 
-      // Tab 2: Spesifikasi
+      // Tab Spesifikasi
       const specsTbody = document.getElementById('detail-specs-tbody');
       const specs = Array.isArray(eq.specifications) ? eq.specifications : [];
-      specsTbody.innerHTML = specs.length > 0 ? specs.map((sp, i) => `
-        <tr class="${i % 2 === 0 ? 'bg-white' : 'bg-[#F8F9FA]'}">
-          <td class="py-3 px-4 font-bold text-[#0B1F3A]">${escapeHtml(sp.label)}</td>
-          <td class="py-3 px-4 text-[#111827]">${escapeHtml(sp.value)}</td>
-        </tr>
-      `).join('') : `<tr><td colspan="2" class="py-6 text-center text-xs text-[#4B5563]">Belum ada data spesifikasi teknis.</td></tr>`;
+      specsTbody.innerHTML = specs.length > 0
+        ? specs.map((sp, i) => `
+            <tr class="${i % 2 === 0 ? 'bg-white' : 'bg-[#F8F9FA]'}">
+              <td class="py-3 px-4 font-semibold text-[#0B1F3A]">${escapeHtml(sp.label)}</td>
+              <td class="py-3 px-4 text-[#111827] font-mono text-xs sm:text-sm">${escapeHtml(sp.value)}</td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="2" class="py-6 text-center text-xs text-[#4B5563]">Belum ada data spesifikasi teknis.</td></tr>';
 
-      // Tab 3: Komponen
+      // Tab Komponen
       const compList = document.getElementById('detail-components-list');
       const comps = Array.isArray(eq.components) ? eq.components : [];
-      compList.innerHTML = comps.length > 0 ? comps.map((c, idx) => `
-        <div class="bg-[#F8F9FA] border border-[#D1D5DB] rounded-xl p-4 space-y-1.5">
-          <div class="flex items-center gap-2">
-            <span class="font-mono text-xs font-bold bg-[#0B1F3A] text-white w-6 h-6 rounded-md flex items-center justify-center shrink-0">${idx + 1}</span>
-            <h4 class="font-extrabold text-sm text-[#0B1F3A]">${escapeHtml(c.name)}</h4>
-          </div>
-          <p class="text-xs sm:text-sm text-[#4B5563] leading-relaxed pl-8">${escapeHtml(c.description)}</p>
-        </div>
-      `).join('') : `<p class="text-xs text-[#4B5563]">Belum ada daftar komponen utama.</p>`;
+      compList.innerHTML = comps.length > 0
+        ? comps.map((c, idx) => `
+            <div class="bg-[#F8F9FA] border border-[#D1D5DB] rounded-xl p-4 space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-xs font-bold bg-[#0B1F3A] text-white w-6 h-6 rounded-md flex items-center justify-center shrink-0">${idx + 1}</span>
+                <h4 class="font-extrabold text-sm text-[#111827]">${escapeHtml(c.name)}</h4>
+              </div>
+              <p class="text-xs sm:text-sm text-[#4B5563] leading-relaxed pl-8">${escapeHtml(c.description)}</p>
+            </div>
+          `).join('')
+        : '<p class="text-xs text-[#4B5563] col-span-full text-center py-4">Belum ada data komponen utama.</p>';
 
       switchDetailTab('overview');
-      init3DViewerForEquipment(eq);
+      initOrLoad3DModel(eq);
     }
 
     function switchDetailTab(tab) {
-      state.detailTab = tab;
       ['overview', 'specs', 'components'].forEach(t => {
         const btn = document.getElementById(`tab-btn-${t}`);
         const panel = document.getElementById(`tab-panel-${t}`);
-        const active = t === tab;
-        panel.classList.toggle('hidden', !active);
-        btn.className = `px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-colors ${
-          active ? 'bg-[#0B1F3A] text-white' : 'bg-transparent text-[#4B5563] hover:text-[#0B1F3A]'
-        }`;
+        if (t === tab) {
+          btn.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-colors bg-[#0B1F3A] text-white';
+          panel.classList.remove('hidden');
+        } else {
+          btn.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-colors bg-transparent text-[#4B5563] hover:text-[#0B1F3A]';
+          panel.classList.add('hidden');
+        }
       });
     }
 
+    function setupSearchListeners() {
+      const locInput = document.getElementById('loc-search-input');
+      if (locInput) {
+        locInput.addEventListener('input', () => {
+          state.locPage = 1;
+          renderLocationView();
+        });
+      }
+    }
+
     // =========================================================================
-    // 10. VIEWER 3D INTERAKTIF (THREE.JS + ORBITCONTROLS + GLTFLOADER)
+    // 6. THREE.JS INTERACTIVE 3D VIEWER (STUDIO LIGHTING + PROCEDURAL FALLBACK)
     // =========================================================================
     const viewer3D = {
+      initialized: false,
       scene: null,
       camera: null,
       renderer: null,
       controls: null,
-      envRT: null,
-      animId: null,
-      modelGroup: null,
+      currentModel: null,
+      xrayEnabled: false,
       autoRotate: true,
-      mode: 'rotate', // 'rotate' | 'pan'
+      interactionMode: 'rotate',
       zoomEnabled: true,
-      xray: false,
-      defaultCamPos: { x: 4.5, y: 2.8, z: 5.2 },
-      resizeHandler: null
+      defaultCamPos: new THREE.Vector3(4.2, 2.8, 4.8)
     };
 
-    /**
-     * Membuat Studio Environment Map prosedural agar material PBR/metalik
-     * pada file .glb memantulkan cahaya terang (tidak tampil hitam/gelap).
-     */
-    function createStudioEnvironment(renderer) {
-      const pmrem = new THREE.PMREMGenerator(renderer);
-      pmrem.compileEquirectangularShader();
+    function createStudioEnvironmentMap(renderer) {
+      const pmremGenerator = new THREE.PMREMGenerator(renderer);
+      pmremGenerator.compileEquirectangularShader();
 
       const envScene = new THREE.Scene();
-      envScene.background = new THREE.Color(0xF3F4F6);
+      envScene.background = new THREE.Color(0xf1f5f9);
 
-      const panelGeo = new THREE.PlaneGeometry(12, 12);
-      const brightMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF, side: THREE.DoubleSide });
-      const softMat = new THREE.MeshBasicMaterial({ color: 0xE2E8F0, side: THREE.DoubleSide });
+      // Softbox studio di atas, depan, belakang, dan samping untuk pantulan material metalik .glb
+      const boxPanels = [
+        { pos: [0, 8, 0], size: [14, 0.4, 14], color: 0xffffff },
+        { pos: [8, 4, 6], size: [0.4, 8, 12], color: 0xfff8f0 },
+        { pos: [-8, 4, -6], size: [0.4, 8, 12], color: 0xe8f1ff },
+        { pos: [0, 3, 9], size: [12, 6, 0.4], color: 0xffffff },
+        { pos: [0, 3, -9], size: [12, 6, 0.4], color: 0xe2e8f0 }
+      ];
+      boxPanels.forEach(p => {
+        const mesh = new THREE.Mesh(
+          new THREE.BoxGeometry(p.size[0], p.size[1], p.size[2]),
+          new THREE.MeshBasicMaterial({ color: p.color })
+        );
+        mesh.position.set(p.pos[0], p.pos[1], p.pos[2]);
+        envScene.add(mesh);
+      });
 
-      const topPanel = new THREE.Mesh(panelGeo, brightMat);
-      topPanel.position.set(0, 8, 0);
-      topPanel.rotation.x = Math.PI / 2;
-      envScene.add(topPanel);
-
-      const frontPanel = new THREE.Mesh(panelGeo, brightMat);
-      frontPanel.position.set(0, 3, 9);
-      envScene.add(frontPanel);
-
-      const backPanel = new THREE.Mesh(panelGeo, softMat);
-      backPanel.position.set(0, 3, -9);
-      envScene.add(backPanel);
-
-      const leftPanel = new THREE.Mesh(panelGeo, softMat);
-      leftPanel.position.set(-9, 3, 0);
-      leftPanel.rotation.y = Math.PI / 2;
-      envScene.add(leftPanel);
-
-      const rightPanel = new THREE.Mesh(panelGeo, brightMat);
-      rightPanel.position.set(9, 3, 0);
-      rightPanel.rotation.y = -Math.PI / 2;
-      envScene.add(rightPanel);
-
-      const envRT = pmrem.fromScene(envScene, 0.04);
-      pmrem.dispose();
-      return envRT;
+      const envRT = pmremGenerator.fromScene(envScene, 0.04);
+      pmremGenerator.dispose();
+      return envRT.texture;
     }
 
-    function init3DViewerForEquipment(eq) {
-      stop3DViewer();
-
+    function init3DScene() {
+      if (viewer3D.initialized) return;
       const container = document.getElementById('viewer-canvas-wrap');
-      const loadingEl = document.getElementById('viewer-loading');
+      const width = container.clientWidth || 800;
+      const height = container.clientHeight || 440;
 
-      // Hapus canvas lama jika ada
-      const oldCanvas = container.querySelector('canvas');
-      if (oldCanvas) oldCanvas.remove();
+      viewer3D.scene = new THREE.Scene();
+      viewer3D.scene.background = new THREE.Color(0xE5E7EB);
 
-      const w = container.clientWidth || 800;
-      const h = container.clientHeight || 420;
+      viewer3D.camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+      viewer3D.camera.position.copy(viewer3D.defaultCamPos);
 
-      const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0xE5E7EB);
+      viewer3D.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      viewer3D.renderer.setSize(width, height);
+      viewer3D.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      viewer3D.renderer.outputEncoding = THREE.sRGBEncoding;
+      viewer3D.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      viewer3D.renderer.toneMappingExposure = 1.25;
+      viewer3D.renderer.physicallyCorrectLights = false;
+      viewer3D.renderer.shadowMap.enabled = true;
+      viewer3D.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.appendChild(viewer3D.renderer.domElement);
 
-      const camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
-      camera.position.set(viewer3D.defaultCamPos.x, viewer3D.defaultCamPos.y, viewer3D.defaultCamPos.z);
+      // Studio Environment Map agar material metalik PBR pada .glb terang & jelas
+      viewer3D.scene.environment = createStudioEnvironmentMap(viewer3D.renderer);
 
-      const renderer = new THREE.WebGLRenderer({ antialias: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(w, h);
-      renderer.outputEncoding = THREE.sRGBEncoding;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.25;
-      renderer.shadowMap.enabled = true;
-      container.appendChild(renderer.domElement);
-
-      // Environment Map Studio untuk material metalik/PBR pada model .glb
-      const envRT = createStudioEnvironment(renderer);
-      scene.environment = envRT.texture;
-      viewer3D.envRT = envRT;
-
-      // Pencahayaan Studio Industrial Terang (Multi-Arah)
-      const ambientLight = new THREE.AmbientLight(0xffffff, 0.75);
-      scene.add(ambientLight);
+      // Pencahayaan Studio Multi-Arah (Terang Merata)
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.9);
+      viewer3D.scene.add(ambientLight);
 
       const hemiLight = new THREE.HemisphereLight(0xffffff, 0xd1d5db, 1.15);
       hemiLight.position.set(0, 12, 0);
-      scene.add(hemiLight);
+      viewer3D.scene.add(hemiLight);
 
-      const keyLight = new THREE.DirectionalLight(0xffffff, 1.25);
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
       keyLight.position.set(7, 11, 8);
       keyLight.castShadow = true;
-      scene.add(keyLight);
+      viewer3D.scene.add(keyLight);
 
-      const fillLight = new THREE.DirectionalLight(0xf8fafc, 0.9);
-      fillLight.position.set(-7, 6, -6);
-      scene.add(fillLight);
+      const fillLight = new THREE.DirectionalLight(0xf8fafc, 0.95);
+      fillLight.position.set(-8, 6, 5);
+      viewer3D.scene.add(fillLight);
 
-      const rimLight = new THREE.DirectionalLight(0xffffff, 0.65);
-      rimLight.position.set(0, 4, -9);
-      scene.add(rimLight);
+      const rimLight = new THREE.DirectionalLight(0xe0ecff, 0.85);
+      rimLight.position.set(0, 7, -9);
+      viewer3D.scene.add(rimLight);
 
-      const bottomFill = new THREE.DirectionalLight(0xe5e7eb, 0.45);
-      bottomFill.position.set(0, -6, 4);
-      scene.add(bottomFill);
+      const bottomFill = new THREE.DirectionalLight(0xffffff, 0.45);
+      bottomFill.position.set(0, -6, 0);
+      viewer3D.scene.add(bottomFill);
 
-      // Grid Lantai Industrial
-      const grid = new THREE.GridHelper(12, 24, 0x9ca3af, 0xd1d5db);
-      scene.add(grid);
+      // Grid Lantai Netral
+      const gridHelper = new THREE.GridHelper(12, 24, 0x9CA3AF, 0xCBD5E1);
+      viewer3D.scene.add(gridHelper);
 
       // OrbitControls
-      const controls = new THREE.OrbitControls(camera, renderer.domElement);
-      controls.enableDamping = true;
-      controls.dampingFactor = 0.07;
-      controls.autoRotate = true;
-      controls.autoRotateSpeed = 1.6;
-      controls.target.set(0, 0.9, 0);
-      controls.update();
+      viewer3D.controls = new THREE.OrbitControls(viewer3D.camera, viewer3D.renderer.domElement);
+      viewer3D.controls.enableDamping = true;
+      viewer3D.controls.dampingFactor = 0.08;
+      viewer3D.controls.autoRotate = true;
+      viewer3D.controls.autoRotateSpeed = 1.6;
+      viewer3D.controls.maxPolarAngle = Math.PI / 2 - 0.02;
+      viewer3D.controls.minDistance = 1.5;
+      viewer3D.controls.maxDistance = 16;
 
-      viewer3D.scene = scene;
-      viewer3D.camera = camera;
-      viewer3D.renderer = renderer;
-      viewer3D.controls = controls;
-      viewer3D.autoRotate = true;
-      viewer3D.mode = 'rotate';
-      viewer3D.zoomEnabled = true;
-      viewer3D.xray = false;
-      sync3DControlButtons();
+      window.addEventListener('resize', resize3DViewer);
+      document.addEventListener('fullscreenchange', () => setTimeout(resize3DViewer, 100));
 
-      // Resize Handler
-      viewer3D.resizeHandler = () => {
-        if (!viewer3D.renderer || !viewer3D.camera) return;
-        const cw = container.clientWidth || 800;
-        const ch = container.clientHeight || 420;
-        viewer3D.camera.aspect = cw / ch;
-        viewer3D.camera.updateProjectionMatrix();
-        viewer3D.renderer.setSize(cw, ch);
-      };
-      window.addEventListener('resize', viewer3D.resizeHandler);
-      document.addEventListener('fullscreenchange', viewer3D.resizeHandler);
-
-      // Muat Model 3D (.glb dari Drive atau Prosedural Generator)
-      if (eq.drive_file_id && !isDemoMode()) {
-        loadingEl.classList.remove('hidden');
-        loadGLBFromDrive(eq.drive_file_id)
-          .catch(() => {
-            attachNormalizedModel(buildProceduralGeneratorModel());
-          })
-          .finally(() => loadingEl.classList.add('hidden'));
-      } else {
-        attachNormalizedModel(buildProceduralGeneratorModel());
-      }
-
-      // Animation Loop
-      function animate() {
-        viewer3D.animId = requestAnimationFrame(animate);
-        controls.update();
-        renderer.render(scene, camera);
-      }
-      animate();
+      viewer3D.initialized = true;
+      animate3D();
     }
 
-    async function loadGLBFromDrive(fileId) {
-      const res = await apiGet({ action: 'getModel', fileId });
-      if (!res || !res.success || !res.base64) throw new Error('Model tidak tersedia');
+    function resize3DViewer() {
+      if (!viewer3D.initialized) return;
+      const container = document.getElementById('viewer-canvas-wrap');
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (w > 0 && h > 0) {
+        viewer3D.camera.aspect = w / h;
+        viewer3D.camera.updateProjectionMatrix();
+        viewer3D.renderer.setSize(w, h);
+      }
+    }
 
-      const binary = atob(res.base64);
-      const len = binary.length;
-      const bytes = new Uint8Array(len);
-      for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+    function animate3D() {
+      requestAnimationFrame(animate3D);
+      if (viewer3D.initialized && state.view === 'detail') {
+        viewer3D.controls.update();
+        viewer3D.renderer.render(viewer3D.scene, viewer3D.camera);
+      }
+    }
 
+    async function initOrLoad3DModel(eq) {
+      init3DScene();
+      setTimeout(resize3DViewer, 50);
+
+      const loadingEl = document.getElementById('viewer-loading');
+      viewer3D.xrayEnabled = false;
+      update3DControlsUI();
+
+      // Bersihkan model sebelumnya
+      if (viewer3D.currentModel) {
+        viewer3D.scene.remove(viewer3D.currentModel);
+        viewer3D.currentModel = null;
+      }
+
+      if (eq.drive_file_id) {
+        loadingEl.classList.remove('hidden');
+        try {
+          let arrayBuffer = state.modelCache[eq.drive_file_id];
+          if (!arrayBuffer) {
+            if (eq.drive_file_id.startsWith('data:')) {
+              const base64 = eq.drive_file_id.split(',')[1];
+              arrayBuffer = base64ToArrayBuffer(base64);
+            } else if (!isDemoMode()) {
+              const res = await apiGet({ action: 'getModel', fileId: eq.drive_file_id });
+              if (!res.success || !res.base64) throw new Error(res.error || 'Gagal memuat file 3D.');
+              arrayBuffer = base64ToArrayBuffer(res.base64);
+            }
+            if (arrayBuffer) state.modelCache[eq.drive_file_id] = arrayBuffer;
+          }
+
+          if (arrayBuffer) {
+            await loadGLBFromArrayBuffer(arrayBuffer);
+            loadingEl.classList.add('hidden');
+            return;
+          }
+        } catch (err) {
+          showToast('Gagal memuat model .glb dari Drive, menampilkan model bawaan.', 'error');
+        } finally {
+          loadingEl.classList.add('hidden');
+        }
+      }
+
+      // Fallback: Model 3D Prosedural Generator Sinkron 10,3 MW
+      const procModel = buildProceduralGeneratorModel();
+      normalizeAndAddModel(procModel);
+    }
+
+    function loadGLBFromArrayBuffer(buffer) {
       return new Promise((resolve, reject) => {
         const loader = new THREE.GLTFLoader();
-        loader.parse(bytes.buffer, '', gltf => {
-          attachNormalizedModel(gltf.scene);
+        loader.parse(buffer, '', gltf => {
+          normalizeAndAddModel(gltf.scene);
           resolve();
         }, err => reject(err));
       });
     }
 
-    function attachNormalizedModel(object3D) {
-      if (!viewer3D.scene) return;
-      if (viewer3D.modelGroup) viewer3D.scene.remove(viewer3D.modelGroup);
+    function normalizeAndAddModel(object3D) {
+      object3D.traverse(child => {
+        if (child.isMesh && child.material) {
+          const mats = Array.isArray(child.material) ? child.material : [child.material];
+          mats.forEach(mat => {
+            if (mat.isMeshStandardMaterial || mat.isMeshPhysicalMaterial) {
+              mat.envMapIntensity = 1.4;
+              if (mat.metalness > 0.85) mat.metalness = 0.7;
+              if (mat.roughness < 0.15) mat.roughness = 0.25;
+              mat.needsUpdate = true;
+            }
+          });
+        }
+      });
 
       const box = new THREE.Box3().setFromObject(object3D);
-      const size = box.getSize(new THREE.Vector3());
-      const center = box.getCenter(new THREE.Vector3());
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      box.getSize(size);
+      box.getCenter(center);
+
       const maxDim = Math.max(size.x, size.y, size.z) || 1;
       const scale = 3.2 / maxDim;
-
       object3D.scale.setScalar(scale);
-      object3D.position.set(
-        -center.x * scale,
-        -box.min.y * scale,
-        -center.z * scale
-      );
 
-      const group = new THREE.Group();
-      group.add(object3D);
-      viewer3D.modelGroup = group;
-      viewer3D.scene.add(group);
+      const scaledBox = new THREE.Box3().setFromObject(object3D);
+      const scaledCenter = new THREE.Vector3();
+      scaledBox.getCenter(scaledCenter);
+
+      object3D.position.x -= scaledCenter.x;
+      object3D.position.z -= scaledCenter.z;
+      object3D.position.y -= scaledBox.min.y;
+
+      viewer3D.currentModel = object3D;
+      viewer3D.scene.add(object3D);
       reset3DCamera();
     }
 
-    /**
-     * Model 3D Prosedural Generator Sinkron 10,3 MW (ABB CACW Style)
-     * digunakan sebagai bawaan sebelum file .glb diunggah Admin.
-     */
     function buildProceduralGeneratorModel() {
       const group = new THREE.Group();
 
-      const navyMat = new THREE.MeshStandardMaterial({ color: 0x0B1F3A, metalness: 0.45, roughness: 0.4 });
-      const steelMat = new THREE.MeshStandardMaterial({ color: 0x64748B, metalness: 0.7, roughness: 0.3 });
-      const darkSteelMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6, roughness: 0.45 });
-      const orangeMat = new THREE.MeshStandardMaterial({ color: 0xEA580C, metalness: 0.3, roughness: 0.4 });
-      const lightGrayMat = new THREE.MeshStandardMaterial({ color: 0xCBD5E1, metalness: 0.5, roughness: 0.35 });
+      const matNavy = new THREE.MeshStandardMaterial({ color: 0x0B1F3A, metalness: 0.45, roughness: 0.35 });
+      const matSteel = new THREE.MeshStandardMaterial({ color: 0x64748B, metalness: 0.65, roughness: 0.3 });
+      const matDarkMetal = new THREE.MeshStandardMaterial({ color: 0x1E293B, metalness: 0.5, roughness: 0.4 });
+      const matOrange = new THREE.MeshStandardMaterial({ color: 0xEA580C, metalness: 0.25, roughness: 0.4 });
+      const matCopper = new THREE.MeshStandardMaterial({ color: 0xB45309, metalness: 0.7, roughness: 0.3 });
 
-      // Baseplate / Skid
-      const base = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.28, 2.2), darkSteelMat);
-      base.position.y = 0.14;
+      // 1. Baseframe / Skid Baja
+      const base = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.32, 2.2), matDarkMetal);
+      base.position.set(0, 0.16, 0);
       group.add(base);
 
-      // Rangka Stator Utama (Octagonal Cylinder)
-      const stator = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 2.2, 16), navyMat);
+      // 2. Stator Frame Utama (Silinder & Rib Pendingin)
+      const stator = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 2.1, 32), matNavy);
       stator.rotation.z = Math.PI / 2;
-      stator.position.set(0, 1.25, 0);
+      stator.position.set(0, 1.32, 0);
       group.add(stator);
 
-      // Kaki Penyangga Stator
-      const footGeo = new THREE.BoxGeometry(1.9, 0.6, 1.7);
-      const foot = new THREE.Mesh(footGeo, navyMat);
-      foot.position.set(0, 0.55, 0);
-      group.add(foot);
+      for (let i = -0.8; i <= 0.8; i += 0.32) {
+        const rib = new THREE.Mesh(new THREE.TorusGeometry(0.97, 0.035, 10, 32), matSteel);
+        rib.rotation.y = Math.PI / 2;
+        rib.position.set(i, 1.32, 0);
+        group.add(rib);
+      }
 
-      // Air-to-Water Cooler (CACW) di Atas Stator
-      const cooler = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.68, 1.55), lightGrayMat);
-      cooler.position.set(0, 2.38, 0);
+      // 3. Air-to-Water Cooler (CACW) di Bagian Atas
+      const cooler = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.72, 1.45), matNavy);
+      cooler.position.set(0, 2.52, 0);
       group.add(cooler);
 
-      // Aksen Strip Orange pada Cooler
-      const strip = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.1, 1.58), orangeMat);
-      strip.position.set(0, 2.62, 0);
-      group.add(strip);
+      const coolerAccent = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.1, 1.48), matOrange);
+      coolerAccent.position.set(0, 2.22, 0);
+      group.add(coolerAccent);
 
-      // Pipa Air Pendingin Cooler
-      const pipeGeo = new THREE.CylinderGeometry(0.08, 0.08, 0.6, 12);
-      [-0.35, 0.35].forEach(zPos => {
-        const pipe = new THREE.Mesh(pipeGeo, orangeMat);
-        pipe.rotation.z = Math.PI / 2;
-        pipe.position.set(-1.15, 2.38, zPos);
-        group.add(pipe);
-      });
+      // Pipa Air Pendingin CACW
+      const pipe1 = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.75, 16), matSteel);
+      pipe1.position.set(0.45, 2.55, 0.85);
+      pipe1.rotation.x = Math.PI / 2;
+      group.add(pipe1);
 
-      // Bearing Pedestal DE (Kanan) & NDE (Kiri)
-      [-1.55, 1.55].forEach(xPos => {
-        const ped = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.95, 0.9), darkSteelMat);
-        ped.position.set(xPos, 0.75, 0);
-        group.add(ped);
+      const pipe2 = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.75, 16), matSteel);
+      pipe2.position.set(-0.45, 2.55, 0.85);
+      pipe2.rotation.x = Math.PI / 2;
+      group.add(pipe2);
 
-        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.48, 16), steelMat);
-        cap.rotation.z = Math.PI / 2;
-        cap.position.set(xPos, 1.25, 0);
-        group.add(cap);
-      });
+      // 4. Bearing Pedestal (DE & NDE)
+      const pedDE = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.15, 1.05), matSteel);
+      pedDE.position.set(1.55, 0.88, 0);
+      group.add(pedDE);
 
-      // Poros Utama (Shaft) & Coupling Flange (Drive End)
-      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 4.3, 20), steelMat);
+      const pedNDE = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.15, 1.05), matSteel);
+      pedNDE.position.set(-1.55, 0.88, 0);
+      group.add(pedNDE);
+
+      // 5. Poros Rotor & Kopling Drive End (DE)
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 4.7, 24), matSteel);
       shaft.rotation.z = Math.PI / 2;
-      shaft.position.set(0.15, 1.25, 0);
+      shaft.position.set(0.15, 1.32, 0);
       group.add(shaft);
 
-      const flange = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.14, 20), steelMat);
-      flange.rotation.z = Math.PI / 2;
-      flange.position.set(2.25, 1.25, 0);
-      group.add(flange);
+      const coupling = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.18, 24), matOrange);
+      coupling.rotation.z = Math.PI / 2;
+      coupling.position.set(2.38, 1.32, 0);
+      group.add(coupling);
 
-      // Exciter Housing (Sisi NDE)
-      const exciter = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.55, 16), navyMat);
+      // 6. Brushless Exciter Housing (Sisi NDE)
+      const exciter = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.65, 24), matDarkMetal);
       exciter.rotation.z = Math.PI / 2;
-      exciter.position.set(-1.35, 1.25, 0);
+      exciter.position.set(-2.05, 1.32, 0);
       group.add(exciter);
 
-      // Main Terminal Box (Sisi Depan)
-      const termBox = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.75, 0.55), navyMat);
-      termBox.position.set(0.1, 1.25, 1.15);
-      group.add(termBox);
+      // 7. Main Terminal Box & Accessories Box
+      const mainBox = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.85, 0.5), matNavy);
+      mainBox.position.set(0.25, 1.35, 1.15);
+      group.add(mainBox);
 
-      const termDoor = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.55, 0.05), orangeMat);
-      termDoor.position.set(0.1, 1.25, 1.43);
-      group.add(termDoor);
+      const mainBoxCover = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.72, 0.05), matOrange);
+      mainBoxCover.position.set(0.25, 1.35, 1.41);
+      group.add(mainBoxCover);
+
+      const accBox = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.55, 0.35), matSteel);
+      accBox.position.set(-0.65, 1.25, 1.08);
+      group.add(accBox);
+
+      // Detail Busbar Tembaga di atas Terminal Box
+      for (let k = -0.18; k <= 0.18; k += 0.18) {
+        const bushing = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.22, 12), matCopper);
+        bushing.position.set(0.25 + k, 1.88, 1.15);
+        group.add(bushing);
+      }
 
       return group;
     }
 
-    function stop3DViewer() {
-      if (viewer3D.animId) cancelAnimationFrame(viewer3D.animId);
-      if (viewer3D.resizeHandler) {
-        window.removeEventListener('resize', viewer3D.resizeHandler);
-        document.removeEventListener('fullscreenchange', viewer3D.resizeHandler);
-      }
-      if (viewer3D.envRT) {
-        viewer3D.envRT.dispose();
-        viewer3D.envRT = null;
-      }
-      if (viewer3D.renderer) {
-        viewer3D.renderer.dispose();
-      }
-      viewer3D.animId = null;
-      viewer3D.renderer = null;
-      viewer3D.scene = null;
-      viewer3D.controls = null;
-    }
-
-    function sync3DControlButtons() {
-      const setBtn = (id, active) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.className = `px-2.5 py-2 rounded-lg text-[11px] font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors ${
-          active ? 'bg-[#EA580C] text-white' : 'bg-[#132E52] text-[#CBD5E1] hover:text-white'
-        }`;
-      };
-      setBtn('ctrl-autorotate', viewer3D.autoRotate);
-      setBtn('ctrl-rotate', viewer3D.mode === 'rotate');
-      setBtn('ctrl-pan', viewer3D.mode === 'pan');
-      setBtn('ctrl-zoom-toggle', viewer3D.zoomEnabled);
-      setBtn('ctrl-xray', viewer3D.xray);
-
-      const ind = document.getElementById('viewer-mode-indicator');
-      if (ind) ind.textContent = `Mode: ${viewer3D.mode === 'rotate' ? 'Rotate' : 'Pan'}`;
-    }
-
+    // --- Kontrol 3D Dock ---
     function toggle3DAutoRotate() {
-      if (!viewer3D.controls) return;
       viewer3D.autoRotate = !viewer3D.autoRotate;
-      viewer3D.controls.autoRotate = viewer3D.autoRotate;
-      sync3DControlButtons();
+      if (viewer3D.controls) viewer3D.controls.autoRotate = viewer3D.autoRotate;
+      update3DControlsUI();
     }
 
     function set3DInteractionMode(mode) {
-      if (!viewer3D.controls) return;
-      viewer3D.mode = mode;
-      if (mode === 'rotate') {
-        viewer3D.controls.enableRotate = true;
-        viewer3D.controls.mouseButtons.LEFT = THREE.MOUSE.ROTATE;
-        viewer3D.controls.touches.ONE = THREE.TOUCH.ROTATE;
-      } else {
-        viewer3D.controls.enablePan = true;
-        viewer3D.controls.mouseButtons.LEFT = THREE.MOUSE.PAN;
-        viewer3D.controls.touches.ONE = THREE.TOUCH.PAN;
+      viewer3D.interactionMode = mode;
+      if (viewer3D.controls) {
+        if (mode === 'rotate') {
+          viewer3D.controls.enableRotate = true;
+          viewer3D.controls.mouseButtons.LEFT = THREE.MOUSE.ROTATE;
+          viewer3D.controls.touches.ONE = THREE.TOUCH.ROTATE;
+        } else {
+          viewer3D.controls.enablePan = true;
+          viewer3D.controls.mouseButtons.LEFT = THREE.MOUSE.PAN;
+          viewer3D.controls.touches.ONE = THREE.TOUCH.PAN;
+        }
       }
-      sync3DControlButtons();
+      document.getElementById('viewer-mode-indicator').textContent = mode === 'rotate' ? 'Mode: Rotate' : 'Mode: Pan';
+      update3DControlsUI();
     }
 
     function toggle3DZoom() {
-      if (!viewer3D.controls) return;
       viewer3D.zoomEnabled = !viewer3D.zoomEnabled;
-      viewer3D.controls.enableZoom = viewer3D.zoomEnabled;
-      sync3DControlButtons();
+      if (viewer3D.controls) viewer3D.controls.enableZoom = viewer3D.zoomEnabled;
+      update3DControlsUI();
     }
 
     function zoom3DStep(factor) {
-      if (!viewer3D.camera || !viewer3D.controls) return;
-      const offset = viewer3D.camera.position.clone().sub(viewer3D.controls.target);
+      if (!viewer3D.initialized) return;
+      const offset = new THREE.Vector3().subVectors(viewer3D.camera.position, viewer3D.controls.target);
       offset.multiplyScalar(factor);
-      offset.clampLength(1.5, 18);
-      viewer3D.camera.position.copy(viewer3D.controls.target).add(offset);
-      viewer3D.controls.update();
+      const len = offset.length();
+      if (len >= viewer3D.controls.minDistance && len <= viewer3D.controls.maxDistance) {
+        viewer3D.camera.position.copy(viewer3D.controls.target).add(offset);
+        viewer3D.controls.update();
+      }
     }
 
     function toggle3DXRay() {
-      if (!viewer3D.modelGroup) return;
-      viewer3D.xray = !viewer3D.xray;
-      viewer3D.modelGroup.traverse(child => {
-        if (child.isMesh && child.material) {
-          const mats = Array.isArray(child.material) ? child.material : [child.material];
-          mats.forEach(m => {
-            m.wireframe = viewer3D.xray;
-          });
-        }
-      });
-      sync3DControlButtons();
+      viewer3D.xrayEnabled = !viewer3D.xrayEnabled;
+      if (viewer3D.currentModel) {
+        viewer3D.currentModel.traverse(child => {
+          if (child.isMesh && child.material) {
+            const mats = Array.isArray(child.material) ? child.material : [child.material];
+            mats.forEach(m => {
+              m.wireframe = viewer3D.xrayEnabled;
+              m.transparent = viewer3D.xrayEnabled;
+              m.opacity = viewer3D.xrayEnabled ? 0.55 : 1.0;
+              m.needsUpdate = true;
+            });
+          }
+        });
+      }
+      update3DControlsUI();
     }
 
     function reset3DCamera() {
-      if (!viewer3D.camera || !viewer3D.controls) return;
-      viewer3D.camera.position.set(viewer3D.defaultCamPos.x, viewer3D.defaultCamPos.y, viewer3D.defaultCamPos.z);
-      viewer3D.controls.target.set(0, 0.9, 0);
+      if (!viewer3D.initialized) return;
+      viewer3D.camera.position.copy(viewer3D.defaultCamPos);
+      viewer3D.controls.target.set(0, 1.1, 0);
       viewer3D.controls.update();
     }
 
@@ -2288,43 +2253,54 @@
       }
     }
 
+    function update3DControlsUI() {
+      const setBtn = (id, active) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = `px-2.5 py-2 rounded-lg text-[11px] font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors ${active ? 'bg-[#EA580C] text-white' : 'bg-[#132E52] text-[#CBD5E1] hover:text-white'}`;
+      };
+      setBtn('ctrl-autorotate', viewer3D.autoRotate);
+      setBtn('ctrl-rotate', viewer3D.interactionMode === 'rotate');
+      setBtn('ctrl-pan', viewer3D.interactionMode === 'pan');
+      setBtn('ctrl-zoom-toggle', viewer3D.zoomEnabled);
+      setBtn('ctrl-xray', viewer3D.xrayEnabled);
+    }
+
     // =========================================================================
-    // 11. AUTENTIKASI ADMIN (LOGIN & LOGOUT)
+    // 7. AUTENTIKASI ADMIN (LOGIN & LOGOUT)
     // =========================================================================
     function openLoginModal() {
+      document.getElementById('login-error-msg').classList.add('hidden');
       document.getElementById('login-username').value = '';
       document.getElementById('login-password').value = '';
-      document.getElementById('login-error-msg').classList.add('hidden');
       openModal('modal-login');
       setTimeout(() => document.getElementById('login-username').focus(), 80);
     }
 
     async function submitLoginForm(e) {
       e.preventDefault();
-      const username = document.getElementById('login-username').value.trim();
-      const password = document.getElementById('login-password').value;
-      const errBox = document.getElementById('login-error-msg');
       const btn = document.getElementById('login-submit-btn');
-
+      const errBox = document.getElementById('login-error-msg');
       errBox.classList.add('hidden');
       btn.disabled = true;
-      btn.textContent = 'Memproses...';
+      btn.textContent = 'Memverifikasi...';
 
       try {
+        const username = document.getElementById('login-username').value.trim();
+        const password = document.getElementById('login-password').value;
         const res = await apiPost({ action: 'login', username, password });
-        if (res && res.success && res.session) {
-          state.session = res.session;
-          localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(res.session));
-          closeModal('modal-login');
-          renderAdminControls();
-          showToast(`Selamat datang, ${res.session.username}!`, 'success');
-          navigateTo('admin');
-        } else {
-          errBox.textContent = (res && res.error) || 'Login gagal.';
-          errBox.classList.remove('hidden');
+        if (!res.success || !res.session) {
+          throw new Error(res.error || 'Login gagal.');
         }
+
+        state.session = res.session;
+        localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(res.session));
+        closeModal('modal-login');
+        renderAuthUI();
+        showToast(`Selamat datang, ${res.session.username}!`, 'success');
+        navigateTo('admin');
       } catch (err) {
-        errBox.textContent = 'Gagal terhubung ke server autentikasi.';
+        errBox.textContent = err.message || 'Gagal login.';
         errBox.classList.remove('hidden');
       } finally {
         btn.disabled = false;
@@ -2333,42 +2309,57 @@
     }
 
     async function handleLogout() {
-      const ok = await showConfirmDialog('Logout Admin', 'Apakah Anda yakin ingin keluar dari sesi Admin?');
+      const ok = await showConfirmDialog('Konfirmasi Logout', 'Keluar dari sesi Admin pada browser ini?');
       if (!ok) return;
-
-      const token = state.session ? state.session.token : '';
+      const token = state.session ? state.session.token : null;
       state.session = null;
       localStorage.removeItem(STORAGE_KEYS.SESSION);
-      renderAdminControls();
-
-      try {
-        if (token) await apiPost({ action: 'logout', token });
-      } catch (e) {}
-
-      showToast('Anda telah keluar dari sesi Admin.', 'info');
+      renderAuthUI();
+      if (token) {
+        try { await apiPost({ action: 'logout', token }); } catch (e) {}
+      }
+      showToast('Anda telah keluar dari mode Admin.', 'info');
       navigateTo('home');
     }
 
     // =========================================================================
-    // 12. DASHBOARD ADMIN (FULL CRUD: BANNER, PERALATAN, AKUN ADMIN)
+    // 8. DASHBOARD ADMIN — FULL CRUD (BANNER, PERALATAN, AKUN ADMIN)
     // =========================================================================
+    function switchAdminTab(tab) {
+      ['banners', 'equipment', 'admins'].forEach(t => {
+        const btn = document.getElementById(`admin-tab-${t}`);
+        const panel = document.getElementById(`admin-panel-${t}`);
+        if (t === tab) {
+          btn.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-[#0B1F3A] text-white';
+          panel.classList.remove('hidden');
+        } else {
+          if (t === 'admins' && (!state.session || state.session.role !== 'superadmin')) {
+            btn.classList.add('hidden');
+          } else {
+            btn.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap text-[#4B5563] hover:bg-[#E5E7EB]';
+          }
+          panel.classList.add('hidden');
+        }
+      });
+    }
+
     async function loadAdminDashboardData() {
-      switchAdminTab(state.adminTab || 'banners');
+      renderAuthUI();
       try {
-        const [bnrRes, eqRes] = await Promise.all([
+        const [bRes, eRes] = await Promise.all([
           apiPost({ action: 'getAdminBanners' }),
           apiPost({ action: 'getAdminCatalog' })
         ]);
-        if (bnrRes && bnrRes.success) state.adminBanners = bnrRes.data || [];
-        if (eqRes && eqRes.success) state.adminEquipment = eqRes.data || [];
+        if (bRes.success) state.adminBanners = bRes.data || [];
+        if (eRes.success) state.adminEquipment = eRes.data || [];
 
         renderAdminBannersList();
         renderAdminEquipmentTable();
 
         if (state.session && state.session.role === 'superadmin') {
-          const admRes = await apiPost({ action: 'getAdmins' });
-          if (admRes && admRes.success) {
-            state.adminUsers = admRes.data || [];
+          const aRes = await apiPost({ action: 'getAdmins' });
+          if (aRes.success) {
+            state.adminUsers = aRes.data || [];
             renderAdminUsersTable();
           }
         }
@@ -2377,24 +2368,7 @@
       }
     }
 
-    function switchAdminTab(tab) {
-      state.adminTab = tab;
-      ['banners', 'equipment', 'admins'].forEach(t => {
-        const btn = document.getElementById(`admin-tab-${t}`);
-        const panel = document.getElementById(`admin-panel-${t}`);
-        if (!btn || !panel) return;
-        const active = t === tab;
-        panel.classList.toggle('hidden', !active);
-        btn.className = `px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap ${
-          active ? 'bg-[#0B1F3A] text-white' : 'text-[#4B5563] hover:bg-[#E5E7EB]'
-        }`;
-        if (t === 'admins' && (!state.session || state.session.role !== 'superadmin')) {
-          btn.classList.add('hidden');
-        }
-      });
-    }
-
-    // --- TAB 1: CRUD HERO BANNER ---
+    // --- 8A. CRUD HERO BANNER (MAX 5 + POSISI SLIDE & GAMBAR) ---
     function renderAdminBannersList() {
       const listEl = document.getElementById('admin-banners-list');
       const quotaEl = document.getElementById('admin-banner-quota');
@@ -2403,29 +2377,85 @@
       const count = state.adminBanners.length;
       quotaEl.textContent = `${count} / ${MAX_BANNERS} Banner`;
       addBtn.disabled = count >= MAX_BANNERS;
+      addBtn.title = count >= MAX_BANNERS ? 'Maksimal 5 banner tercapai' : 'Tambah Banner Baru';
 
       if (count === 0) {
-        listEl.innerHTML = `<div class="p-6 text-center text-xs text-[#4B5563] border border-dashed border-[#D1D5DB] rounded-xl">Belum ada Hero Banner. Klik "+ Tambah Banner".</div>`;
+        listEl.innerHTML = '<p class="text-xs text-[#4B5563] text-center py-6">Belum ada banner. Klik "+ Tambah Banner" untuk membuat.</p>';
         return;
       }
 
-      listEl.innerHTML = state.adminBanners.map(b => `
+      listEl.innerHTML = state.adminBanners.map((b, idx) => {
+        const isFirst = idx === 0;
+        const isLast = idx === count - 1;
+        const posVal = resolveBannerImagePos(b);
+        return `
         <div class="border border-[#D1D5DB] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#F8F9FA]">
           <div class="space-y-1 min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="font-mono text-xs font-bold bg-[#0B1F3A] text-white px-2 py-0.5 rounded">#${b.sort_order}</span>
               <span class="text-[11px] font-bold px-2 py-0.5 rounded ${b.is_active ? 'bg-[#DCFCE7] text-[#15803D]' : 'bg-[#E5E7EB] text-[#4B5563]'}">${b.is_active ? 'Aktif' : 'Nonaktif'}</span>
-              ${b.image_name ? `<span class="font-mono text-[11px] text-[#4B5563] truncate">🖼 ${escapeHtml(b.image_name)}</span>` : '<span class="text-[11px] text-[#4B5563]">Solid Navy Default</span>'}
+              ${b.image_name ? `<span class="font-mono text-[11px] text-[#4B5563] truncate">🖼 ${escapeHtml(b.image_name)} (${posVal}%)</span>` : '<span class="text-[11px] text-[#4B5563]">Solid Navy Default</span>'}
             </div>
             <p class="font-extrabold text-sm text-[#111827] truncate">${escapeHtml(b.title || '(Tanpa Judul)')}</p>
             <p class="text-xs text-[#4B5563] truncate">${escapeHtml(b.subtitle || '')}</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="moveBannerOrder('${b.banner_id}', -1)" ${isFirst ? 'disabled' : ''} title="Pindah ke atas" class="w-8 h-8 rounded-lg bg-white border border-[#D1D5DB] hover:border-[#0B1F3A] text-[#0B1F3A] text-xs font-bold flex items-center justify-center disabled:opacity-35 disabled:cursor-not-allowed">↑</button>
+            <button onclick="moveBannerOrder('${b.banner_id}', 1)" ${isLast ? 'disabled' : ''} title="Pindah ke bawah" class="w-8 h-8 rounded-lg bg-white border border-[#D1D5DB] hover:border-[#0B1F3A] text-[#0B1F3A] text-xs font-bold flex items-center justify-center disabled:opacity-35 disabled:cursor-not-allowed">↓</button>
             <button onclick="openBannerModal('${b.banner_id}')" class="px-3 py-1.5 rounded-lg bg-[#0B1F3A] text-white text-xs font-bold">Edit</button>
             <button onclick="deleteBanner('${b.banner_id}')" class="px-3 py-1.5 rounded-lg bg-[#FEE2E2] text-[#B91C1C] text-xs font-bold">Hapus</button>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
+    }
+
+    async function moveBannerOrder(bannerId, direction) {
+      const idx = state.adminBanners.findIndex(b => b.banner_id === bannerId);
+      const targetIdx = idx + direction;
+      if (idx === -1 || targetIdx < 0 || targetIdx >= state.adminBanners.length) return;
+
+      const current = state.adminBanners[idx];
+      const neighbor = state.adminBanners[targetIdx];
+
+      const newCurrentOrder = targetIdx + 1;
+      const newNeighborOrder = idx + 1;
+
+      try {
+        showToast('Memperbarui posisi urutan banner...', 'info');
+        await apiPost({
+          action: 'updateBanner',
+          banner: Object.assign({}, current, { sort_order: newCurrentOrder })
+        });
+        const res = await apiPost({
+          action: 'updateBanner',
+          banner: Object.assign({}, neighbor, { sort_order: newNeighborOrder })
+        });
+        if (!res.success) throw new Error(res.error || 'Gagal mengubah urutan banner.');
+        state.adminBanners = res.data || [];
+        renderAdminBannersList();
+        showToast('Posisi urutan banner diperbarui.', 'success');
+        await refreshPublicCatalog(true);
+      } catch (err) {
+        showToast(err.message || 'Gagal mengatur urutan banner.', 'error');
+      }
+    }
+
+    function updateBannerImagePositionUI(val) {
+      const n = Math.min(100, Math.max(0, Number(val) || 0));
+      const img = document.getElementById('bnr-preview-img');
+      const label = document.getElementById('bnr-image-pos-label');
+      if (img) img.style.objectPosition = `center ${n}%`;
+      if (label) {
+        const text = n <= 20 ? 'Atas' : (n >= 80 ? 'Bawah' : 'Tengah');
+        label.textContent = `${text} (${n}%)`;
+      }
+    }
+
+    function setBannerImagePosition(val) {
+      const slider = document.getElementById('bnr-image-pos');
+      if (slider) slider.value = val;
+      updateBannerImagePositionUI(val);
     }
 
     function openBannerModal(bannerId = null) {
@@ -2444,6 +2474,9 @@
       document.getElementById('bnr-sort').value = b ? (b.sort_order || 1) : Math.min(MAX_BANNERS, state.adminBanners.length + 1);
       document.getElementById('bnr-active').value = b ? String(b.is_active !== false) : 'true';
 
+      const imgPos = b ? resolveBannerImagePos(b) : 50;
+      setBannerImagePosition(imgPos);
+
       const prevBox = document.getElementById('bnr-preview-box');
       const prevImg = document.getElementById('bnr-preview-img');
       if (b && b.drive_image_id) {
@@ -2451,6 +2484,15 @@
         if (src) {
           prevImg.src = src;
           prevBox.classList.remove('hidden');
+        } else if (!isDemoMode()) {
+          apiGet({ action: 'getImage', fileId: b.drive_image_id }).then(res => {
+            if (res && res.success && res.dataUrl) {
+              state.bannerImageCache[b.drive_image_id] = res.dataUrl;
+              prevImg.src = res.dataUrl;
+              prevBox.classList.remove('hidden');
+            }
+          }).catch(() => {});
+          prevBox.classList.add('hidden');
         } else {
           prevBox.classList.add('hidden');
         }
@@ -2470,15 +2512,15 @@
         return;
       }
       const reader = new FileReader();
-      reader.onload = ev => {
-        const dataUrl = ev.target.result;
+      reader.onload = () => {
         state.pendingBannerImage = {
           fileName: file.name,
-          mimeType: file.type || 'image/jpeg',
-          base64: dataUrl.split(',')[1]
+          mimeType: file.type,
+          dataUrl: reader.result,
+          base64: reader.result.split(',')[1]
         };
         state.bannerImageRemoved = false;
-        document.getElementById('bnr-preview-img').src = dataUrl;
+        document.getElementById('bnr-preview-img').src = reader.result;
         document.getElementById('bnr-preview-box').classList.remove('hidden');
       };
       reader.readAsDataURL(file);
@@ -2503,16 +2545,22 @@
         let imageName = state.bannerImageRemoved ? '' : document.getElementById('bnr-existing-image-name').value;
 
         if (state.pendingBannerImage) {
-          const up = await apiPost({
-            action: 'uploadBannerImage',
-            fileName: state.pendingBannerImage.fileName,
-            mimeType: state.pendingBannerImage.mimeType,
-            base64: state.pendingBannerImage.base64,
-            oldFileId: driveImageId
-          });
-          if (!up.success) throw new Error(up.error || 'Gagal mengunggah gambar banner.');
-          driveImageId = up.drive_image_id;
-          imageName = up.image_name;
+          if (isDemoMode()) {
+            driveImageId = state.pendingBannerImage.dataUrl;
+            imageName = state.pendingBannerImage.fileName;
+          } else {
+            const up = await apiPost({
+              action: 'uploadBannerImage',
+              fileName: state.pendingBannerImage.fileName,
+              mimeType: state.pendingBannerImage.mimeType,
+              base64: state.pendingBannerImage.base64,
+              oldFileId: document.getElementById('bnr-existing-image-id').value
+            });
+            if (!up.success) throw new Error(up.error || 'Gagal mengunggah gambar banner.');
+            driveImageId = up.drive_image_id;
+            imageName = up.image_name;
+            state.bannerImageCache[driveImageId] = state.pendingBannerImage.dataUrl;
+          }
         }
 
         const bannerPayload = {
@@ -2522,6 +2570,7 @@
           subtitle: document.getElementById('bnr-subtitle').value.trim(),
           drive_image_id: driveImageId,
           image_name: imageName,
+          image_position: Number(document.getElementById('bnr-image-pos').value),
           sort_order: Number(document.getElementById('bnr-sort').value) || 1,
           is_active: document.getElementById('bnr-active').value === 'true'
         };
@@ -2532,6 +2581,9 @@
         });
 
         if (!res.success) throw new Error(res.error || 'Gagal menyimpan banner.');
+
+        const savedId = bannerId || res.banner_id;
+        if (savedId) saveBannerPosLocal(savedId, bannerPayload.image_position);
 
         state.adminBanners = res.data || [];
         renderAdminBannersList();
@@ -2547,7 +2599,7 @@
     }
 
     async function deleteBanner(bannerId) {
-      const ok = await showConfirmDialog('Hapus Hero Banner', 'Banner ini dan gambar terkait di Drive akan dihapus. Lanjutkan?');
+      const ok = await showConfirmDialog('Hapus Hero Banner', 'Banner ini (dan gambar terkait di Drive) akan dihapus. Lanjutkan?');
       if (!ok) return;
       try {
         const res = await apiPost({ action: 'deleteBanner', banner_id: bannerId });
@@ -2561,89 +2613,86 @@
       }
     }
 
-    // --- TAB 2: CRUD PERALATAN + PAGINATION ---
-    function populateLocationDropdowns() {
-      const filterEl = document.getElementById('admin-eq-loc-filter');
-      const formEl = document.getElementById('eq-location');
-      const optionsHtml = FIXED_LOCATIONS.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
-      if (filterEl) filterEl.innerHTML = `<option value="">Semua 6 Lokasi</option>${optionsHtml}`;
-      if (formEl) formEl.innerHTML = optionsHtml;
+    // --- 8B. CRUD PERALATAN & ASET 3D ---
+    function populateLocationSelects() {
+      const filterSel = document.getElementById('admin-eq-loc-filter');
+      const formSel = document.getElementById('eq-location');
+      FIXED_LOCATIONS.forEach(loc => {
+        filterSel.insertAdjacentHTML('beforeend', `<option value="${loc.id}">${loc.name}</option>`);
+        formSel.insertAdjacentHTML('beforeend', `<option value="${loc.id}">${loc.name}</option>`);
+      });
     }
 
     function renderAdminEquipmentTable() {
       const tbody = document.getElementById('admin-eq-tbody');
       const pagEl = document.getElementById('admin-eq-pagination');
-      const q = (document.getElementById('admin-eq-search').value || '').trim().toLowerCase();
-      const locF = document.getElementById('admin-eq-loc-filter').value;
-      const stF = document.getElementById('admin-eq-status-filter').value;
+      const kw = (document.getElementById('admin-eq-search').value || '').toLowerCase();
+      const locFilter = document.getElementById('admin-eq-loc-filter').value;
+      const stFilter = document.getElementById('admin-eq-status-filter').value;
 
-      const filtered = state.adminEquipment.filter(eq => {
-        if (locF && eq.location_id !== locF) return false;
-        if (stF && eq.status !== stF) return false;
-        if (q && !((eq.name || '').toLowerCase().includes(q) || (eq.category || '').toLowerCase().includes(q))) return false;
+      const list = state.adminEquipment.filter(e => {
+        if (locFilter && e.location_id !== locFilter) return false;
+        if (stFilter && e.status !== stFilter) return false;
+        if (kw && !((e.name || '').toLowerCase().includes(kw) || (e.category || '').toLowerCase().includes(kw))) return false;
         return true;
       });
 
-      if (filtered.length === 0) {
+      if (list.length === 0) {
         pagEl.classList.add('hidden');
         pagEl.innerHTML = '';
-        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-sm text-[#4B5563]">Tidak ada peralatan yang cocok.</td></tr>`;
+        tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-xs text-[#4B5563]">Tidak ada peralatan yang sesuai filter.</td></tr>';
         return;
       }
 
-      const totalPages = Math.max(1, Math.ceil(filtered.length / state.adminEqPerPage));
+      const totalPages = Math.ceil(list.length / ADMIN_EQ_PAGE_SIZE);
       if (state.adminEqPage > totalPages) state.adminEqPage = totalPages;
-      const startIdx = (state.adminEqPage - 1) * state.adminEqPerPage;
-      const paged = filtered.slice(startIdx, startIdx + state.adminEqPerPage);
+      if (state.adminEqPage < 1) state.adminEqPage = 1;
+      const startIdx = (state.adminEqPage - 1) * ADMIN_EQ_PAGE_SIZE;
+      const pageItems = list.slice(startIdx, startIdx + ADMIN_EQ_PAGE_SIZE);
 
-      tbody.innerHTML = paged.map(eq => {
+      tbody.innerHTML = pageItems.map(eq => {
         const loc = FIXED_LOCATIONS.find(l => l.id === eq.location_id);
+        const stClass = eq.status === 'active'
+          ? 'bg-[#DCFCE7] text-[#15803D]'
+          : (eq.status === 'coming-soon' ? 'bg-[#FFEDD5] text-[#C2410C]' : 'bg-[#E5E7EB] text-[#4B5563]');
         return `
           <tr class="hover:bg-[#F8F9FA]">
             <td class="py-3 px-4">
               <p class="font-bold text-[#111827]">${escapeHtml(eq.name)}</p>
-              <p class="text-xs text-[#4B5563]">${escapeHtml(eq.category || '')}</p>
+              <p class="text-xs text-[#4B5563]">${escapeHtml(eq.category || '-')}</p>
             </td>
-            <td class="py-3 px-4">
-              <span class="font-semibold text-xs bg-[#E5E7EB] text-[#0B1F3A] px-2.5 py-1 rounded-md">${loc ? loc.name : eq.location_id}</span>
-            </td>
-            <td class="py-3 px-4">${getStatusBadgeHTML(eq.status)}</td>
-            <td class="py-3 px-4 font-mono text-xs text-[#4B5563]">${eq.drive_file_name ? escapeHtml(eq.drive_file_name) : 'Default 3D'}</td>
+            <td class="py-3 px-4 font-semibold text-xs text-[#0B1F3A]">${loc ? loc.name : eq.location_id}</td>
+            <td class="py-3 px-4"><span class="text-[11px] font-bold px-2 py-0.5 rounded ${stClass}">${eq.status}</span></td>
+            <td class="py-3 px-4 font-mono text-xs text-[#4B5563]">${eq.drive_file_name ? escapeHtml(eq.drive_file_name) : '<span class="text-[#9CA3AF]">Model Bawaan</span>'}</td>
             <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
-              <button onclick="navigateTo('detail', '${eq.id}')" class="px-2.5 py-1.5 rounded-lg bg-[#E5E7EB] text-[#0B1F3A] text-xs font-bold">Preview</button>
-              <button onclick="openEquipmentModal('${eq.id}')" class="px-2.5 py-1.5 rounded-lg bg-[#0B1F3A] text-white text-xs font-bold">Edit</button>
-              <button onclick="deleteEquipment('${eq.id}')" class="px-2.5 py-1.5 rounded-lg bg-[#FEE2E2] text-[#B91C1C] text-xs font-bold">Hapus</button>
+              <button onclick="navigateTo('detail', '${eq.id}')" class="px-2.5 py-1 rounded-lg bg-[#E5E7EB] hover:bg-[#D1D5DB] text-[#111827] text-xs font-bold">3D</button>
+              <button onclick="openEquipmentModal('${eq.id}')" class="px-2.5 py-1 rounded-lg bg-[#0B1F3A] text-white text-xs font-bold">Edit</button>
+              <button onclick="deleteEquipment('${eq.id}')" class="px-2.5 py-1 rounded-lg bg-[#FEE2E2] text-[#B91C1C] text-xs font-bold">Hapus</button>
             </td>
           </tr>
         `;
       }).join('');
 
-      renderPaginationBar(pagEl, filtered.length, state.adminEqPage, state.adminEqPerPage, 'goToAdminEqPage');
-    }
-
-    function goToAdminEqPage(page) {
-      state.adminEqPage = page;
-      renderAdminEquipmentTable();
+      renderPaginationControls(pagEl, state.adminEqPage, totalPages, list.length, startIdx + 1, startIdx + pageItems.length, 'goToAdminEqPage');
     }
 
     function openEquipmentModal(eqId = null) {
       state.pendingEq3DFile = null;
-      state.eq3DFileRemoved = false;
+      state.eqFileRemoved = false;
       document.getElementById('eq-file-input').value = '';
 
       const eq = eqId ? (state.adminEquipment.find(x => x.id === eqId) || state.equipment.find(x => x.id === eqId)) : null;
 
-      document.getElementById('modal-eq-title').textContent = eq ? 'Edit Peralatan' : 'Tambah Peralatan Baru';
+      document.getElementById('modal-eq-title').textContent = eq ? 'Edit Peralatan & Model 3D' : 'Tambah Peralatan Baru';
       document.getElementById('eq-id').value = eq ? eq.id : '';
-      document.getElementById('eq-existing-file-id').value = eq ? (eq.drive_file_id || '') : '';
-      document.getElementById('eq-existing-file-name').value = eq ? (eq.drive_file_name || '') : '';
-
       document.getElementById('eq-location').value = eq ? eq.location_id : 'power-house';
       document.getElementById('eq-status').value = eq ? eq.status : 'active';
       document.getElementById('eq-name').value = eq ? eq.name : '';
       document.getElementById('eq-short-name').value = eq ? (eq.short_name || '') : '';
       document.getElementById('eq-category').value = eq ? (eq.category || '') : '';
       document.getElementById('eq-subtitle').value = eq ? (eq.subtitle || '') : '';
+      document.getElementById('eq-existing-file-id').value = eq ? (eq.drive_file_id || '') : '';
+      document.getElementById('eq-existing-file-name').value = eq ? (eq.drive_file_name || '') : '';
       document.getElementById('eq-overview-heading').value = eq ? (eq.overview_heading || '') : '';
       document.getElementById('eq-overview-summary').value = eq ? (eq.overview_summary || '') : '';
       document.getElementById('eq-working-principle').value = eq ? (eq.working_principle || '') : '';
@@ -2651,14 +2700,14 @@
       const statusText = document.getElementById('eq-file-status-text');
       const removeBtn = document.getElementById('eq-remove-file-btn');
       if (eq && eq.drive_file_id) {
-        statusText.textContent = `File 3D terpasang: ${eq.drive_file_name || eq.drive_file_id}`;
+        statusText.textContent = `File 3D terpasang: ${eq.drive_file_name || 'model.glb'}`;
         removeBtn.classList.remove('hidden');
       } else {
-        statusText.textContent = 'Belum ada file .glb diunggah (menggunakan model 3D bawaan).';
+        statusText.textContent = 'Belum ada file .glb diunggah (akan menggunakan model 3D bawaan).';
         removeBtn.classList.add('hidden');
       }
 
-      // Render Dynamic Rows
+      // Dynamic Rows
       document.getElementById('eq-quickstats-rows').innerHTML = '';
       (eq && eq.quick_stats && eq.quick_stats.length ? eq.quick_stats : [{ label: '', value: '' }]).forEach(s => addQuickStatRow(s.label, s.value));
 
@@ -2683,13 +2732,14 @@
         return;
       }
       const reader = new FileReader();
-      reader.onload = ev => {
+      reader.onload = () => {
         state.pendingEq3DFile = {
           fileName: file.name,
           mimeType: file.type || 'model/gltf-binary',
-          base64: ev.target.result.split(',')[1]
+          dataUrl: reader.result,
+          base64: reader.result.split(',')[1]
         };
-        state.eq3DFileRemoved = false;
+        state.eqFileRemoved = false;
         document.getElementById('eq-file-status-text').textContent = `Siap diunggah: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
         document.getElementById('eq-remove-file-btn').classList.remove('hidden');
       };
@@ -2698,7 +2748,7 @@
 
     function markEqFileRemoved() {
       state.pendingEq3DFile = null;
-      state.eq3DFileRemoved = true;
+      state.eqFileRemoved = true;
       document.getElementById('eq-file-input').value = '';
       document.getElementById('eq-file-status-text').textContent = 'File 3D akan dihapus saat disimpan.';
       document.getElementById('eq-remove-file-btn').classList.add('hidden');
@@ -2707,11 +2757,11 @@
     function addQuickStatRow(label = '', value = '') {
       const wrap = document.getElementById('eq-quickstats-rows');
       const div = document.createElement('div');
-      div.className = 'flex items-center gap-2';
+      div.className = 'flex items-center gap-2 qs-row';
       div.innerHTML = `
-        <input type="text" class="qs-label flex-1 px-3 py-2 rounded-lg border border-[#D1D5DB] text-xs bg-white" placeholder="Label (mis. Daya Aktif)" value="${escapeAttr(label)}" />
-        <input type="text" class="qs-value flex-1 px-3 py-2 rounded-lg border border-[#D1D5DB] text-xs font-mono bg-white" placeholder="Nilai (mis. 10,3 MW)" value="${escapeAttr(value)}" />
-        <button type="button" onclick="this.parentElement.remove()" class="px-2.5 py-2 rounded-lg bg-[#FEE2E2] text-[#B91C1C] text-xs font-bold">✕</button>
+        <input type="text" placeholder="Label (mis: Daya)" value="${escapeAttr(label)}" class="qs-label w-1/2 px-3 py-1.5 rounded-lg border border-[#D1D5DB] text-xs" />
+        <input type="text" placeholder="Nilai (mis: 10,3 MW)" value="${escapeAttr(value)}" class="qs-value w-1/2 px-3 py-1.5 rounded-lg border border-[#D1D5DB] text-xs font-mono" />
+        <button type="button" onclick="this.parentElement.remove()" class="px-2 py-1.5 rounded-lg bg-[#FEE2E2] text-[#B91C1C] text-xs font-bold">✕</button>
       `;
       wrap.appendChild(div);
     }
@@ -2719,10 +2769,10 @@
     function addHighlightRow(text = '') {
       const wrap = document.getElementById('eq-highlights-rows');
       const div = document.createElement('div');
-      div.className = 'flex items-center gap-2';
+      div.className = 'flex items-center gap-2 hl-row';
       div.innerHTML = `
-        <input type="text" class="hl-text flex-1 px-3 py-2 rounded-lg border border-[#D1D5DB] text-xs bg-white" placeholder="Poin penting operasional..." value="${escapeAttr(text)}" />
-        <button type="button" onclick="this.parentElement.remove()" class="px-2.5 py-2 rounded-lg bg-[#FEE2E2] text-[#B91C1C] text-xs font-bold">✕</button>
+        <input type="text" placeholder="Poin penting operasional..." value="${escapeAttr(text)}" class="hl-text flex-1 px-3 py-1.5 rounded-lg border border-[#D1D5DB] text-xs" />
+        <button type="button" onclick="this.parentElement.remove()" class="px-2 py-1.5 rounded-lg bg-[#FEE2E2] text-[#B91C1C] text-xs font-bold">✕</button>
       `;
       wrap.appendChild(div);
     }
@@ -2730,13 +2780,13 @@
     function addSpecRow(label = '', value = '') {
       const wrap = document.getElementById('eq-specs-rows');
       const div = document.createElement('div');
-      div.className = 'flex items-center gap-1.5';
+      div.className = 'flex items-center gap-2 spec-row';
       div.innerHTML = `
-        <input type="text" class="sp-label flex-1 px-3 py-2 rounded-lg border border-[#D1D5DB] text-xs bg-white" placeholder="Parameter Teknis" value="${escapeAttr(label)}" />
-        <input type="text" class="sp-value flex-1 px-3 py-2 rounded-lg border border-[#D1D5DB] text-xs bg-white" placeholder="Nilai Spesifikasi" value="${escapeAttr(value)}" />
-        <button type="button" onclick="moveDynamicRow(this, -1)" class="px-2 py-2 rounded-lg bg-[#E5E7EB] text-xs font-bold">↑</button>
-        <button type="button" onclick="moveDynamicRow(this, 1)" class="px-2 py-2 rounded-lg bg-[#E5E7EB] text-xs font-bold">↓</button>
-        <button type="button" onclick="this.parentElement.remove()" class="px-2.5 py-2 rounded-lg bg-[#FEE2E2] text-[#B91C1C] text-xs font-bold">✕</button>
+        <input type="text" placeholder="Parameter" value="${escapeAttr(label)}" class="spec-label w-2/5 px-3 py-1.5 rounded-lg border border-[#D1D5DB] text-xs" />
+        <input type="text" placeholder="Nilai" value="${escapeAttr(value)}" class="spec-value flex-1 px-3 py-1.5 rounded-lg border border-[#D1D5DB] text-xs font-mono" />
+        <button type="button" onclick="moveRow(this.parentElement, -1)" class="px-2 py-1.5 rounded-lg bg-[#E5E7EB] text-xs font-bold">↑</button>
+        <button type="button" onclick="moveRow(this.parentElement, 1)" class="px-2 py-1.5 rounded-lg bg-[#E5E7EB] text-xs font-bold">↓</button>
+        <button type="button" onclick="this.parentElement.remove()" class="px-2 py-1.5 rounded-lg bg-[#FEE2E2] text-[#B91C1C] text-xs font-bold">✕</button>
       `;
       wrap.appendChild(div);
     }
@@ -2744,26 +2794,24 @@
     function addCompRow(name = '', desc = '') {
       const wrap = document.getElementById('eq-comps-rows');
       const div = document.createElement('div');
-      div.className = 'p-3 bg-white border border-[#D1D5DB] rounded-xl space-y-2';
+      div.className = 'flex flex-col sm:flex-row items-stretch sm:items-center gap-2 comp-row bg-white border border-[#D1D5DB] p-2 rounded-lg';
       div.innerHTML = `
-        <div class="flex items-center gap-1.5">
-          <input type="text" class="cp-name flex-1 px-3 py-1.5 rounded-lg border border-[#D1D5DB] text-xs font-bold" placeholder="Nama Komponen" value="${escapeAttr(name)}" />
-          <button type="button" onclick="moveDynamicRow(this.parentElement, -1)" class="px-2 py-1.5 rounded-lg bg-[#E5E7EB] text-xs font-bold">↑</button>
-          <button type="button" onclick="moveDynamicRow(this.parentElement, 1)" class="px-2 py-1.5 rounded-lg bg-[#E5E7EB] text-xs font-bold">↓</button>
-          <button type="button" onclick="this.closest('.p-3').remove()" class="px-2.5 py-1.5 rounded-lg bg-[#FEE2E2] text-[#B91C1C] text-xs font-bold">✕</button>
+        <input type="text" placeholder="Nama Komponen" value="${escapeAttr(name)}" class="comp-name sm:w-1/3 px-3 py-1.5 rounded-lg border border-[#D1D5DB] text-xs font-semibold" />
+        <input type="text" placeholder="Penjelasan fungsi komponen..." value="${escapeAttr(desc)}" class="comp-desc flex-1 px-3 py-1.5 rounded-lg border border-[#D1D5DB] text-xs" />
+        <div class="flex items-center gap-1 justify-end">
+          <button type="button" onclick="moveRow(this.closest('.comp-row'), -1)" class="px-2 py-1.5 rounded-lg bg-[#E5E7EB] text-xs font-bold">↑</button>
+          <button type="button" onclick="moveRow(this.closest('.comp-row'), 1)" class="px-2 py-1.5 rounded-lg bg-[#E5E7EB] text-xs font-bold">↓</button>
+          <button type="button" onclick="this.closest('.comp-row').remove()" class="px-2 py-1.5 rounded-lg bg-[#FEE2E2] text-[#B91C1C] text-xs font-bold">✕</button>
         </div>
-        <textarea rows="2" class="cp-desc w-full px-3 py-1.5 rounded-lg border border-[#D1D5DB] text-xs" placeholder="Penjelasan fungsi komponen...">${escapeHtml(desc)}</textarea>
       `;
       wrap.appendChild(div);
     }
 
-    function moveDynamicRow(el, dir) {
-      const row = el.parentElement;
-      if (!row || !row.parentElement) return;
-      if (dir < 0 && row.previousElementSibling) {
-        row.parentElement.insertBefore(row, row.previousElementSibling);
-      } else if (dir > 0 && row.nextElementSibling) {
-        row.parentElement.insertBefore(row.nextElementSibling, row);
+    function moveRow(rowEl, dir) {
+      if (dir === -1 && rowEl.previousElementSibling) {
+        rowEl.parentElement.insertBefore(rowEl, rowEl.previousElementSibling);
+      } else if (dir === 1 && rowEl.nextElementSibling) {
+        rowEl.parentElement.insertBefore(rowEl.nextElementSibling, rowEl);
       }
     }
 
@@ -2775,48 +2823,51 @@
 
       try {
         const eqId = document.getElementById('eq-id').value;
-        let driveFileId = state.eq3DFileRemoved ? '' : document.getElementById('eq-existing-file-id').value;
-        let driveFileName = state.eq3DFileRemoved ? '' : document.getElementById('eq-existing-file-name').value;
+        let driveFileId = state.eqFileRemoved ? '' : document.getElementById('eq-existing-file-id').value;
+        let driveFileName = state.eqFileRemoved ? '' : document.getElementById('eq-existing-file-name').value;
 
         if (state.pendingEq3DFile) {
-          const up = await apiPost({
-            action: 'uploadModel',
-            fileName: state.pendingEq3DFile.fileName,
-            mimeType: state.pendingEq3DFile.mimeType,
-            base64: state.pendingEq3DFile.base64,
-            oldFileId: driveFileId
-          });
-          if (!up.success) throw new Error(up.error || 'Gagal mengunggah file 3D.');
-          driveFileId = up.drive_file_id;
-          driveFileName = up.drive_file_name;
+          if (isDemoMode()) {
+            driveFileId = state.pendingEq3DFile.dataUrl;
+            driveFileName = state.pendingEq3DFile.fileName;
+          } else {
+            showToast('Mengunggah file 3D ke Google Drive...', 'info');
+            const up = await apiPost({
+              action: 'uploadModel',
+              fileName: state.pendingEq3DFile.fileName,
+              mimeType: state.pendingEq3DFile.mimeType,
+              base64: state.pendingEq3DFile.base64,
+              oldFileId: document.getElementById('eq-existing-file-id').value
+            });
+            if (!up.success) throw new Error(up.error || 'Gagal mengunggah model 3D.');
+            driveFileId = up.drive_file_id;
+            driveFileName = up.drive_file_name;
+          }
         }
 
-        const quickStats = Array.from(document.querySelectorAll('#eq-quickstats-rows > div')).map(r => ({
-          label: r.querySelector('.qs-label').value.trim(),
-          value: r.querySelector('.qs-value').value.trim()
-        })).filter(x => x.label || x.value);
+        const quickStats = [...document.querySelectorAll('#eq-quickstats-rows .qs-row')]
+          .map(r => ({ label: r.querySelector('.qs-label').value.trim(), value: r.querySelector('.qs-value').value.trim() }))
+          .filter(x => x.label || x.value);
 
-        const highlights = Array.from(document.querySelectorAll('#eq-highlights-rows .hl-text'))
+        const highlights = [...document.querySelectorAll('#eq-highlights-rows .hl-text')]
           .map(i => i.value.trim()).filter(Boolean);
 
-        const specifications = Array.from(document.querySelectorAll('#eq-specs-rows > div')).map(r => ({
-          label: r.querySelector('.sp-label').value.trim(),
-          value: r.querySelector('.sp-value').value.trim()
-        })).filter(x => x.label || x.value);
+        const specifications = [...document.querySelectorAll('#eq-specs-rows .spec-row')]
+          .map(r => ({ label: r.querySelector('.spec-label').value.trim(), value: r.querySelector('.spec-value').value.trim() }))
+          .filter(x => x.label || x.value);
 
-        const components = Array.from(document.querySelectorAll('#eq-comps-rows > div')).map(r => ({
-          name: r.querySelector('.cp-name').value.trim(),
-          description: r.querySelector('.cp-desc').value.trim()
-        })).filter(x => x.name || x.description);
+        const components = [...document.querySelectorAll('#eq-comps-rows .comp-row')]
+          .map(r => ({ name: r.querySelector('.comp-name').value.trim(), description: r.querySelector('.comp-desc').value.trim() }))
+          .filter(x => x.name || x.description);
 
         const eqPayload = {
           id: eqId || undefined,
           location_id: document.getElementById('eq-location').value,
-          status: document.getElementById('eq-status').value,
           name: document.getElementById('eq-name').value.trim(),
-          short_name: document.getElementById('eq-short-name').value.trim() || document.getElementById('eq-name').value.trim(),
+          short_name: document.getElementById('eq-short-name').value.trim(),
           category: document.getElementById('eq-category').value.trim(),
           subtitle: document.getElementById('eq-subtitle').value.trim(),
+          status: document.getElementById('eq-status').value,
           drive_file_id: driveFileId,
           drive_file_name: driveFileName,
           quick_stats: quickStats,
@@ -2841,7 +2892,7 @@
         showToast('Data peralatan berhasil disimpan.', 'success');
         await refreshPublicCatalog(true);
       } catch (err) {
-        showToast(err.message || 'Gagal menyimpan peralatan.', 'error');
+        showToast(err.message || 'Terjadi kesalahan saat menyimpan peralatan.', 'error');
       } finally {
         btn.disabled = false;
         btn.textContent = 'Simpan Peralatan';
@@ -2849,7 +2900,7 @@
     }
 
     async function deleteEquipment(eqId) {
-      const ok = await showConfirmDialog('Hapus Peralatan', 'Data peralatan, spesifikasi, komponen, dan file 3D terkait akan dihapus. Lanjutkan?');
+      const ok = await showConfirmDialog('Hapus Peralatan', 'Peralatan beserta spesifikasi, komponen, dan file 3D terkait akan dihapus permanen. Lanjutkan?');
       if (!ok) return;
       try {
         const res = await apiPost({ action: 'deleteEquipment', id: eqId });
@@ -2863,24 +2914,20 @@
       }
     }
 
-    // --- TAB 3: CRUD AKUN ADMIN (SUPERADMIN) ---
+    // --- 8C. CRUD AKUN ADMIN (KHUSUS SUPERADMIN) ---
     function renderAdminUsersTable() {
       const tbody = document.getElementById('admin-users-tbody');
-      if (!state.adminUsers.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-xs text-[#4B5563]">Tidak ada data admin.</td></tr>`;
-        return;
-      }
       tbody.innerHTML = state.adminUsers.map(u => {
         const isSelf = state.session && state.session.admin_id === u.admin_id;
         return `
-          <tr class="hover:bg-[#F8F9FA]">
+          <tr>
             <td class="py-3 px-4 font-bold text-[#111827]">${escapeHtml(u.username)} ${isSelf ? '<span class="text-[10px] font-mono bg-[#FFF7ED] text-[#EA580C] px-1.5 py-0.5 rounded ml-1">Anda</span>' : ''}</td>
-            <td class="py-3 px-4 font-mono text-xs uppercase">${escapeHtml(u.role)}</td>
+            <td class="py-3 px-4 font-mono text-xs">${escapeHtml(u.role)}</td>
             <td class="py-3 px-4"><span class="text-[11px] font-bold px-2 py-0.5 rounded ${u.is_active ? 'bg-[#DCFCE7] text-[#15803D]' : 'bg-[#E5E7EB] text-[#4B5563]'}">${u.is_active ? 'Aktif' : 'Nonaktif'}</span></td>
             <td class="py-3 px-4 font-mono text-xs text-[#4B5563]">${u.last_login ? new Date(u.last_login).toLocaleString('id-ID') : '-'}</td>
-            <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
-              <button onclick="openAdminUserModal('${u.admin_id}')" class="px-2.5 py-1.5 rounded-lg bg-[#0B1F3A] text-white text-xs font-bold">Edit</button>
-              ${!isSelf ? `<button onclick="deleteAdminUser('${u.admin_id}')" class="px-2.5 py-1.5 rounded-lg bg-[#FEE2E2] text-[#B91C1C] text-xs font-bold">Hapus</button>` : ''}
+            <td class="py-3 px-4 text-right space-x-1">
+              <button onclick="openAdminUserModal('${u.admin_id}')" class="px-2.5 py-1 rounded-lg bg-[#0B1F3A] text-white text-xs font-bold">Edit</button>
+              ${!isSelf ? `<button onclick="deleteAdminUser('${u.admin_id}')" class="px-2.5 py-1 rounded-lg bg-[#FEE2E2] text-[#B91C1C] text-xs font-bold">Hapus</button>` : ''}
             </td>
           </tr>
         `;
@@ -2931,57 +2978,55 @@
         if (!res.success) throw new Error(res.error);
         state.adminUsers = res.data || [];
         renderAdminUsersTable();
-        showToast('Akun admin berhasil dihapus.', 'success');
+        showToast('Akun admin dihapus.', 'success');
       } catch (err) {
         showToast(err.message || 'Gagal menghapus akun admin.', 'error');
       }
     }
 
     // =========================================================================
-    // 13. MODALS, CONFIRM DIALOG, TOAST & UTILITAS
+    // 9. MODAL INFO, CONFIRM DIALOG, TOAST & UTILITAS
     // =========================================================================
     function openInfoModal(type) {
-      const titleEl = document.getElementById('modal-info-title');
-      const bodyEl = document.getElementById('modal-info-body');
-
+      const title = document.getElementById('modal-info-title');
+      const body = document.getElementById('modal-info-body');
       if (type === 'plant') {
-        titleEl.textContent = 'Informasi Pembangkit — PLTD Suppa';
-        bodyEl.innerHTML = `
-          <div class="bg-[#F8F9FA] border border-[#D1D5DB] rounded-xl p-4 space-y-1.5">
-            <p class="font-extrabold text-[#0B1F3A] text-base">PLTD Suppa (6 x 10,3 MW)</p>
-            <p class="text-xs text-[#4B5563]">Pembangkit Listrik Tenaga Diesel dengan 6 unit mesin & generator sinkron 10,3 MW (DG #1 – DG #6).</p>
+        title.textContent = 'Profil Pembangkit — PLTD Suppa';
+        body.innerHTML = `
+          <p><strong>PLTD Suppa</strong> merupakan Pembangkit Listrik Tenaga Diesel berkapasitas <strong>6 x 10,3 MW</strong>.</p>
+          <div class="bg-[#F8F9FA] border border-[#D1D5DB] rounded-xl p-3.5 space-y-1.5 text-xs">
+            <p><strong>Area Pembangkit (6 Lokasi Utama):</strong></p>
+            <p>1. <strong>Switchyard</strong> — Gardu induk & penyaluran tegangan tinggi</p>
+            <p>2. <strong>CCR</strong> — Central Control Room & sistem SCADA</p>
+            <p>3. <strong>MV Room</strong> — Kubikel & switchgear tegangan menengah</p>
+            <p>4. <strong>Power House</strong> — 6 unit Mesin Diesel & Generator 10,3 MW</p>
+            <p>5. <strong>Fuel Treatment</strong> — Pemurnian & tangki bahan bakar</p>
+            <p>6. <strong>Workshop</strong> — Bengkel pemeliharaan & overhaul</p>
           </div>
-          <p>Portal edukasi ini dirancang untuk mengenalkan peralatan utama dan bantu di 6 area operasional pembangkit: <strong>Switchyard, CCR, MV Room, Power House, Fuel Treatment, dan Workshop</strong>.</p>
-          <p class="text-xs text-[#4B5563]">Anda dapat memutar, menggeser, memperbesar, hingga melihat mode X-Ray pada model 3D setiap peralatan.</p>
         `;
       } else {
-        titleEl.textContent = 'Cara Menghubungkan Google Apps Script';
-        bodyEl.innerHTML = `
-          <ol class="list-decimal pl-5 space-y-2 text-xs sm:text-sm">
-            <li>Deploy file <code class="font-mono bg-[#E5E7EB] px-1 rounded">Code.gs</code> sebagai Web App (Execute as: Me, Access: Anyone).</li>
-            <li>Salin URL Web App yang berakhir dengan <code class="font-mono bg-[#E5E7EB] px-1 rounded">/exec</code>.</li>
-            <li>Tempel pada konstanta <code class="font-mono bg-[#E5E7EB] px-1 rounded">GAS_WEBAPP_URL</code> di dalam <code class="font-mono bg-[#E5E7EB] px-1 rounded">index.html</code>.</li>
+        title.textContent = 'Hubungkan ke Google Apps Script (GAS)';
+        body.innerHTML = `
+          <p>Untuk mengaktifkan database Google Sheets & unggah aset Google Drive secara langsung:</p>
+          <ol class="list-decimal pl-5 space-y-1.5 text-xs">
+            <li>Buat Google Spreadsheet baru, buka <strong>Extensions &gt; Apps Script</strong>, lalu tempel file <code class="font-mono bg-[#E5E7EB] px-1 rounded">Code.gs</code>.</li>
+            <li>Jalankan fungsi <code class="font-mono bg-[#E5E7EB] px-1 rounded">setupDatabase()</code> sekali untuk membuat 5 sheet, admin default (<code class="font-mono">adip</code>), banner awal, dan seed Generator 10,3 MW.</li>
+            <li>Klik <strong>Deploy &gt; New deployment &gt; Web app</strong> (Execute as: <em>Me</em>, Access: <em>Anyone</em>).</li>
+            <li>Salin Web App URL dan tempel pada konstanta <code class="font-mono bg-[#E5E7EB] px-1 rounded">GAS_WEBAPP_URL</code> di file <code class="font-mono bg-[#E5E7EB] px-1 rounded">index.html</code>.</li>
           </ol>
         `;
       }
       openModal('modal-info');
     }
 
-    function openModal(id) {
-      document.getElementById(id).classList.remove('hidden');
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
     function showConfirmDialog(title, message) {
-      return new Promise(resolve => {
-        state.confirmResolver = resolve;
-        document.getElementById('confirm-title').textContent = title;
-        document.getElementById('confirm-message').textContent = message;
-        openModal('modal-confirm');
-      });
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      openModal('modal-confirm');
+      return new Promise(resolve => { state.confirmResolver = resolve; });
     }
 
     function closeConfirmDialog(result) {
@@ -2999,48 +3044,32 @@
         error: 'bg-[#B91C1C] text-white',
         info: 'bg-[#0B1F3A] text-white'
       };
-      const el = document.createElement('div');
-      el.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold shadow-lg transition-opacity`;
-      el.textContent = message;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 300);
-      }, 3200);
+      const toast = document.createElement('div');
+      toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl text-xs font-bold shadow-md flex items-center justify-between gap-3`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3800);
     }
 
-    function getStatusBadgeHTML(status, idAttr = '') {
-      const idStr = idAttr ? `id="${idAttr}"` : '';
-      if (status === 'active') {
-        return `<span ${idStr} class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-[#DCFCE7] text-[#15803D]">Active</span>`;
-      }
-      if (status === 'coming-soon') {
-        return `<span ${idStr} class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-[#FFEDD5] text-[#C2410C]">Coming Soon</span>`;
-      }
-      return `<span ${idStr} class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-[#E5E7EB] text-[#4B5563]">Draft</span>`;
+    function base64ToArrayBuffer(base64) {
+      const binary = atob(base64);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+      return bytes.buffer;
     }
 
     function slugify(str) {
-      return String(str || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'item';
+      return String(str || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'alat';
     }
 
     function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
     function escapeAttr(str) {
-      return escapeHtml(str);
+      return String(str || '').replace(/"/g, '&quot;');
     }
-
-    // Mulai Aplikasi saat halaman selesai dimuat
-    window.onload = function () {
-      initApp();
-    };
   </script>
 </body>
 </html>
