@@ -167,31 +167,9 @@
     <!-- =================================================================== -->
     <!-- TINGKAT 1: BERANDA PORTAL                                           -->
     <!-- =================================================================== -->
-    <section id="view-home" class="space-y-5 sm:space-y-6">
+    <section id="view-home" class="space-y-4 sm:space-y-6">
 
-      <!-- 1. Global Search Bar -->
-      <div class="relative">
-        <div class="relative flex items-center">
-          <svg class="w-5 h-5 text-[#4B5563] absolute left-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/>
-          </svg>
-          <input
-            id="global-search-input"
-            type="text"
-            autocomplete="off"
-            placeholder="Cari nama peralatan, lokasi, atau komponen di PLTD Suppa..."
-            class="w-full pl-12 pr-10 py-3.5 rounded-full bg-white/80 backdrop-blur-md border border-white/90 shadow-sm focus:border-[#EA580C] focus:bg-white focus:outline-none text-sm sm:text-base text-[#111827] placeholder-[#6B7280]"
-          />
-          <button id="global-search-clear" onclick="clearGlobalSearch()" class="hidden absolute right-3 p-1.5 rounded-full text-[#4B5563] hover:bg-[#E5E7EB]">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
-        </div>
-
-        <!-- Dropdown Hasil Pencarian Instan -->
-        <div id="global-search-results" class="hidden absolute left-0 right-0 mt-2 bg-white border border-[#D1D5DB] rounded-2xl overflow-hidden z-30 shadow-lg max-h-96 overflow-y-auto"></div>
-      </div>
-
-      <!-- 2. Hero Banner Slideshow (Dinamis Max 5 Banner — Solid Dark Navy) -->
+      <!-- 1. Hero Banner Slideshow (Dinamis Max 5 Banner — Solid Dark Navy) -->
       <div class="space-y-2.5">
         <div id="hero-carousel" class="relative w-full rounded-2xl overflow-hidden bg-[#0B1F3A] border border-[#0B1F3A] select-none">
           <div id="hero-slides-track" class="w-full"></div>
@@ -209,11 +187,11 @@
         <div id="hero-dots" class="flex items-center justify-center gap-2 min-h-[12px]"></div>
       </div>
 
-      <!-- 3. Info Strip / Quick Action Bar -->
-      <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="flex items-center gap-3.5">
-          <div class="w-12 h-12 rounded-xl bg-[#0B1F3A]/10 border border-[#0B1F3A]/15 flex items-center justify-center shrink-0">
-            <svg class="w-7 h-7" viewBox="0 0 32 32" fill="none">
+      <!-- 2. Info Strip / Quick Action Bar -->
+      <div class="glass-card rounded-2xl p-3.5 sm:p-5 flex flex-row items-center justify-between gap-2.5 sm:gap-4">
+        <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1">
+          <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#0B1F3A]/10 border border-[#0B1F3A]/15 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 sm:w-7 sm:h-7" viewBox="0 0 32 32" fill="none">
               <path d="M4 27H28" stroke="#0B1F3A" stroke-width="2.2" stroke-linecap="round"/>
               <path d="M6 27V13L13 9V14L20 9V27" stroke="#0B1F3A" stroke-width="2.2" stroke-linejoin="round"/>
               <path d="M20 13H26V27" stroke="#0B1F3A" stroke-width="2.2" stroke-linejoin="round"/>
@@ -222,28 +200,28 @@
               <path d="M14.2 15.5L11.5 20H14.5L13.3 24L17 19H14L14.2 15.5Z" fill="#EA580C"/>
             </svg>
           </div>
-          <div>
-            <h2 class="font-bold text-base sm:text-lg text-[#111827] leading-snug">Portal Edukasi PLTD Suppa</h2>
-            <p class="text-xs sm:text-sm text-[#4B5563]">
-              Kapasitas Terpasang <span class="font-mono font-bold text-[#0B1F3A]">6 x 10,3 MW</span>
+          <div class="min-w-0">
+            <h2 class="font-bold text-sm sm:text-lg text-[#111827] leading-snug truncate">Portal Edukasi PLTD Suppa</h2>
+            <p class="text-[11px] sm:text-sm text-[#4B5563] truncate">
+              Kapasitas <span class="font-mono font-bold text-[#0B1F3A]">6 x 10,3 MW</span>
             </p>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 flex-wrap">
-          <button onclick="openInfoModal('plant')" title="Info Pembangkit" aria-label="Info Pembangkit" class="w-10 h-10 rounded-xl bg-white/80 hover:bg-white border border-[#D1D5DB] text-[#0B1F3A] flex items-center justify-center transition-colors shadow-sm">
-            <svg class="w-5 h-5 text-[#EA580C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button onclick="openInfoModal('plant')" title="Info Pembangkit" aria-label="Info Pembangkit" class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-white/80 hover:bg-white border border-[#D1D5DB] text-[#0B1F3A] flex items-center justify-center transition-colors shadow-sm shrink-0">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#EA580C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <circle cx="12" cy="12" r="9.5"/>
               <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 9.25a2.5 2.5 0 114.2 1.83c-.7.6-1.7 1.17-1.7 2.17"/>
               <circle cx="12" cy="16.75" r="0.8" fill="currentColor" stroke="none"/>
             </svg>
           </button>
-          <div id="info-strip-admin-btn" class="flex items-center gap-2"></div>
+          <div id="info-strip-admin-btn" class="flex items-center gap-1.5 sm:gap-2"></div>
         </div>
       </div>
 
-      <!-- 4. Menu Utama Berbasis 6 Lokasi Peralatan (FIX) -->
-      <div class="glass-card rounded-2xl p-5 sm:p-6">
+      <!-- 3. Menu Utama Berbasis 6 Lokasi Peralatan (FIX) -->
+      <div class="glass-card rounded-2xl p-4 sm:p-6">
         <div class="pb-5 border-b border-[#D1D5DB]/70">
           <h2 class="text-lg sm:text-xl font-extrabold text-[#111827]">Lokasi Peralatan PLTD Suppa</h2>
           <p class="text-xs sm:text-sm text-[#4B5563] mt-0.5">Pilih area/lokasi pembangkit untuk melihat daftar peralatan dan simulasi 3D</p>
@@ -342,11 +320,8 @@
       <!-- VIEWER 3D INTERAKTIF (SOLID GRAY BACKDROP #E5E7EB) -->
       <div class="bg-white border border-[#D1D5DB] rounded-2xl overflow-hidden">
         <div id="viewer-canvas-wrap" class="relative">
-          <!-- Badge Info Model di Pojok Kiri Atas -->
+          <!-- Indikator Mode di Pojok Kiri Atas -->
           <div class="absolute top-3 left-3 z-10 flex items-center gap-2 pointer-events-none">
-            <span id="viewer-model-badge" class="font-mono text-[11px] font-bold bg-[#0B1F3A] text-white px-2.5 py-1 rounded-lg">
-              3D INTERAKTIF
-            </span>
             <span id="viewer-mode-indicator" class="hidden sm:inline-block font-mono text-[11px] font-semibold bg-white text-[#0B1F3A] border border-[#D1D5DB] px-2.5 py-1 rounded-lg">
               Mode: Rotate
             </span>
@@ -578,8 +553,8 @@
   </main>
 
   <!-- FOOTER GLASS DARK NAVY -->
-  <footer class="w-full glass-header text-[#CBD5E1] border-t border-white/15 mt-10">
-    <div class="max-w-[1120px] mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-center sm:text-left">
+  <footer class="w-full glass-header text-[#CBD5E1] border-t border-white/15 mt-8 sm:mt-10">
+    <div class="max-w-[1120px] mx-auto px-4 sm:px-6 py-3.5 sm:py-5 flex flex-col sm:flex-row items-center justify-between gap-1 sm:gap-2 text-[10px] sm:text-xs text-center sm:text-left leading-relaxed">
       <p class="font-semibold text-white">PLTD Suppa (6 x 10,3 MW)</p>
       <p>Portal Edukasi PLTD Suppa • <span class="text-white font-medium">Dikembangkan Oleh Safriadi Kadir</span></p>
     </div>
@@ -1362,12 +1337,12 @@
 
       if (state.session) {
         stripSlot.innerHTML = `
-          <button onclick="navigateTo('admin')" title="Dashboard Admin" class="px-3.5 h-10 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-colors shadow-sm">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
-            <span>Dashboard</span>
+          <button onclick="navigateTo('admin')" title="Dashboard Admin" class="px-2.5 sm:px-3.5 h-8 sm:h-10 rounded-lg sm:rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-[11px] sm:text-sm font-bold flex items-center gap-1 sm:gap-1.5 transition-colors shadow-sm">
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+            <span class="hidden sm:inline">Dashboard</span>
           </button>
-          <button onclick="handleLogout()" title="Logout (${escapeHtml(state.session.username)})" class="w-10 h-10 rounded-xl bg-[#0B1F3A] hover:bg-[#B91C1C] text-white flex items-center justify-center transition-colors shadow-sm">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          <button onclick="handleLogout()" title="Logout (${escapeHtml(state.session.username)})" class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-[#0B1F3A] hover:bg-[#B91C1C] text-white flex items-center justify-center transition-colors shadow-sm">
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
           </button>
         `;
         if (adminUsersTab) {
@@ -1382,8 +1357,8 @@
         }
       } else {
         stripSlot.innerHTML = `
-          <button onclick="openLoginModal()" title="Login Admin" aria-label="Login Admin" class="w-10 h-10 rounded-xl bg-[#0B1F3A] hover:bg-[#132E52] text-white flex items-center justify-center transition-colors shadow-sm">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+          <button onclick="openLoginModal()" title="Login Admin" aria-label="Login Admin" class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-[#0B1F3A] hover:bg-[#132E52] text-white flex items-center justify-center transition-colors shadow-sm shrink-0">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
               <circle cx="12" cy="8.25" r="3.75"/>
               <path stroke-linecap="round" stroke-linejoin="round" d="M4.75 19.25c0-3.3 3.25-5.5 7.25-5.5s7.25 2.2 7.25 5.5"/>
             </svg>
@@ -1446,6 +1421,7 @@
       const input = document.getElementById('global-search-input');
       const clearBtn = document.getElementById('global-search-clear');
       const resultsBox = document.getElementById('global-search-results');
+      if (!input || !clearBtn || !resultsBox) return;
 
       input.addEventListener('input', () => {
         const q = input.value.trim().toLowerCase();
@@ -1497,9 +1473,11 @@
 
     function clearGlobalSearch() {
       const input = document.getElementById('global-search-input');
-      input.value = '';
-      document.getElementById('global-search-clear').classList.add('hidden');
-      document.getElementById('global-search-results').classList.add('hidden');
+      const clearBtn = document.getElementById('global-search-clear');
+      const resultsBox = document.getElementById('global-search-results');
+      if (input) input.value = '';
+      if (clearBtn) clearBtn.classList.add('hidden');
+      if (resultsBox) resultsBox.classList.add('hidden');
     }
 
     // --- Hero Banner Slideshow (Max 5) ---
@@ -1905,6 +1883,7 @@
       camera: null,
       renderer: null,
       controls: null,
+      envRT: null,
       animId: null,
       modelGroup: null,
       autoRotate: true,
@@ -1915,12 +1894,54 @@
       resizeHandler: null
     };
 
+    /**
+     * Membuat Studio Environment Map prosedural agar material PBR/metalik
+     * pada file .glb memantulkan cahaya terang (tidak tampil hitam/gelap).
+     */
+    function createStudioEnvironment(renderer) {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      pmrem.compileEquirectangularShader();
+
+      const envScene = new THREE.Scene();
+      envScene.background = new THREE.Color(0xF3F4F6);
+
+      const panelGeo = new THREE.PlaneGeometry(12, 12);
+      const brightMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF, side: THREE.DoubleSide });
+      const softMat = new THREE.MeshBasicMaterial({ color: 0xE2E8F0, side: THREE.DoubleSide });
+
+      const topPanel = new THREE.Mesh(panelGeo, brightMat);
+      topPanel.position.set(0, 8, 0);
+      topPanel.rotation.x = Math.PI / 2;
+      envScene.add(topPanel);
+
+      const frontPanel = new THREE.Mesh(panelGeo, brightMat);
+      frontPanel.position.set(0, 3, 9);
+      envScene.add(frontPanel);
+
+      const backPanel = new THREE.Mesh(panelGeo, softMat);
+      backPanel.position.set(0, 3, -9);
+      envScene.add(backPanel);
+
+      const leftPanel = new THREE.Mesh(panelGeo, softMat);
+      leftPanel.position.set(-9, 3, 0);
+      leftPanel.rotation.y = Math.PI / 2;
+      envScene.add(leftPanel);
+
+      const rightPanel = new THREE.Mesh(panelGeo, brightMat);
+      rightPanel.position.set(9, 3, 0);
+      rightPanel.rotation.y = -Math.PI / 2;
+      envScene.add(rightPanel);
+
+      const envRT = pmrem.fromScene(envScene, 0.04);
+      pmrem.dispose();
+      return envRT;
+    }
+
     function init3DViewerForEquipment(eq) {
       stop3DViewer();
 
       const container = document.getElementById('viewer-canvas-wrap');
       const loadingEl = document.getElementById('viewer-loading');
-      const badgeEl = document.getElementById('viewer-model-badge');
 
       // Hapus canvas lama jika ada
       const oldCanvas = container.querySelector('canvas');
@@ -1938,22 +1959,41 @@
       const renderer = new THREE.WebGLRenderer({ antialias: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(w, h);
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.25;
       renderer.shadowMap.enabled = true;
       container.appendChild(renderer.domElement);
 
-      // Pencahayaan Studio Industrial
-      const hemiLight = new THREE.HemisphereLight(0xffffff, 0x9ca3af, 0.95);
-      hemiLight.position.set(0, 10, 0);
+      // Environment Map Studio untuk material metalik/PBR pada model .glb
+      const envRT = createStudioEnvironment(renderer);
+      scene.environment = envRT.texture;
+      viewer3D.envRT = envRT;
+
+      // Pencahayaan Studio Industrial Terang (Multi-Arah)
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.75);
+      scene.add(ambientLight);
+
+      const hemiLight = new THREE.HemisphereLight(0xffffff, 0xd1d5db, 1.15);
+      hemiLight.position.set(0, 12, 0);
       scene.add(hemiLight);
 
-      const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.9);
-      dirLight1.position.set(6, 10, 7);
-      dirLight1.castShadow = true;
-      scene.add(dirLight1);
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.25);
+      keyLight.position.set(7, 11, 8);
+      keyLight.castShadow = true;
+      scene.add(keyLight);
 
-      const dirLight2 = new THREE.DirectionalLight(0xdbeafe, 0.45);
-      dirLight2.position.set(-6, 5, -5);
-      scene.add(dirLight2);
+      const fillLight = new THREE.DirectionalLight(0xf8fafc, 0.9);
+      fillLight.position.set(-7, 6, -6);
+      scene.add(fillLight);
+
+      const rimLight = new THREE.DirectionalLight(0xffffff, 0.65);
+      rimLight.position.set(0, 4, -9);
+      scene.add(rimLight);
+
+      const bottomFill = new THREE.DirectionalLight(0xe5e7eb, 0.45);
+      bottomFill.position.set(0, -6, 4);
+      scene.add(bottomFill);
 
       // Grid Lantai Industrial
       const grid = new THREE.GridHelper(12, 24, 0x9ca3af, 0xd1d5db);
@@ -1992,16 +2032,13 @@
 
       // Muat Model 3D (.glb dari Drive atau Prosedural Generator)
       if (eq.drive_file_id && !isDemoMode()) {
-        badgeEl.textContent = '3D MODEL • GOOGLE DRIVE';
         loadingEl.classList.remove('hidden');
         loadGLBFromDrive(eq.drive_file_id)
           .catch(() => {
-            badgeEl.textContent = '3D PROSEDURAL (FALLBACK)';
             attachNormalizedModel(buildProceduralGeneratorModel());
           })
           .finally(() => loadingEl.classList.add('hidden'));
       } else {
-        badgeEl.textContent = '3D INTERAKTIF • GENERATOR 10,3 MW';
         attachNormalizedModel(buildProceduralGeneratorModel());
       }
 
@@ -2151,6 +2188,10 @@
       if (viewer3D.resizeHandler) {
         window.removeEventListener('resize', viewer3D.resizeHandler);
         document.removeEventListener('fullscreenchange', viewer3D.resizeHandler);
+      }
+      if (viewer3D.envRT) {
+        viewer3D.envRT.dispose();
+        viewer3D.envRT = null;
       }
       if (viewer3D.renderer) {
         viewer3D.renderer.dispose();
