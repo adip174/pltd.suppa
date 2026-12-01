@@ -310,7 +310,6 @@
         <div>
           <div class="flex items-center gap-2 flex-wrap mb-1">
             <span id="detail-category-badge" class="text-[11px] font-bold uppercase tracking-wider bg-[#E5E7EB] text-[#0B1F3A] px-2.5 py-0.5 rounded-md">Kategori</span>
-            <span id="detail-status-badge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md">Status</span>
           </div>
           <h1 id="detail-title" class="text-xl sm:text-2xl font-extrabold text-[#111827]">Nama Peralatan</h1>
           <p id="detail-subtitle" class="text-xs sm:text-sm text-[#4B5563] mt-0.5"></p>
@@ -322,13 +321,30 @@
       <div class="bg-white border border-[#D1D5DB] rounded-2xl overflow-hidden">
         <div id="viewer-canvas-wrap" class="relative">
           <!-- Indikator Mode di Pojok Kiri Atas -->
-          <div class="absolute top-3 left-3 z-10 flex items-center gap-2 pointer-events-none">
+          <div id="viewer-top-indicators" class="absolute top-3 left-3 z-10 flex items-center gap-2 pointer-events-none">
             <span id="viewer-mode-indicator" class="hidden sm:inline-block font-mono text-[11px] font-semibold bg-white text-[#0B1F3A] border border-[#D1D5DB] px-2.5 py-1 rounded-lg">
               Mode: Rotate
             </span>
             <span id="viewer-light-indicator" class="font-mono text-[11px] font-semibold bg-white/95 text-[#0B1F3A] border border-[#D1D5DB] px-2.5 py-1 rounded-lg">
               Cahaya: Normal
             </span>
+          </div>
+
+          <!-- Nama Model 3D & Switcher Kecil di Kiri Bawah -->
+          <div id="viewer-model-bar" class="hidden absolute bottom-16 sm:bottom-3 left-3 z-10 max-w-[calc(100%-24px)] sm:max-w-[34%] flex flex-col items-start gap-1">
+            <div id="viewer-model-switcher" class="hidden flex items-center gap-1 flex-wrap"></div>
+            <div class="bg-white/90 backdrop-blur-sm border border-[#D1D5DB] text-[#0B1F3A] px-2.5 py-1 rounded-lg shadow-sm max-w-full">
+              <p id="viewer-model-name" class="text-[10px] sm:text-[11px] font-bold truncate leading-tight"></p>
+            </div>
+          </div>
+
+          <!-- Empty State saat Peralatan Belum Memiliki Model 3D -->
+          <div id="viewer-empty-state" class="hidden absolute inset-0 z-20 bg-[#E5E7EB] flex flex-col items-center justify-center gap-2.5 px-6 text-center text-[#4B5563]">
+            <div class="w-12 h-12 rounded-2xl bg-white/80 border border-[#D1D5DB] text-[#0B1F3A] flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zm0 9l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+            </div>
+            <p class="text-sm font-bold text-[#111827]">Model 3D belum tersedia</p>
+            <p class="text-xs text-[#4B5563] max-w-xs">Belum ada file model 3D yang diunggah untuk peralatan ini.</p>
           </div>
 
           <!-- Loading Overlay 3D -->
@@ -338,7 +354,7 @@
           </div>
 
           <!-- FLOATING CONTROL DOCK (SOLID NAVY #0B1F3A + AKTIF ORANGE #EA580C) -->
-          <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 max-w-[96%] bg-[#0B1F3A] rounded-xl p-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar border border-[#1E3A5F]">
+          <div id="viewer-control-dock" class="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 max-w-[96%] bg-[#0B1F3A] rounded-xl p-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar border border-[#1E3A5F]">
             <button id="ctrl-autorotate" onclick="toggle3DAutoRotate()" title="Auto-Rotate" class="px-2.5 py-2 rounded-lg text-[11px] font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors bg-[#EA580C] text-white">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
               <span class="hidden sm:inline">Auto</span>
@@ -443,7 +459,6 @@
         <div>
           <span class="font-mono text-[11px] font-bold bg-[#EA580C] text-white px-2.5 py-0.5 rounded-md uppercase">Panel Pengelola</span>
           <h1 class="text-xl sm:text-2xl font-extrabold mt-1.5">Dashboard Admin PLTD Suppa</h1>
-          <p class="text-xs sm:text-sm text-[#CBD5E1] mt-0.5">Kelola Hero Banner (maks. 5), Katalog Peralatan pada 6 Lokasi Fix, Aset 3D, dan Akun Admin.</p>
         </div>
         <div class="flex items-center gap-2">
           <button onclick="navigateTo('home')" class="px-3.5 py-2 rounded-xl bg-[#132E52] hover:bg-[#1E3A5F] text-white text-xs sm:text-sm font-semibold">
@@ -517,7 +532,7 @@
             <thead>
               <tr class="bg-[#0B1F3A] text-white text-xs uppercase tracking-wider">
                 <th class="py-3 px-4">Peralatan</th>
-                <th class="py-3 px-4">Lokasi (Fix)</th>
+                <th class="py-3 px-4">Lokasi</th>
                 <th class="py-3 px-4">Status</th>
                 <th class="py-3 px-4">Aset 3D</th>
                 <th class="py-3 px-4 text-right">Aksi</th>
@@ -686,15 +701,13 @@
 
       <form onsubmit="submitEquipmentForm(event)" class="p-5 space-y-5 max-h-[82vh] overflow-y-auto">
         <input type="hidden" id="eq-id" />
-        <input type="hidden" id="eq-existing-file-id" />
-        <input type="hidden" id="eq-existing-file-name" />
 
         <!-- Bagian 1: Informasi Dasar -->
         <div class="bg-[#F8F9FA] border border-[#D1D5DB] rounded-xl p-4 space-y-3">
           <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#EA580C]">1. Informasi Dasar & Lokasi</h4>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-bold text-[#0B1F3A] mb-1">Lokasi Peralatan (Fix) *</label>
+              <label class="block text-xs font-bold text-[#0B1F3A] mb-1">Lokasi Peralatan *</label>
               <select id="eq-location" required class="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] bg-white text-sm font-semibold"></select>
             </div>
             <div>
@@ -724,14 +737,16 @@
           </div>
         </div>
 
-        <!-- Bagian 2: Aset Model 3D -->
-        <div class="bg-[#F8F9FA] border border-[#D1D5DB] rounded-xl p-4 space-y-2.5">
-          <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#EA580C]">2. File Model 3D (.glb / .gltf)</h4>
-          <input id="eq-file-input" type="file" accept=".glb,.gltf" onchange="handleEq3DFileSelect(event)" class="w-full text-xs text-[#4B5563] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-[#0B1F3A] file:text-white file:font-semibold" />
-          <div id="eq-file-status" class="text-xs text-[#4B5563] flex items-center justify-between gap-2 bg-white border border-[#D1D5DB] rounded-lg px-3 py-2">
-            <span id="eq-file-status-text">Belum ada file .glb diunggah (akan menggunakan model 3D bawaan).</span>
-            <button id="eq-remove-file-btn" type="button" onclick="markEqFileRemoved()" class="hidden text-[#B91C1C] font-bold hover:underline">Hapus File 3D</button>
+        <!-- Bagian 2: Aset Model 3D (Multi-Model per Peralatan) -->
+        <div class="bg-[#F8F9FA] border border-[#D1D5DB] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#EA580C]">2. Daftar Model 3D (.glb / .gltf)</h4>
+              <p class="text-[11px] text-[#4B5563] mt-0.5">Satu peralatan dapat memiliki beberapa model 3D beserta nama masing-masing.</p>
+            </div>
+            <button type="button" onclick="addModel3DRow()" class="px-2.5 py-1.5 rounded-lg bg-[#0B1F3A] hover:bg-[#132E52] text-white text-xs font-bold shrink-0">+ Tambah Model 3D</button>
           </div>
+          <div id="eq-models-rows" class="space-y-2.5"></div>
         </div>
 
         <!-- Bagian 3: Quick Stats Dinamis -->
@@ -966,6 +981,7 @@
       view: 'home',
       selectedLocationId: null,
       selectedEquipmentId: null,
+      activeModelIndex: 0,
       locPage: 1,
       adminEqPage: 1,
       banners: [],
@@ -982,10 +998,9 @@
       modelCache: {},
       pendingBannerImage: null,
       bannerImageRemoved: false,
-      pendingEq3DFile: null,
-      eqFileRemoved: false,
       confirmResolver: null,
-      adminDashboardFresh: false
+      adminDashboardFresh: false,
+      catalogLoading: false
     };
 
     // =========================================================================
@@ -1302,8 +1317,9 @@
       setupSearchListeners();
       setupCarouselTouchSwipe();
 
-      // 1. Muat cache katalog instan dari localStorage
-      loadCatalogFromCache();
+      // 1. Muat cache katalog instan dari localStorage (atau tampilkan loading banner jika belum ada cache)
+      const hasCachedCatalog = loadCatalogFromCache();
+      state.catalogLoading = !isDemoMode() && !hasCachedCatalog;
       renderHome();
 
       // 2. Pulihkan sesi & sinkronisasi katalog secara PARALEL (lebih cepat)
@@ -1361,12 +1377,13 @@
           const cached = JSON.parse(raw);
           state.banners = cached.banners || [];
           state.equipment = cached.equipment || [];
-          return;
+          return true;
         }
       } catch (e) {}
       const seed = getDefaultSeedData();
-      state.banners = seed.banners;
+      state.banners = isDemoMode() ? seed.banners : [];
       state.equipment = seed.equipment;
+      return false;
     }
 
     async function refreshPublicCatalog(silent = false) {
@@ -1378,12 +1395,14 @@
           try {
             localStorage.setItem(STORAGE_KEYS.CATALOG, JSON.stringify(res.data));
           } catch (e) {}
-          if (state.view === 'home') renderHome();
-          if (state.view === 'location') renderLocationView();
-          if (state.view === 'detail') renderDetailView();
         }
       } catch (err) {
         if (!silent) showToast('Gagal menyinkronkan data dari server.', 'error');
+      } finally {
+        state.catalogLoading = false;
+        if (state.view === 'home') renderHome();
+        if (state.view === 'location') renderLocationView();
+        if (state.view === 'detail') renderDetailView();
       }
     }
 
@@ -1513,24 +1532,51 @@
       const prevBtn = document.getElementById('hero-prev-btn');
       const nextBtn = document.getElementById('hero-next-btn');
 
+      // Tampilkan loading screen dengan background biru blur saat banner pertama kali dimuat
+      if (state.catalogLoading) {
+        prevBtn.classList.add('hidden');
+        nextBtn.classList.add('hidden');
+        dots.innerHTML = '';
+        stopBannerAutoSlide();
+        track.style.transform = 'translateX(0%)';
+        track.innerHTML = `
+          <div class="w-full h-full shrink-0 relative overflow-hidden bg-[#0B1F3A] flex items-center justify-center">
+            <div class="absolute inset-0 bg-[#132E52]/70 backdrop-blur-md"></div>
+            <div class="relative z-10 flex flex-col items-center justify-center gap-2.5 text-white px-4 text-center">
+              <div class="w-8 h-8 border-4 border-white/25 border-t-[#EA580C] rounded-full animate-spin"></div>
+              <p class="text-xs sm:text-sm font-bold tracking-wide text-white/95">Memuat banner...</p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
       const slides = getActiveBannerSlides();
       if (state.bannerIndex >= slides.length) state.bannerIndex = 0;
 
       track.innerHTML = slides.map(b => {
-        const hasImg = Boolean(b.drive_image_id);
+        const driveImgId = String(b.drive_image_id || '');
+        const hasImg = Boolean(driveImgId);
         if (hasImg) {
           const imgPos = resolveBannerImagePos(b);
           let imgSrc = '';
-          if (b.drive_image_id.startsWith('data:')) {
-            imgSrc = b.drive_image_id;
-          } else if (state.bannerImageCache[b.drive_image_id]) {
-            imgSrc = state.bannerImageCache[b.drive_image_id];
+          let isInstant = false;
+          if (driveImgId.startsWith('data:')) {
+            imgSrc = driveImgId;
+            isInstant = true;
+          } else if (state.bannerImageCache[driveImgId]) {
+            imgSrc = state.bannerImageCache[driveImgId];
+            isInstant = true;
           } else {
             // Muat langsung dari CDN Google Drive (jauh lebih cepat daripada Base64 GAS)
-            imgSrc = `https://lh3.googleusercontent.com/d/${encodeURIComponent(b.drive_image_id)}=w1600`;
+            imgSrc = `https://lh3.googleusercontent.com/d/${encodeURIComponent(driveImgId)}=w1600`;
           }
           return `
             <div class="w-full h-full shrink-0 relative bg-[#0B1F3A] overflow-hidden">
+              <div class="banner-slide-loader ${isInstant ? 'hidden' : ''} absolute inset-0 z-[2] bg-[#0B1F3A]/85 backdrop-blur-md flex flex-col items-center justify-center gap-2.5 text-white">
+                <div class="w-8 h-8 border-4 border-white/25 border-t-[#EA580C] rounded-full animate-spin"></div>
+                <p class="text-xs sm:text-sm font-bold tracking-wide text-white/95">Memuat banner...</p>
+              </div>
               <img
                 src="${imgSrc}"
                 alt="Banner PLTD Suppa"
@@ -1539,7 +1585,9 @@
                 class="w-full h-full object-cover"
                 style="object-position: center ${imgPos}%;"
                 draggable="false"
-                onerror="handleBannerImgError(this, '${escapeAttr(b.drive_image_id)}')"
+                data-file-id="${escapeAttr(driveImgId)}"
+                onload="hideBannerSlideLoader(this)"
+                onerror="handleBannerImgError(this, this.dataset.fileId)"
               />
             </div>
           `;
@@ -1547,9 +1595,12 @@
 
         // Fallback seragam jika banner belum memiliki gambar
         return `
-          <div class="w-full h-full shrink-0 bg-[#0B1F3A] text-white flex flex-col items-center justify-center text-center px-6">
-            <span class="font-mono text-xs sm:text-sm font-bold bg-[#EA580C] text-white px-3 py-1 rounded-md mb-2">PLTD SUPPA • 6 x 10,3 MW</span>
-            <p class="text-base sm:text-2xl font-extrabold tracking-tight">Portal Edukasi PLTD Suppa</p>
+          <div class="w-full h-full shrink-0 relative overflow-hidden bg-[#0B1F3A] flex items-center justify-center">
+            <div class="absolute inset-0 bg-[#132E52]/70 backdrop-blur-md"></div>
+            <div class="relative z-10 flex flex-col items-center justify-center gap-2 text-white px-6 text-center">
+              <span class="font-mono text-xs sm:text-sm font-bold bg-[#EA580C] text-white px-3 py-1 rounded-md">PLTD SUPPA • 6 x 10,3 MW</span>
+              <p class="text-base sm:text-2xl font-extrabold tracking-tight">Portal Edukasi PLTD Suppa</p>
+            </div>
           </div>
         `;
       }).join('');
@@ -1571,22 +1622,34 @@
       updateBannerSlidePosition();
     }
 
+    function hideBannerSlideLoader(imgEl) {
+      if (!imgEl || !imgEl.parentElement) return;
+      const loader = imgEl.parentElement.querySelector('.banner-slide-loader');
+      if (loader) loader.classList.add('hidden');
+    }
+
     async function handleBannerImgError(imgEl, fileId) {
-      if (!fileId || fileId.startsWith('data:') || imgEl.dataset.fallbackDone === '1') return;
+      const safeId = String(fileId || '');
+      if (!safeId || safeId.startsWith('data:') || imgEl.dataset.fallbackDone === '1') {
+        hideBannerSlideLoader(imgEl);
+        return;
+      }
       imgEl.dataset.fallbackDone = '1';
 
       // 1. Cek IndexedDB terlebih dahulu (instan)
-      const cached = await AssetCache.get('banner_' + fileId);
+      const cached = await AssetCache.get('banner_' + safeId);
       if (cached) {
-        state.bannerImageCache[fileId] = cached;
+        state.bannerImageCache[safeId] = cached;
         imgEl.src = cached;
         return;
       }
 
       // 2. Fallback terakhir via GAS (otomatis menyetel izin CDN untuk kunjungan berikutnya)
-      const dataUrl = await fetchBannerImageFromGAS(fileId);
+      const dataUrl = await fetchBannerImageFromGAS(safeId);
       if (dataUrl) {
         imgEl.src = dataUrl;
+      } else {
+        hideBannerSlideLoader(imgEl);
       }
     }
 
@@ -1670,6 +1733,7 @@
 
     function setupCarouselTouchSwipe() {
       const el = document.getElementById('hero-carousel');
+      if (!el) return;
       let startX = 0;
       el.addEventListener('mouseenter', () => {
         state.bannerPaused = true;
@@ -1752,7 +1816,6 @@
               <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg>
             </div>
             <h3 class="font-extrabold text-base text-[#111827]">Belum ada peralatan terdaftar di area ${loc.name}</h3>
-            <p class="text-xs sm:text-sm text-[#4B5563] max-w-md mx-auto">Admin dapat menambahkan data peralatan, spesifikasi, dan file model 3D untuk area ini melalui Dashboard Admin.</p>
           </div>
         `;
         return;
@@ -1766,10 +1829,9 @@
       const pageItems = filtered.slice(startIdx, startIdx + LOC_PAGE_SIZE);
 
       grid.innerHTML = pageItems.map(eq => {
-        const isActive = eq.status === 'active';
-        const statusBadge = isActive
-          ? `<span class="text-[11px] font-bold bg-[#DCFCE7] text-[#15803D] px-2 py-0.5 rounded-md">3D Aktif</span>`
-          : `<span class="text-[11px] font-bold bg-[#FFEDD5] text-[#C2410C] px-2 py-0.5 rounded-md">Segera Hadir</span>`;
+        const statusBadge = eq.status === 'coming-soon'
+          ? `<span class="text-[11px] font-bold bg-[#FFEDD5] text-[#C2410C] px-2 py-0.5 rounded-md">Segera Hadir</span>`
+          : '';
         return `
           <div class="bg-white border border-[#D1D5DB] hover:border-[#0B1F3A] rounded-2xl p-5 flex flex-col justify-between gap-4 transition-colors">
             <div class="space-y-2">
@@ -1877,18 +1939,6 @@
 
       // Header Detail
       document.getElementById('detail-category-badge').textContent = eq.category || 'Peralatan';
-      const statusEl = document.getElementById('detail-status-badge');
-      if (eq.status === 'active') {
-        statusEl.textContent = 'Active';
-        statusEl.className = 'text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-[#DCFCE7] text-[#15803D]';
-      } else if (eq.status === 'coming-soon') {
-        statusEl.textContent = 'Coming Soon';
-        statusEl.className = 'text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-[#FFEDD5] text-[#C2410C]';
-      } else {
-        statusEl.textContent = 'Draft';
-        statusEl.className = 'text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-[#E5E7EB] text-[#4B5563]';
-      }
-
       document.getElementById('detail-title').textContent = eq.name;
       document.getElementById('detail-subtitle').textContent = eq.subtitle || '';
 
@@ -1953,7 +2003,66 @@
         : '<p class="text-xs text-[#4B5563] col-span-full text-center py-4">Belum ada data komponen utama.</p>';
 
       switchDetailTab('overview');
-      initOrLoad3DModel(eq);
+      state.activeModelIndex = 0;
+      initOrLoad3DModel(eq, 0);
+    }
+
+    function getEquipmentModels(eq) {
+      if (!eq) return [];
+      if (Array.isArray(eq.models) && eq.models.length > 0) {
+        return eq.models.filter(m => m && String(m.drive_file_id || '').trim() !== '');
+      }
+      if (eq.drive_file_id) {
+        const fname = String(eq.drive_file_name || '');
+        return [{
+          name: fname ? fname.replace(/\.(glb|gltf)$/i, '') : (eq.short_name || eq.name || 'Model 3D'),
+          drive_file_id: String(eq.drive_file_id),
+          drive_file_name: fname
+        }];
+      }
+      return [];
+    }
+
+    function renderViewerModelBar(eq, activeIndex) {
+      const bar = document.getElementById('viewer-model-bar');
+      const switcher = document.getElementById('viewer-model-switcher');
+      const nameEl = document.getElementById('viewer-model-name');
+      const models = getEquipmentModels(eq);
+
+      if (models.length === 0) {
+        bar.classList.add('hidden');
+        return;
+      }
+
+      const safeIdx = Math.min(Math.max(0, activeIndex), models.length - 1);
+      const current = models[safeIdx];
+      nameEl.textContent = current.name || current.drive_file_name || `Model 3D #${safeIdx + 1}`;
+      bar.classList.remove('hidden');
+
+      if (models.length > 1) {
+        switcher.classList.remove('hidden');
+        switcher.innerHTML = models.map((m, idx) => `
+          <button
+            type="button"
+            onclick="selectEquipmentModel(${idx})"
+            title="${escapeAttr(m.name || ('Model ' + (idx + 1)))}"
+            class="px-2 py-0.5 rounded-md text-[10px] font-bold transition-colors border ${idx === safeIdx ? 'bg-[#EA580C] text-white border-[#EA580C]' : 'bg-white/90 text-[#0B1F3A] border-[#D1D5DB] hover:border-[#EA580C]'}"
+          >
+            ${escapeHtml(m.name || ('Model ' + (idx + 1)))}
+          </button>
+        `).join('');
+      } else {
+        switcher.classList.add('hidden');
+        switcher.innerHTML = '';
+      }
+    }
+
+    function selectEquipmentModel(index) {
+      const eq = state.equipment.find(e => e.id === state.selectedEquipmentId) ||
+                 state.adminEquipment.find(e => e.id === state.selectedEquipmentId);
+      if (!eq) return;
+      state.activeModelIndex = index;
+      initOrLoad3DModel(eq, index);
     }
 
     function switchDetailTab(tab) {
@@ -2139,7 +2248,12 @@
     }
 
     async function initOrLoad3DModel(eq) {
-      init3DScene();
+      try {
+        init3DScene();
+      } catch (e) {
+        showToast('Gagal menginisialisasi Viewer 3D di browser ini.', 'error');
+        return;
+      }
       setTimeout(resize3DViewer, 50);
 
       const loadingEl = document.getElementById('viewer-loading');
@@ -2153,37 +2267,38 @@
         viewer3D.currentModel = null;
       }
 
-      if (eq.drive_file_id) {
+      const driveFileId = String(eq.drive_file_id || '');
+      if (driveFileId) {
         if (loadingText) loadingText.textContent = 'Memuat Model 3D...';
         loadingEl.classList.remove('hidden');
         try {
           // 1. Cek RAM cache
-          let arrayBuffer = state.modelCache[eq.drive_file_id];
+          let arrayBuffer = state.modelCache[driveFileId];
 
           // 2. Cek IndexedDB persistent cache (instan meski halaman di-refresh)
-          if (!arrayBuffer && !eq.drive_file_id.startsWith('data:')) {
-            const cachedBuf = await AssetCache.get('model_' + eq.drive_file_id);
+          if (!arrayBuffer && !driveFileId.startsWith('data:')) {
+            const cachedBuf = await AssetCache.get('model_' + driveFileId);
             if (cachedBuf) {
               arrayBuffer = cachedBuf;
-              state.modelCache[eq.drive_file_id] = arrayBuffer;
+              state.modelCache[driveFileId] = arrayBuffer;
             }
           }
 
           // 3. Unduh dari server GAS hanya jika belum ada di cache
           if (!arrayBuffer) {
-            if (eq.drive_file_id.startsWith('data:')) {
-              const base64 = eq.drive_file_id.split(',')[1];
+            if (driveFileId.startsWith('data:')) {
+              const base64 = driveFileId.split(',')[1];
               arrayBuffer = await base64ToArrayBufferAsync(base64);
             } else if (!isDemoMode()) {
-              if (loadingText) loadingText.textContent = 'Mengunduh Model 3D (akan tersimpan di cache)...';
-              const res = await apiGet({ action: 'getModel', fileId: eq.drive_file_id });
+              if (loadingText) loadingText.textContent = 'Memuat Model 3D...';
+              const res = await apiGet({ action: 'getModel', fileId: driveFileId });
               if (!res.success || !res.base64) throw new Error(res.error || 'Gagal memuat file 3D.');
               if (loadingText) loadingText.textContent = 'Memproses Geometri 3D...';
               arrayBuffer = await base64ToArrayBufferAsync(res.base64);
               // Simpan permanen di IndexedDB agar kunjungan berikutnya instan
-              AssetCache.set('model_' + eq.drive_file_id, arrayBuffer.slice(0));
+              AssetCache.set('model_' + driveFileId, arrayBuffer.slice(0));
             }
-            if (arrayBuffer) state.modelCache[eq.drive_file_id] = arrayBuffer;
+            if (arrayBuffer) state.modelCache[driveFileId] = arrayBuffer;
           }
 
           if (arrayBuffer) {
@@ -2202,6 +2317,102 @@
       // Fallback: Model 3D Prosedural Generator Sinkron 10,3 MW
       const procModel = buildProceduralGeneratorModel();
       normalizeAndAddModel(procModel);
+    }
+
+    async function initOrLoad3DModel(eq, modelIndex = 0) {
+      const loadingEl = document.getElementById('viewer-loading');
+      const loadingText = document.getElementById('viewer-loading-text');
+      const emptyEl = document.getElementById('viewer-empty-state');
+      const dockEl = document.getElementById('viewer-control-dock');
+      const topIndEl = document.getElementById('viewer-top-indicators');
+
+      const models = getEquipmentModels(eq);
+      renderViewerModelBar(eq, modelIndex);
+
+      // Jika peralatan belum memiliki model 3D, tampilkan keterangan saja (tanpa mockup 3D)
+      if (models.length === 0) {
+        if (viewer3D.currentModel && viewer3D.scene) {
+          viewer3D.scene.remove(viewer3D.currentModel);
+          viewer3D.currentModel = null;
+        }
+        loadingEl.classList.add('hidden');
+        emptyEl.classList.remove('hidden');
+        if (dockEl) dockEl.classList.add('hidden');
+        if (topIndEl) topIndEl.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      if (dockEl) dockEl.classList.remove('hidden');
+      if (topIndEl) topIndEl.classList.remove('hidden');
+
+      try {
+        init3DScene();
+      } catch (e) {
+        showToast('Gagal menginisialisasi Viewer 3D di browser ini.', 'error');
+        return;
+      }
+      setTimeout(resize3DViewer, 50);
+
+      viewer3D.xrayEnabled = false;
+      update3DControlsUI();
+
+      // Bersihkan model sebelumnya
+      if (viewer3D.currentModel) {
+        viewer3D.scene.remove(viewer3D.currentModel);
+        viewer3D.currentModel = null;
+      }
+
+      const safeIdx = Math.min(Math.max(0, modelIndex), models.length - 1);
+      const selectedModel = models[safeIdx];
+      const driveFileId = String(selectedModel.drive_file_id || '');
+
+      if (loadingText) loadingText.textContent = 'Memuat Model 3D...';
+      loadingEl.classList.remove('hidden');
+      try {
+        // 1. Cek RAM cache
+        let arrayBuffer = state.modelCache[driveFileId];
+
+        // 2. Cek IndexedDB persistent cache (instan meski halaman di-refresh)
+        if (!arrayBuffer && !driveFileId.startsWith('data:')) {
+          const cachedBuf = await AssetCache.get('model_' + driveFileId);
+          if (cachedBuf) {
+            arrayBuffer = cachedBuf;
+            state.modelCache[driveFileId] = arrayBuffer;
+          }
+        }
+
+        // 3. Unduh dari server GAS hanya jika belum ada di cache
+        if (!arrayBuffer) {
+          if (driveFileId.startsWith('data:')) {
+            const base64 = driveFileId.split(',')[1];
+            arrayBuffer = await base64ToArrayBufferAsync(base64);
+          } else if (!isDemoMode()) {
+            if (loadingText) loadingText.textContent = 'Memuat Model 3D...';
+            const res = await apiGet({ action: 'getModel', fileId: driveFileId });
+            if (!res.success || !res.base64) throw new Error(res.error || 'Gagal memuat file 3D.');
+            if (loadingText) loadingText.textContent = 'Memproses Geometri 3D...';
+            arrayBuffer = await base64ToArrayBufferAsync(res.base64);
+            AssetCache.set('model_' + driveFileId, arrayBuffer.slice(0));
+          }
+          if (arrayBuffer) state.modelCache[driveFileId] = arrayBuffer;
+        }
+
+        if (arrayBuffer) {
+          await loadGLBFromArrayBuffer(arrayBuffer.slice(0));
+        } else {
+          emptyEl.classList.remove('hidden');
+          if (dockEl) dockEl.classList.add('hidden');
+          if (topIndEl) topIndEl.classList.add('hidden');
+        }
+      } catch (err) {
+        showToast('Gagal memuat file model 3D dari Google Drive.', 'error');
+        emptyEl.classList.remove('hidden');
+        if (dockEl) dockEl.classList.add('hidden');
+        if (topIndEl) topIndEl.classList.add('hidden');
+      } finally {
+        loadingEl.classList.add('hidden');
+      }
     }
 
     function loadGLBFromArrayBuffer(buffer) {
@@ -2251,102 +2462,6 @@
       viewer3D.currentModel = object3D;
       viewer3D.scene.add(object3D);
       reset3DCamera();
-    }
-
-    function buildProceduralGeneratorModel() {
-      const group = new THREE.Group();
-
-      const matNavy = new THREE.MeshStandardMaterial({ color: 0x0B1F3A, metalness: 0.45, roughness: 0.35 });
-      const matSteel = new THREE.MeshStandardMaterial({ color: 0x64748B, metalness: 0.65, roughness: 0.3 });
-      const matDarkMetal = new THREE.MeshStandardMaterial({ color: 0x1E293B, metalness: 0.5, roughness: 0.4 });
-      const matOrange = new THREE.MeshStandardMaterial({ color: 0xEA580C, metalness: 0.25, roughness: 0.4 });
-      const matCopper = new THREE.MeshStandardMaterial({ color: 0xB45309, metalness: 0.7, roughness: 0.3 });
-
-      // 1. Baseframe / Skid Baja
-      const base = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.32, 2.2), matDarkMetal);
-      base.position.set(0, 0.16, 0);
-      group.add(base);
-
-      // 2. Stator Frame Utama (Silinder & Rib Pendingin)
-      const stator = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 2.1, 32), matNavy);
-      stator.rotation.z = Math.PI / 2;
-      stator.position.set(0, 1.32, 0);
-      group.add(stator);
-
-      for (let i = -0.8; i <= 0.8; i += 0.32) {
-        const rib = new THREE.Mesh(new THREE.TorusGeometry(0.97, 0.035, 10, 32), matSteel);
-        rib.rotation.y = Math.PI / 2;
-        rib.position.set(i, 1.32, 0);
-        group.add(rib);
-      }
-
-      // 3. Air-to-Water Cooler (CACW) di Bagian Atas
-      const cooler = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.72, 1.45), matNavy);
-      cooler.position.set(0, 2.52, 0);
-      group.add(cooler);
-
-      const coolerAccent = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.1, 1.48), matOrange);
-      coolerAccent.position.set(0, 2.22, 0);
-      group.add(coolerAccent);
-
-      // Pipa Air Pendingin CACW
-      const pipe1 = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.75, 16), matSteel);
-      pipe1.position.set(0.45, 2.55, 0.85);
-      pipe1.rotation.x = Math.PI / 2;
-      group.add(pipe1);
-
-      const pipe2 = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.75, 16), matSteel);
-      pipe2.position.set(-0.45, 2.55, 0.85);
-      pipe2.rotation.x = Math.PI / 2;
-      group.add(pipe2);
-
-      // 4. Bearing Pedestal (DE & NDE)
-      const pedDE = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.15, 1.05), matSteel);
-      pedDE.position.set(1.55, 0.88, 0);
-      group.add(pedDE);
-
-      const pedNDE = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.15, 1.05), matSteel);
-      pedNDE.position.set(-1.55, 0.88, 0);
-      group.add(pedNDE);
-
-      // 5. Poros Rotor & Kopling Drive End (DE)
-      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 4.7, 24), matSteel);
-      shaft.rotation.z = Math.PI / 2;
-      shaft.position.set(0.15, 1.32, 0);
-      group.add(shaft);
-
-      const coupling = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.18, 24), matOrange);
-      coupling.rotation.z = Math.PI / 2;
-      coupling.position.set(2.38, 1.32, 0);
-      group.add(coupling);
-
-      // 6. Brushless Exciter Housing (Sisi NDE)
-      const exciter = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.65, 24), matDarkMetal);
-      exciter.rotation.z = Math.PI / 2;
-      exciter.position.set(-2.05, 1.32, 0);
-      group.add(exciter);
-
-      // 7. Main Terminal Box & Accessories Box
-      const mainBox = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.85, 0.5), matNavy);
-      mainBox.position.set(0.25, 1.35, 1.15);
-      group.add(mainBox);
-
-      const mainBoxCover = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.72, 0.05), matOrange);
-      mainBoxCover.position.set(0.25, 1.35, 1.41);
-      group.add(mainBoxCover);
-
-      const accBox = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.55, 0.35), matSteel);
-      accBox.position.set(-0.65, 1.25, 1.08);
-      group.add(accBox);
-
-      // Detail Busbar Tembaga di atas Terminal Box
-      for (let k = -0.18; k <= 0.18; k += 0.18) {
-        const bushing = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.22, 12), matCopper);
-        bushing.position.set(0.25 + k, 1.88, 1.15);
-        group.add(bushing);
-      }
-
-      return group;
     }
 
     // --- Kontrol 3D Dock ---
@@ -2936,6 +3051,12 @@
         const stClass = eq.status === 'active'
           ? 'bg-[#DCFCE7] text-[#15803D]'
           : (eq.status === 'coming-soon' ? 'bg-[#FFEDD5] text-[#C2410C]' : 'bg-[#E5E7EB] text-[#4B5563]');
+        const eqModels = getEquipmentModels(eq);
+        const modelSummary = eqModels.length === 0
+          ? '<span class="text-[#9CA3AF]">Belum ada model</span>'
+          : (eqModels.length === 1
+              ? escapeHtml(eqModels[0].name || eqModels[0].drive_file_name)
+              : `${escapeHtml(eqModels[0].name || eqModels[0].drive_file_name)} <span class="bg-[#FFF7ED] text-[#EA580C] border border-[#FDBA74] px-1.5 py-0.5 rounded font-bold">+${eqModels.length - 1}</span>`);
         return `
           <tr class="hover:bg-[#F8F9FA]">
             <td class="py-3 px-4">
@@ -2944,7 +3065,7 @@
             </td>
             <td class="py-3 px-4 font-semibold text-xs text-[#0B1F3A]">${loc ? loc.name : eq.location_id}</td>
             <td class="py-3 px-4"><span class="text-[11px] font-bold px-2 py-0.5 rounded ${stClass}">${eq.status}</span></td>
-            <td class="py-3 px-4 font-mono text-xs text-[#4B5563]">${eq.drive_file_name ? escapeHtml(eq.drive_file_name) : '<span class="text-[#9CA3AF]">Model Bawaan</span>'}</td>
+            <td class="py-3 px-4 font-mono text-xs text-[#4B5563]">${modelSummary}</td>
             <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
               <button onclick="navigateTo('detail', '${eq.id}')" class="px-2.5 py-1 rounded-lg bg-[#E5E7EB] hover:bg-[#D1D5DB] text-[#111827] text-xs font-bold">3D</button>
               <button onclick="openEquipmentModal('${eq.id}')" class="px-2.5 py-1 rounded-lg bg-[#0B1F3A] text-white text-xs font-bold">Edit</button>
@@ -2958,10 +3079,6 @@
     }
 
     function openEquipmentModal(eqId = null) {
-      state.pendingEq3DFile = null;
-      state.eqFileRemoved = false;
-      document.getElementById('eq-file-input').value = '';
-
       const eq = eqId ? (state.adminEquipment.find(x => x.id === eqId) || state.equipment.find(x => x.id === eqId)) : null;
 
       document.getElementById('modal-eq-title').textContent = eq ? 'Edit Peralatan & Model 3D' : 'Tambah Peralatan Baru';
@@ -2972,20 +3089,18 @@
       document.getElementById('eq-short-name').value = eq ? (eq.short_name || '') : '';
       document.getElementById('eq-category').value = eq ? (eq.category || '') : '';
       document.getElementById('eq-subtitle').value = eq ? (eq.subtitle || '') : '';
-      document.getElementById('eq-existing-file-id').value = eq ? (eq.drive_file_id || '') : '';
-      document.getElementById('eq-existing-file-name').value = eq ? (eq.drive_file_name || '') : '';
       document.getElementById('eq-overview-heading').value = eq ? (eq.overview_heading || '') : '';
       document.getElementById('eq-overview-summary').value = eq ? (eq.overview_summary || '') : '';
       document.getElementById('eq-working-principle').value = eq ? (eq.working_principle || '') : '';
 
-      const statusText = document.getElementById('eq-file-status-text');
-      const removeBtn = document.getElementById('eq-remove-file-btn');
-      if (eq && eq.drive_file_id) {
-        statusText.textContent = `File 3D terpasang: ${eq.drive_file_name || 'model.glb'}`;
-        removeBtn.classList.remove('hidden');
+      // Daftar Multi-Model 3D
+      const modelsWrap = document.getElementById('eq-models-rows');
+      modelsWrap.innerHTML = '';
+      const existingModels = getEquipmentModels(eq);
+      if (existingModels.length > 0) {
+        existingModels.forEach(m => addModel3DRow(m));
       } else {
-        statusText.textContent = 'Belum ada file .glb diunggah (akan menggunakan model 3D bawaan).';
-        removeBtn.classList.add('hidden');
+        addModel3DRow();
       }
 
       // Dynamic Rows
@@ -3004,25 +3119,58 @@
       openModal('modal-equipment');
     }
 
-    function handleEq3DFileSelect(e) {
-      const file = e.target.files[0];
-      if (!file) return;
+    function addModel3DRow(model = null) {
+      const wrap = document.getElementById('eq-models-rows');
+      const div = document.createElement('div');
+      div.className = 'model3d-row bg-white border border-[#D1D5DB] rounded-xl p-3 space-y-2';
+      div.dataset.driveFileId = model ? (model.drive_file_id || '') : '';
+      div.dataset.driveFileName = model ? (model.drive_file_name || '') : '';
+      div._pendingFile = null;
+
+      const fileLabel = (model && model.drive_file_id)
+        ? `Terpasang: ${model.drive_file_name || 'model.glb'}`
+        : 'Belum ada file .glb / .gltf dipilih';
+
+      div.innerHTML = `
+        <div class="flex items-center gap-2">
+          <input type="text" placeholder="Nama Model 3D (contoh: Tampak Utuh, Rotor, AVR...)" value="${escapeAttr(model ? (model.name || '') : '')}" class="model-name flex-1 px-3 py-1.5 rounded-lg border border-[#D1D5DB] text-xs font-semibold focus:border-[#EA580C] focus:outline-none" />
+          <button type="button" onclick="moveRow(this.closest('.model3d-row'), -1)" title="Naik" class="px-2 py-1.5 rounded-lg bg-[#E5E7EB] text-xs font-bold">↑</button>
+          <button type="button" onclick="moveRow(this.closest('.model3d-row'), 1)" title="Turun" class="px-2 py-1.5 rounded-lg bg-[#E5E7EB] text-xs font-bold">↓</button>
+          <button type="button" onclick="this.closest('.model3d-row').remove()" title="Hapus model" class="px-2 py-1.5 rounded-lg bg-[#FEE2E2] text-[#B91C1C] text-xs font-bold">✕</button>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+          <input type="file" accept=".glb,.gltf" onchange="handleModelRowFileSelect(this)" class="text-[11px] text-[#4B5563] file:mr-2.5 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-[#0B1F3A] file:text-white file:font-semibold" />
+          <span class="model-file-status text-[11px] font-mono text-[#4B5563] truncate">${escapeHtml(fileLabel)}</span>
+        </div>
+      `;
+      wrap.appendChild(div);
+    }
+
+    function handleModelRowFileSelect(inputEl) {
+      const file = inputEl.files[0];
+      const rowEl = inputEl.closest('.model3d-row');
+      if (!file || !rowEl) return;
       if (file.size > 25 * 1024 * 1024) {
         showToast('Ukuran file 3D disarankan maksimal 25 MB.', 'error');
-        e.target.value = '';
+        inputEl.value = '';
         return;
       }
       const reader = new FileReader();
       reader.onload = () => {
-        state.pendingEq3DFile = {
+        rowEl._pendingFile = {
           fileName: file.name,
           mimeType: file.type || 'model/gltf-binary',
           dataUrl: reader.result,
           base64: reader.result.split(',')[1]
         };
-        state.eqFileRemoved = false;
-        document.getElementById('eq-file-status-text').textContent = `Siap diunggah: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
-        document.getElementById('eq-remove-file-btn').classList.remove('hidden');
+        const nameInput = rowEl.querySelector('.model-name');
+        if (nameInput && !nameInput.value.trim()) {
+          nameInput.value = file.name.replace(/\.(glb|gltf)$/i, '');
+        }
+        const statusEl = rowEl.querySelector('.model-file-status');
+        if (statusEl) {
+          statusEl.textContent = `Siap diunggah: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
+        }
       };
       reader.readAsDataURL(file);
     }
@@ -3104,27 +3252,44 @@
 
       try {
         const eqId = document.getElementById('eq-id').value;
-        let driveFileId = state.eqFileRemoved ? '' : document.getElementById('eq-existing-file-id').value;
-        let driveFileName = state.eqFileRemoved ? '' : document.getElementById('eq-existing-file-name').value;
+        const modelRows = [...document.querySelectorAll('#eq-models-rows .model3d-row')];
+        const finalModels = [];
 
-        if (state.pendingEq3DFile) {
-          if (isDemoMode()) {
-            driveFileId = state.pendingEq3DFile.dataUrl;
-            driveFileName = state.pendingEq3DFile.fileName;
-          } else {
-            showToast('Mengunggah file 3D ke Google Drive...', 'info');
-            const up = await apiPost({
-              action: 'uploadModel',
-              fileName: state.pendingEq3DFile.fileName,
-              mimeType: state.pendingEq3DFile.mimeType,
-              base64: state.pendingEq3DFile.base64,
-              oldFileId: document.getElementById('eq-existing-file-id').value
+        for (let i = 0; i < modelRows.length; i++) {
+          const row = modelRows[i];
+          const modelName = row.querySelector('.model-name').value.trim();
+          let fileId = row.dataset.driveFileId || '';
+          let fileName = row.dataset.driveFileName || '';
+
+          if (row._pendingFile) {
+            if (isDemoMode()) {
+              fileId = row._pendingFile.dataUrl;
+              fileName = row._pendingFile.fileName;
+            } else {
+              showToast(`Mengunggah model 3D (${row._pendingFile.fileName})...`, 'info');
+              const up = await apiPost({
+                action: 'uploadModel',
+                fileName: row._pendingFile.fileName,
+                mimeType: row._pendingFile.mimeType,
+                base64: row._pendingFile.base64,
+                oldFileId: fileId
+              });
+              if (!up.success) throw new Error(up.error || `Gagal mengunggah ${row._pendingFile.fileName}.`);
+              fileId = up.drive_file_id;
+              fileName = up.drive_file_name;
+            }
+          }
+
+          if (fileId) {
+            finalModels.push({
+              name: modelName || (fileName ? fileName.replace(/\.(glb|gltf)$/i, '') : `Model 3D #${finalModels.length + 1}`),
+              drive_file_id: fileId,
+              drive_file_name: fileName
             });
-            if (!up.success) throw new Error(up.error || 'Gagal mengunggah model 3D.');
-            driveFileId = up.drive_file_id;
-            driveFileName = up.drive_file_name;
           }
         }
+
+        const firstModel = finalModels[0] || { drive_file_id: '', drive_file_name: '' };
 
         const quickStats = [...document.querySelectorAll('#eq-quickstats-rows .qs-row')]
           .map(r => ({ label: r.querySelector('.qs-label').value.trim(), value: r.querySelector('.qs-value').value.trim() }))
@@ -3149,8 +3314,9 @@
           category: document.getElementById('eq-category').value.trim(),
           subtitle: document.getElementById('eq-subtitle').value.trim(),
           status: document.getElementById('eq-status').value,
-          drive_file_id: driveFileId,
-          drive_file_name: driveFileName,
+          drive_file_id: firstModel.drive_file_id,
+          drive_file_name: firstModel.drive_file_name,
+          models: finalModels,
           quick_stats: quickStats,
           overview_heading: document.getElementById('eq-overview-heading').value.trim(),
           overview_summary: document.getElementById('eq-overview-summary').value.trim(),
