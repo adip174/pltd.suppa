@@ -436,8 +436,7 @@
       <!-- 3. Menu Utama Berbasis 6 Lokasi Peralatan (Grid 3 Kolom Mobile & Desktop) -->
       <div class="glass-card rounded-2xl p-4 sm:p-6">
         <div class="mb-4 sm:mb-5">
-          <h2 class="font-extrabold text-base sm:text-xl text-[#111827]">Lokasi Peralatan PLTD Suppa</h2>
-          <p class="text-xs sm:text-sm text-[#4B5563] mt-0.5">Pilih area/lokasi pembangkit untuk melihat daftar peralatan dan simulasi 3D</p>
+          <h2 class="font-bold text-base sm:text-xl text-[#111827]">Pilih Area Lokasi Pembangkit</h2>
         </div>
 
         <div id="locations-grid" class="grid grid-cols-3 gap-2.5 sm:gap-4"></div>
@@ -745,28 +744,22 @@
           </button>
         </div>
 
-        <!-- Filter & Pencarian Admin -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <input id="admin-eq-search" type="text" placeholder="Cari nama peralatan atau kategori..." class="px-3.5 py-2.5 rounded-xl bg-white border border-[#D1D5DB] text-xs sm:text-sm focus:outline-none focus:border-[#EA580C]" />
-          <select id="admin-eq-loc-filter" class="px-3.5 py-2.5 rounded-xl bg-white border border-[#D1D5DB] text-xs sm:text-sm focus:outline-none focus:border-[#EA580C]">
-            <option value="">Semua Lokasi</option>
-          </select>
-          <select id="admin-eq-status-filter" class="px-3.5 py-2.5 rounded-xl bg-white border border-[#D1D5DB] text-xs sm:text-sm focus:outline-none focus:border-[#EA580C]">
-            <option value="">Semua Status</option>
-            <option value="active">Active</option>
-            <option value="coming-soon">Coming Soon</option>
-            <option value="draft">Draft</option>
-          </select>
+        <!-- Tab Pemisah Berdasarkan 6 Lokasi -->
+        <div id="admin-eq-loc-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+        <!-- Pencarian Dalam Tab Lokasi Aktif -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <input id="admin-eq-search" type="text" placeholder="Cari nama peralatan atau kategori di lokasi ini..." class="w-full sm:max-w-sm px-3.5 py-2.5 rounded-xl bg-white border border-[#D1D5DB] text-xs sm:text-sm focus:outline-none focus:border-[#EA580C]" />
+          <p class="text-[11px] text-[#4B5563]">Gunakan tombol <span class="font-mono font-bold text-[#0B1F3A]">↑ / ↓</span> untuk mengatur urutan tampil equipment.</p>
         </div>
 
         <!-- Tabel Peralatan -->
         <div class="overflow-x-auto rounded-xl border border-[#D1D5DB]">
-          <table class="w-full text-left border-collapse min-w-[680px]">
+          <table class="w-full text-left border-collapse min-w-[640px]">
             <thead>
               <tr class="bg-[#0B1F3A] text-white text-[11px] uppercase tracking-wider">
+                <th class="py-3 px-4 w-28">Urutan</th>
                 <th class="py-3 px-4">Peralatan</th>
-                <th class="py-3 px-4">Lokasi</th>
-                <th class="py-3 px-4">Status</th>
                 <th class="py-3 px-4">Aset 3D</th>
                 <th class="py-3 px-4 text-right">Aksi</th>
               </tr>
@@ -956,20 +949,12 @@
               <select id="eq-location" required class="w-full px-3.5 py-2 rounded-xl border border-[#D1D5DB] text-xs sm:text-sm focus:outline-none focus:border-[#EA580C]"></select>
             </div>
             <div>
-              <label class="block text-xs font-bold text-[#111827] mb-1">Status</label>
-              <select id="eq-status" class="w-full px-3.5 py-2 rounded-xl border border-[#D1D5DB] text-xs sm:text-sm focus:outline-none focus:border-[#EA580C]">
-                <option value="active">Active</option>
-                <option value="coming-soon">Coming Soon</option>
-                <option value="draft">Draft (Tersembunyi)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-[#111827] mb-1">Nama Peralatan *</label>
-              <input id="eq-name" type="text" required placeholder="Contoh: Generator Sinkron 10,3 MW" class="w-full px-3.5 py-2 rounded-xl border border-[#D1D5DB] text-xs sm:text-sm focus:outline-none focus:border-[#EA580C]" />
-            </div>
-            <div>
               <label class="block text-xs font-bold text-[#111827] mb-1">Kategori / Sub-Sistem</label>
               <input id="eq-category" type="text" placeholder="Contoh: Kelistrikan Utama" class="w-full px-3.5 py-2 rounded-xl border border-[#D1D5DB] text-xs sm:text-sm focus:outline-none focus:border-[#EA580C]" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-[#111827] mb-1">Nama Peralatan *</label>
+              <input id="eq-name" type="text" required placeholder="Contoh: Generator Sinkron 10,3 MW" class="w-full px-3.5 py-2 rounded-xl border border-[#D1D5DB] text-xs sm:text-sm focus:outline-none focus:border-[#EA580C]" />
             </div>
             <div class="sm:col-span-2">
               <label class="block text-xs font-bold text-[#111827] mb-1">Subjudul Singkat</label>
@@ -1216,6 +1201,7 @@
       adminEqPage: 1,
       adminEqPageSize: 10,
       adminTab: 'banners',
+      adminEqLocationTab: 'power-house',
       pendingBannerFile: null,
       confirmResolver: null,
       catalogLoadedOnce: false,
@@ -1889,7 +1875,7 @@
             </div>
             <span class="font-bold text-[11px] sm:text-sm text-[#111827] group-hover:text-[#0B1F3A] leading-tight">${escapeHtml(loc.name)}</span>
             <span class="mt-1.5 font-mono text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-md ${count > 0 ? 'bg-[#0B1F3A] text-white' : 'bg-[#E5E7EB] text-[#4B5563]'}">
-              ${count} Alat
+              ${count} Equipment
             </span>
           </button>
         `;
@@ -1921,16 +1907,17 @@
     function renderLocationEquipmentCards() {
       const loc = LOCATIONS.find(l => l.id === state.currentLocationId) || LOCATIONS[0];
       const keyword = (document.getElementById('loc-search-input').value || '').trim().toLowerCase();
-
-      const filtered = state.equipment.filter(eq => {
-        if (eq.location_id !== loc.id || eq.status === 'draft') return false;
-        if (!keyword) return true;
-        return (
-          String(eq.name || '').toLowerCase().includes(keyword) ||
-          String(eq.category || '').toLowerCase().includes(keyword) ||
-          String(eq.subtitle || '').toLowerCase().includes(keyword)
-        );
-      });
+      const filtered = state.equipment
+        .filter(eq => {
+          if (eq.location_id !== loc.id || eq.status === 'draft') return false;
+          if (!keyword) return true;
+          return (
+            String(eq.name || '').toLowerCase().includes(keyword) ||
+            String(eq.category || '').toLowerCase().includes(keyword) ||
+            String(eq.subtitle || '').toLowerCase().includes(keyword)
+          );
+        })
+        .sort((a, b) => (Number(a.sort_order) || 9999) - (Number(b.sort_order) || 9999));
 
       const grid = document.getElementById('loc-equipment-grid');
       const empty = document.getElementById('loc-empty-state');
@@ -2933,7 +2920,7 @@
             oldFileId: driveImageId
           });
           if (!upRes || !upRes.success) {
-            throw new Error((upRes && upRes.error) || 'Gagal mengunggah gambar ke Google Drive.');
+            throw new Error((upRes && upRes.error) || 'Gagal mengunggah gambar banner.');
           }
           driveImageId = upRes.drive_image_id;
           imageName = upRes.image_name;
@@ -2941,7 +2928,8 @@
           idbCache.set('banner_' + driveImageId, state.pendingBannerFile.dataUrl);
         }
 
-        const bannerPayload = {
+        btn.textContent = 'Menyimpan banner...';
+        const payloadBanner = {
           banner_id: bannerId || undefined,
           badge_text: '',
           title: document.getElementById('bnr-title').value.trim(),
@@ -2950,12 +2938,12 @@
           image_name: imageName,
           sort_order: Number(document.getElementById('bnr-sort').value) || 1,
           is_active: document.getElementById('bnr-active').checked,
-          image_position: Number(document.getElementById('bnr-image-pos').value) || 50
+          image_position: Number(document.getElementById('bnr-image-pos').value)
         };
 
         const res = await gasPost({
           action: bannerId ? 'updateBanner' : 'createBanner',
-          banner: bannerPayload
+          banner: payloadBanner
         });
 
         if (!res || !res.success) {
@@ -2963,12 +2951,13 @@
         }
 
         state.adminBanners = res.data || [];
+        state.pendingBannerFile = null;
         renderAdminBanners();
         syncPublicFromAdmin();
         closeModal('modal-banner');
         showToast('Hero Banner berhasil disimpan.', 'success');
       } catch (err) {
-        showToast(err.message || 'Terjadi kesalahan saat menyimpan banner.', 'error');
+        showToast(err.message || 'Gagal menyimpan Hero Banner.', 'error');
       } finally {
         btn.disabled = false;
         btn.textContent = 'Simpan Banner';
@@ -2976,7 +2965,7 @@
     }
 
     async function deleteBanner(bannerId) {
-      const ok = await showConfirm('Hapus Hero Banner', 'Banner beserta file gambarnya di Google Drive akan dihapus. Lanjutkan?');
+      const ok = await showConfirm('Hapus Hero Banner', 'Banner ini beserta gambarnya di Google Drive akan dihapus. Lanjutkan?');
       if (!ok) return;
       try {
         const res = await gasPost({ action: 'deleteBanner', banner_id: bannerId });
@@ -2984,36 +2973,67 @@
           state.adminBanners = res.data || [];
           renderAdminBanners();
           syncPublicFromAdmin();
-          showToast('Banner berhasil dihapus.', 'success');
+          showToast('Hero Banner berhasil dihapus.', 'success');
         } else {
-          showToast((res && res.error) || 'Gagal menghapus banner.', 'error');
+          showToast((res && res.error) || 'Gagal menghapus Hero Banner.', 'error');
         }
       } catch (e) {
-        showToast('Gagal menghapus banner.', 'error');
+        showToast('Gagal menghapus Hero Banner.', 'error');
       }
     }
 
-    // --- 13B. CRUD PERALATAN + MULTI-MODEL 3D ---
-    function renderAdminEquipment() {
-      const keyword = (document.getElementById('admin-eq-search').value || '').trim().toLowerCase();
-      const locFilter = document.getElementById('admin-eq-loc-filter').value;
-      const statusFilter = document.getElementById('admin-eq-status-filter').value;
+    // --- 13B. CRUD PERALATAN + TAB PER LOKASI + ATUR URUTAN ---
+    function renderAdminEqLocationTabs() {
+      const tabsEl = document.getElementById('admin-eq-loc-tabs');
+      if (!tabsEl) return;
 
-      const filtered = state.adminEquipment.filter(eq => {
-        if (locFilter && eq.location_id !== locFilter) return false;
-        if (statusFilter && eq.status !== statusFilter) return false;
-        if (!keyword) return true;
-        return (
-          String(eq.name || '').toLowerCase().includes(keyword) ||
-          String(eq.category || '').toLowerCase().includes(keyword)
-        );
-      });
+      tabsEl.innerHTML = LOCATIONS.map(loc => {
+        const count = state.adminEquipment.filter(eq => eq.location_id === loc.id).length;
+        const active = state.adminEqLocationTab === loc.id;
+        return `
+          <button
+            type="button"
+            onclick="switchAdminEqLocationTab('${loc.id}')"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 border flex items-center gap-2 transition-colors ${active ? 'bg-[#EA580C] text-white border-[#EA580C] shadow-sm' : 'bg-white text-[#4B5563] border-[#D1D5DB] hover:border-[#EA580C] hover:text-[#0B1F3A]'}"
+          >
+            <span>${escapeHtml(loc.name)}</span>
+            <span class="font-mono text-[10px] px-1.5 py-0.5 rounded-md ${active ? 'bg-white/20 text-white' : 'bg-[#E5E7EB] text-[#0B1F3A]'}">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function switchAdminEqLocationTab(locId) {
+      state.adminEqLocationTab = locId;
+      state.adminEqPage = 1;
+      const searchEl = document.getElementById('admin-eq-search');
+      if (searchEl) searchEl.value = '';
+      renderAdminEquipment();
+    }
+
+    function renderAdminEquipment() {
+      renderAdminEqLocationTabs();
+
+      const searchEl = document.getElementById('admin-eq-search');
+      const keyword = (searchEl ? searchEl.value : '').trim().toLowerCase();
+
+      const locItems = state.adminEquipment
+        .filter(eq => eq.location_id === state.adminEqLocationTab)
+        .sort((a, b) => (Number(a.sort_order) || 9999) - (Number(b.sort_order) || 9999));
+
+      const filtered = keyword
+        ? locItems.filter(eq =>
+            String(eq.name || '').toLowerCase().includes(keyword) ||
+            String(eq.category || '').toLowerCase().includes(keyword)
+          )
+        : locItems;
 
       const tbody = document.getElementById('admin-eq-tbody');
       const pagEl = document.getElementById('admin-eq-pagination');
+      const activeLoc = LOCATIONS.find(l => l.id === state.adminEqLocationTab);
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-8 px-4 text-center text-[#4B5563]">Tidak ada peralatan yang sesuai.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="4" class="py-8 px-4 text-center text-[#4B5563]">Belum ada equipment pada lokasi ${escapeHtml(activeLoc ? activeLoc.name : '')}.</td></tr>`;
         pagEl.classList.add('hidden');
         return;
       }
@@ -3024,25 +3044,24 @@
 
       const start = (state.adminEqPage - 1) * state.adminEqPageSize;
       const rows = filtered.slice(start, start + state.adminEqPageSize);
+      const canReorder = !keyword && locItems.length > 1;
 
       tbody.innerHTML = rows.map(eq => {
-        const loc = LOCATIONS.find(l => l.id === eq.location_id);
+        const globalIdx = locItems.findIndex(item => item.id === eq.id);
         const models = getEquipmentModels(eq);
-        const statusCls = eq.status === 'active'
-          ? 'bg-[#DCFCE7] text-[#15803D]'
-          : eq.status === 'coming-soon'
-            ? 'bg-[#FFEDD5] text-[#C2410C]'
-            : 'bg-[#E5E7EB] text-[#4B5563]';
 
         return `
           <tr class="hover:bg-[#F8F9FA]">
+            <td class="py-3 px-4 whitespace-nowrap">
+              <div class="flex items-center gap-1">
+                <span class="font-mono text-xs font-bold text-[#0B1F3A] w-6">#${globalIdx + 1}</span>
+                <button type="button" onclick="moveEquipmentOrder('${escapeAttr(eq.id)}', -1)" ${(!canReorder || globalIdx <= 0) ? 'disabled' : ''} title="Naikkan Urutan" class="w-7 h-7 rounded-lg bg-white border border-[#D1D5DB] text-xs font-bold text-[#0B1F3A] disabled:opacity-35 hover:border-[#EA580C]">↑</button>
+                <button type="button" onclick="moveEquipmentOrder('${escapeAttr(eq.id)}', 1)" ${(!canReorder || globalIdx >= locItems.length - 1) ? 'disabled' : ''} title="Turunkan Urutan" class="w-7 h-7 rounded-lg bg-white border border-[#D1D5DB] text-xs font-bold text-[#0B1F3A] disabled:opacity-35 hover:border-[#EA580C]">↓</button>
+              </div>
+            </td>
             <td class="py-3 px-4">
               <p class="font-bold text-[#111827]">${escapeHtml(eq.name)}</p>
               <p class="text-[11px] text-[#4B5563]">${escapeHtml(eq.category || 'Umum')}</p>
-            </td>
-            <td class="py-3 px-4 font-semibold text-[#111827]">${escapeHtml(loc ? loc.name : eq.location_id)}</td>
-            <td class="py-3 px-4">
-              <span class="px-2 py-0.5 rounded text-[11px] font-bold ${statusCls}">${escapeHtml(eq.status)}</span>
             </td>
             <td class="py-3 px-4 font-mono text-[11px] text-[#4B5563]">
               ${models.length > 0 ? `${models.length} Model (${escapeHtml(models[0].name || models[0].drive_file_name)})` : 'Belum ada'}
@@ -3062,6 +3081,47 @@
       });
     }
 
+    async function moveEquipmentOrder(eqId, direction) {
+      const locItems = state.adminEquipment
+        .filter(eq => eq.location_id === state.adminEqLocationTab)
+        .sort((a, b) => (Number(a.sort_order) || 9999) - (Number(b.sort_order) || 9999));
+
+      const idx = locItems.findIndex(item => item.id === eqId);
+      const targetIdx = idx + direction;
+      if (idx < 0 || targetIdx < 0 || targetIdx >= locItems.length) return;
+
+      const swapped = [...locItems];
+      const temp = swapped[idx];
+      swapped[idx] = swapped[targetIdx];
+      swapped[targetIdx] = temp;
+
+      const orders = swapped.map((item, i) => ({ id: item.id, sort_order: i + 1 }));
+      const orderMap = Object.fromEntries(orders.map(o => [o.id, o.sort_order]));
+
+      // Update tampilan secara optimistik agar terasa responsif
+      state.adminEquipment = state.adminEquipment.map(item =>
+        orderMap[item.id] !== undefined ? { ...item, sort_order: orderMap[item.id] } : item
+      );
+      renderAdminEquipment();
+      syncPublicFromAdmin();
+
+      try {
+        const res = await gasPost({ action: 'reorderEquipment', orders });
+        if (res && res.success) {
+          if (Array.isArray(res.data)) {
+            state.adminEquipment = res.data;
+            renderAdminEquipment();
+            syncPublicFromAdmin();
+          }
+          showToast('Urutan equipment diperbarui.', 'success');
+        } else {
+          showToast((res && res.error) || 'Gagal menyimpan urutan equipment.', 'error');
+        }
+      } catch (e) {
+        showToast('Gagal menyimpan urutan equipment ke server.', 'error');
+      }
+    }
+
     function openEquipmentModal(eqId = null) {
       document.getElementById('form-equipment').reset();
       document.getElementById('eq-models-rows').innerHTML = '';
@@ -3076,7 +3136,6 @@
         document.getElementById('modal-eq-title').textContent = 'Edit Peralatan';
         document.getElementById('eq-id').value = eq.id;
         document.getElementById('eq-location').value = eq.location_id;
-        document.getElementById('eq-status').value = eq.status || 'active';
         document.getElementById('eq-name').value = eq.name || '';
         document.getElementById('eq-category').value = eq.category || '';
         document.getElementById('eq-subtitle').value = eq.subtitle || '';
@@ -3092,8 +3151,7 @@
       } else {
         document.getElementById('modal-eq-title').textContent = 'Tambah Peralatan Baru';
         document.getElementById('eq-id').value = '';
-        document.getElementById('eq-location').value = 'power-house';
-        document.getElementById('eq-status').value = 'active';
+        document.getElementById('eq-location').value = state.adminEqLocationTab || 'power-house';
         addModelRow();
         addQuickStatRow();
         addSpecRow();
@@ -3265,14 +3323,16 @@
 
         btn.textContent = 'Menyimpan data...';
         const eqName = document.getElementById('eq-name').value.trim();
+        const existingEq = eqId ? state.adminEquipment.find(item => item.id === eqId) : null;
+        const selectedLoc = document.getElementById('eq-location').value;
         const payloadEq = {
           id: eqId || undefined,
-          location_id: document.getElementById('eq-location').value,
+          location_id: selectedLoc,
           name: eqName,
           short_name: eqName,
           category: document.getElementById('eq-category').value.trim() || 'Umum',
           subtitle: document.getElementById('eq-subtitle').value.trim(),
-          status: document.getElementById('eq-status').value,
+          status: 'active',
           models: modelsPayload,
           drive_file_id: modelsPayload[0] ? modelsPayload[0].drive_file_id : '',
           drive_file_name: modelsPayload[0] ? modelsPayload[0].drive_file_name : '',
@@ -3295,6 +3355,7 @@
         }
 
         state.adminEquipment = res.data || [];
+        state.adminEqLocationTab = payloadEq.location_id;
         renderAdminEquipment();
         syncPublicFromAdmin();
         closeModal('modal-equipment');
@@ -3431,11 +3492,7 @@
     // 14. UTILITAS (POPULATE SELECT, FILE CONVERTER, MODAL, TOAST, ESCAPE)
     // =========================================================================
     function populateLocationSelects() {
-      const filterSel = document.getElementById('admin-eq-loc-filter');
       const formSel = document.getElementById('eq-location');
-      if (filterSel) {
-        filterSel.innerHTML = `<option value="">Semua Lokasi</option>` + LOCATIONS.map(l => `<option value="${l.id}">${escapeHtml(l.name)}</option>`).join('');
-      }
       if (formSel) {
         formSel.innerHTML = LOCATIONS.map(l => `<option value="${l.id}">${escapeHtml(l.name)}</option>`).join('');
       }
@@ -3449,15 +3506,13 @@
           renderLocationEquipmentCards();
         });
       }
-      ['admin-eq-search', 'admin-eq-loc-filter', 'admin-eq-status-filter'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.addEventListener(id === 'admin-eq-search' ? 'input' : 'change', () => {
-            state.adminEqPage = 1;
-            renderAdminEquipment();
-          });
-        }
-      });
+      const adminSearch = document.getElementById('admin-eq-search');
+      if (adminSearch) {
+        adminSearch.addEventListener('input', () => {
+          state.adminEqPage = 1;
+          renderAdminEquipment();
+        });
+      }
     }
 
     function openInfoModal() { openModal('modal-info'); }
