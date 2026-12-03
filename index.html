@@ -547,6 +547,7 @@
         <div id="viewer-status-badges" class="hidden absolute top-3 left-3 z-10 flex items-center gap-1.5 flex-wrap pointer-events-none">
           <span id="viewer-mode-pill" class="px-2.5 py-1 rounded-lg bg-white/90 border border-[#D1D5DB] text-[11px] font-mono font-semibold text-[#0B1F3A] shadow-sm">Mode: Rotate</span>
           <span id="viewer-light-pill" class="px-2.5 py-1 rounded-lg bg-white/90 border border-[#D1D5DB] text-[11px] font-mono font-semibold text-[#0B1F3A] shadow-sm">Cahaya: Normal</span>
+          <span id="viewer-anim-pill" class="hidden px-2.5 py-1 rounded-lg bg-white/90 border border-[#D1D5DB] text-[11px] font-mono font-semibold text-[#0B1F3A] shadow-sm">Animasi: Siap</span>
         </div>
 
         <!-- Panel Layer 3D (Kanan Atas) -->
@@ -606,6 +607,16 @@
             </button>
             <button type="button" onclick="zoom3DStep(0.82)" title="Perbesar (+)" class="w-7 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center font-mono font-bold text-sm shrink-0">+</button>
             <button type="button" onclick="zoom3DStep(1.22)" title="Perkecil (-)" class="w-7 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center font-mono font-bold text-sm shrink-0">−</button>
+
+            <div id="ctrl-anim-sep" class="hidden w-px h-5 bg-white/20 mx-0.5 shrink-0"></div>
+
+            <!-- Toggle Play / Pause Animasi GLB (Muncul Otomatis Jika Model Punya Animasi) -->
+            <button id="ctrl-anim-toggle" type="button" onclick="toggle3DAnimation()" title="Putar / Jeda Animasi 3D" class="hidden px-2.5 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1 transition-colors bg-white/15 hover:bg-white/25 text-white shrink-0">
+              <svg id="ctrl-anim-icon-play" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+              <svg id="ctrl-anim-icon-pause" class="hidden w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6V5zm8 0h4v14h-4V5z"/></svg>
+              <span id="ctrl-anim-label" class="hidden sm:inline">Play</span>
+            </button>
+            <select id="ctrl-anim-select" onchange="select3DAnimationClip(this.value)" title="Pilih Klip Animasi 3D" aria-label="Pilih Klip Animasi 3D" class="hidden max-w-[125px] px-2 py-1 rounded-lg bg-[#132E52] text-white border border-white/20 text-[11px] font-semibold focus:outline-none focus:border-[#EA580C] shrink-0 cursor-pointer"></select>
 
             <div class="w-px h-5 bg-white/20 mx-0.5 shrink-0"></div>
 
@@ -1227,6 +1238,12 @@
       gridHelper: null,
       currentModelRoot: null,
       layers: [],
+      clock: null,
+      mixer: null,
+      animations: [],
+      activeActions: [],
+      animPlaying: false,
+      animSelection: 'all',
       loadToken: 0,
       autoRotate: true,
       mode: 'rotate',
@@ -2269,6 +2286,7 @@
       viewer3D.camera = camera;
       viewer3D.renderer = renderer;
       viewer3D.controls = controls;
+      viewer3D.clock = new THREE.Clock();
       viewer3D.initialized = true;
 
       update3DSceneTheme();
@@ -2285,6 +2303,10 @@
       // Animation Loop
       function animate() {
         viewer3D.animId = requestAnimationFrame(animate);
+        const delta = viewer3D.clock ? viewer3D.clock.getDelta() : 0;
+        if (viewer3D.mixer && viewer3D.animPlaying) {
+          viewer3D.mixer.update(Math.min(delta, 0.1));
+        }
         if (viewer3D.controls) viewer3D.controls.update();
         if (viewer3D.renderer && viewer3D.scene && viewer3D.camera) {
           viewer3D.renderer.render(viewer3D.scene, viewer3D.camera);
@@ -2342,6 +2364,21 @@
     }
 
     function clearCurrent3DModel() {
+      if (viewer3D.mixer) {
+        try {
+          viewer3D.mixer.stopAllAction();
+          if (viewer3D.currentModelRoot) {
+            viewer3D.mixer.uncacheRoot(viewer3D.currentModelRoot);
+          }
+        } catch (e) {}
+        viewer3D.mixer = null;
+      }
+      viewer3D.animations = [];
+      viewer3D.activeActions = [];
+      viewer3D.animPlaying = false;
+      viewer3D.animSelection = 'all';
+      update3DAnimationUI();
+
       if (!viewer3D.scene) return;
       if (viewer3D.currentModelRoot) {
         viewer3D.scene.remove(viewer3D.currentModelRoot);
@@ -2427,27 +2464,31 @@
               return;
             }
             clearCurrent3DModel();
-            mountLoadedGLTF(gltf.scene);
+            mountLoadedGLTF(gltf.scene, gltf.animations || []);
             loadingEl.classList.add('hidden');
           },
           (err) => {
             if (myToken !== viewer3D.loadToken) return;
-            console.error('GLTF Parse Error:', err);
+            console.error('Gagal parse model 3D:', err);
             loadingEl.classList.add('hidden');
+            dockEl.classList.add('hidden');
+            statusBadges.classList.add('hidden');
             emptyEl.classList.remove('hidden');
-            showToast('Gagal membaca format file 3D.', 'error');
+            showToast('Gagal memproses file model 3D.', 'error');
           }
         );
       } catch (err) {
         if (myToken !== viewer3D.loadToken) return;
-        console.error('Load Model Error:', err);
+        console.error('Gagal memuat model 3D:', err);
         loadingEl.classList.add('hidden');
+        dockEl.classList.add('hidden');
+        statusBadges.classList.add('hidden');
         emptyEl.classList.remove('hidden');
         showToast(err.message || 'Gagal memuat model 3D.', 'error');
       }
     }
 
-    function mountLoadedGLTF(root) {
+    function mountLoadedGLTF(root, animations = []) {
       const wrapper = new THREE.Group();
       wrapper.add(root);
 
@@ -2491,6 +2532,19 @@
       viewer3D.currentModelRoot = wrapper;
       viewer3D.layers = meshLayers;
 
+      // Setup animasi bawaan jika file .glb/.gltf memiliki klip animasi
+      viewer3D.animations = Array.isArray(animations) ? animations : [];
+      if (viewer3D.animations.length > 0) {
+        viewer3D.mixer = new THREE.AnimationMixer(root);
+        viewer3D.animSelection = viewer3D.animations.length > 1 ? 'all' : '0';
+        prepare3DAnimationActions(false);
+      } else {
+        viewer3D.mixer = null;
+        viewer3D.activeActions = [];
+        viewer3D.animPlaying = false;
+        update3DAnimationUI();
+      }
+
       // Sesuaikan titik fokus kamera ke tengah tinggi model
       const normBox = new THREE.Box3().setFromObject(wrapper);
       const normSize = normBox.getSize(new THREE.Vector3());
@@ -2498,6 +2552,105 @@
       viewer3D.defaultCamPos.set(3.4, Math.max(1.8, normSize.y * 0.85), 4.0);
       reset3DCamera();
       renderLayersList();
+    }
+
+    function prepare3DAnimationActions(autoPlay = false) {
+      if (!viewer3D.mixer || viewer3D.animations.length === 0) {
+        viewer3D.activeActions = [];
+        viewer3D.animPlaying = false;
+        update3DAnimationUI();
+        return;
+      }
+
+      viewer3D.mixer.stopAllAction();
+      viewer3D.activeActions = [];
+
+      const clipsToRun = viewer3D.animSelection === 'all'
+        ? viewer3D.animations
+        : [viewer3D.animations[Number(viewer3D.animSelection)] || viewer3D.animations[0]];
+
+      clipsToRun.forEach(clip => {
+        if (!clip) return;
+        const action = viewer3D.mixer.clipAction(clip);
+        action.reset();
+        action.setLoop(THREE.LoopRepeat, Infinity);
+        action.play();
+        viewer3D.activeActions.push(action);
+      });
+
+      viewer3D.mixer.update(0);
+      if (viewer3D.clock) viewer3D.clock.getDelta();
+      viewer3D.animPlaying = Boolean(autoPlay);
+      update3DAnimationUI();
+    }
+
+    function toggle3DAnimation() {
+      if (!viewer3D.mixer || viewer3D.animations.length === 0) return;
+      if (viewer3D.activeActions.length === 0) {
+        prepare3DAnimationActions(true);
+        return;
+      }
+      viewer3D.animPlaying = !viewer3D.animPlaying;
+      if (viewer3D.animPlaying && viewer3D.clock) {
+        viewer3D.clock.getDelta();
+      }
+      update3DAnimationUI();
+    }
+
+    function select3DAnimationClip(selection) {
+      viewer3D.animSelection = String(selection || 'all');
+      prepare3DAnimationActions(true);
+    }
+
+    function update3DAnimationUI() {
+      const hasAnim = viewer3D.animations && viewer3D.animations.length > 0;
+      const sep = document.getElementById('ctrl-anim-sep');
+      const btn = document.getElementById('ctrl-anim-toggle');
+      const select = document.getElementById('ctrl-anim-select');
+      const iconPlay = document.getElementById('ctrl-anim-icon-play');
+      const iconPause = document.getElementById('ctrl-anim-icon-pause');
+      const label = document.getElementById('ctrl-anim-label');
+      const pill = document.getElementById('viewer-anim-pill');
+
+      if (sep) sep.classList.toggle('hidden', !hasAnim);
+      if (btn) {
+        btn.classList.toggle('hidden', !hasAnim);
+        if (hasAnim) {
+          btn.className = viewer3D.animPlaying
+            ? 'px-2.5 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1 transition-colors bg-[#EA580C] text-white shrink-0'
+            : 'px-2.5 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1 transition-colors bg-white/15 hover:bg-white/25 text-white shrink-0';
+        }
+      }
+      if (iconPlay) iconPlay.classList.toggle('hidden', viewer3D.animPlaying);
+      if (iconPause) iconPause.classList.toggle('hidden', !viewer3D.animPlaying);
+      if (label) label.textContent = viewer3D.animPlaying ? 'Pause' : 'Play';
+
+      if (pill) {
+        pill.classList.toggle('hidden', !hasAnim);
+        if (hasAnim) {
+          pill.textContent = viewer3D.animPlaying ? 'Animasi: Berjalan' : 'Animasi: Jeda';
+        }
+      }
+
+      if (select) {
+        const showSelect = hasAnim && viewer3D.animations.length > 1;
+        select.classList.toggle('hidden', !showSelect);
+        if (showSelect) {
+          const expectedCount = viewer3D.animations.length + 1;
+          if (select.options.length !== expectedCount || select.dataset.clipCount !== String(viewer3D.animations.length)) {
+            select.innerHTML = `<option value="all" class="bg-[#0B1F3A] text-white">Semua (${viewer3D.animations.length})</option>` +
+              viewer3D.animations.map((clip, i) => {
+                const clipName = clip && clip.name ? clip.name.replace(/_/g, ' ') : `Animasi #${i + 1}`;
+                return `<option value="${i}" class="bg-[#0B1F3A] text-white">${escapeHtml(clipName)}</option>`;
+              }).join('');
+            select.dataset.clipCount = String(viewer3D.animations.length);
+          }
+          select.value = viewer3D.animSelection;
+        } else {
+          select.innerHTML = '';
+          delete select.dataset.clipCount;
+        }
+      }
     }
 
     function renderLayersList() {
