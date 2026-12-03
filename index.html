@@ -95,6 +95,11 @@
       height: 100% !important;
     }
 
+    /* Proporsi Seragam Hero Banner (Anti Terpotong di HP & Desktop) */
+    .hero-banner-box {
+      aspect-ratio: 1072 / 300;
+    }
+
     /* ===================================================================== */
     /* LEFT AUTO-HIDE NAVBAR (PANEL 68PX TERSEMBUNYI, HANDLE SELALU TERLIHAT)*/
     /* ===================================================================== */
@@ -384,24 +389,24 @@
 
       <!-- 1. Hero Banner Slideshow (Gambar Bersih, Ukuran Seragam, Loading Biru Blur) -->
       <div class="space-y-2.5">
-        <div id="hero-carousel" class="relative w-full h-[160px] sm:h-[240px] md:h-[300px] rounded-2xl overflow-hidden bg-[#0B1F3A] border border-[#D1D5DB]/70 shadow-md select-none">
+        <div id="hero-carousel" class="hero-banner-box relative w-full rounded-xl sm:rounded-2xl overflow-hidden bg-[#0B1F3A] border border-[#D1D5DB]/70 shadow-md select-none">
           <!-- Track Slides -->
           <div id="hero-slides-track" class="flex h-full w-full transition-transform duration-500 ease-out"></div>
 
           <!-- Loading Screen Banner (Latar Biru Blur) -->
           <div id="hero-banner-loading" class="absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#0B1F3A]/80 backdrop-blur-md text-white transition-opacity duration-300">
-            <div class="w-9 h-9 rounded-full border-[3px] border-white/25 border-t-[#EA580C] animate-spin mb-2.5"></div>
-            <p class="text-xs sm:text-sm font-semibold tracking-wide text-white/95">Memuat banner...</p>
+            <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-full border-[3px] border-white/25 border-t-[#EA580C] animate-spin mb-1.5 sm:mb-2.5"></div>
+            <p class="text-[11px] sm:text-sm font-semibold tracking-wide text-white/95">Memuat banner...</p>
           </div>
 
           <!-- Tombol Navigasi Kiri & Kanan -->
-          <button id="hero-prev-btn" type="button" onclick="prevHeroSlide()" aria-label="Banner Sebelumnya" class="hidden absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#0B1F3A]/75 hover:bg-[#EA580C] text-white border border-white/20 flex items-center justify-center transition-colors shadow-md">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <button id="hero-prev-btn" type="button" onclick="prevHeroSlide()" aria-label="Banner Sebelumnya" class="hidden absolute left-1.5 sm:left-4 top-1/2 -translate-y-1/2 z-10 w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-[#0B1F3A]/75 hover:bg-[#EA580C] text-white border border-white/20 flex items-center justify-center transition-colors shadow-md">
+            <svg class="w-3.5 h-3.5 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
             </svg>
           </button>
-          <button id="hero-next-btn" type="button" onclick="nextHeroSlide()" aria-label="Banner Berikutnya" class="hidden absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#0B1F3A]/75 hover:bg-[#EA580C] text-white border border-white/20 flex items-center justify-center transition-colors shadow-md">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <button id="hero-next-btn" type="button" onclick="nextHeroSlide()" aria-label="Banner Berikutnya" class="hidden absolute right-1.5 sm:right-4 top-1/2 -translate-y-1/2 z-10 w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-[#0B1F3A]/75 hover:bg-[#EA580C] text-white border border-white/20 flex items-center justify-center transition-colors shadow-md">
+            <svg class="w-3.5 h-3.5 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
             </svg>
           </button>
@@ -434,12 +439,12 @@
       </div>
 
       <!-- 3. Menu Utama Berbasis 6 Lokasi Peralatan (Grid 3 Kolom Mobile & Desktop) -->
-      <div class="glass-card rounded-2xl p-4 sm:p-6">
-        <div class="mb-4 sm:mb-5">
+      <div class="glass-card rounded-2xl p-3 sm:p-6">
+        <div class="mb-3.5 sm:mb-5">
           <h2 class="font-bold text-base sm:text-xl text-[#111827]">Pilih Area Lokasi Pembangkit</h2>
         </div>
 
-        <div id="locations-grid" class="grid grid-cols-3 gap-2.5 sm:gap-4"></div>
+        <div id="locations-grid" class="grid grid-cols-3 gap-2 sm:gap-4"></div>
       </div>
     </section>
 
@@ -880,7 +885,7 @@
 
         <!-- Preview & Atur Posisi Fokus Gambar Banner -->
         <div id="bnr-preview-box" class="hidden space-y-2.5 p-3 rounded-xl bg-[#F8F9FA] border border-[#D1D5DB]">
-          <div class="w-full h-36 rounded-xl overflow-hidden bg-[#0B1F3A] border border-[#D1D5DB]">
+          <div class="hero-banner-box w-full rounded-xl overflow-hidden bg-[#0B1F3A] border border-[#D1D5DB]">
             <img id="bnr-preview-img" src="" alt="Preview Banner" class="w-full h-full object-cover" style="object-position: center 50%;" />
           </div>
           <div class="space-y-1.5">
@@ -1868,13 +1873,13 @@
           <button
             type="button"
             onclick="navigateTo('location', '${loc.id}')"
-            class="glass-tile group rounded-2xl p-3 sm:p-5 flex flex-col items-center justify-center text-center focus:outline-none"
+            class="glass-tile group w-full min-w-0 rounded-xl sm:rounded-2xl px-1.5 py-2.5 sm:p-5 flex flex-col items-center justify-center text-center focus:outline-none"
           >
-            <div class="w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-[#F3F4F6] group-hover:bg-[#FFF7ED] border border-[#E5E7EB] flex items-center justify-center mb-2 sm:mb-3 transition-colors">
+            <div class="w-10 h-10 sm:w-14 sm:h-14 shrink-0 aspect-square rounded-xl sm:rounded-2xl bg-[#F3F4F6] group-hover:bg-[#FFF7ED] border border-[#E5E7EB] flex items-center justify-center mb-1.5 sm:mb-3 transition-colors">
               ${loc.icon}
             </div>
-            <span class="font-bold text-[11px] sm:text-sm text-[#111827] group-hover:text-[#0B1F3A] leading-tight">${escapeHtml(loc.name)}</span>
-            <span class="mt-1.5 font-mono text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-md ${count > 0 ? 'bg-[#0B1F3A] text-white' : 'bg-[#E5E7EB] text-[#4B5563]'}">
+            <span class="font-bold text-[10px] sm:text-sm text-[#111827] group-hover:text-[#0B1F3A] leading-tight whitespace-nowrap truncate max-w-full">${escapeHtml(loc.name)}</span>
+            <span class="mt-1 sm:mt-1.5 font-mono text-[8.5px] sm:text-[11px] tracking-tight sm:tracking-normal font-bold px-1.5 sm:px-2.5 py-0.5 rounded-md whitespace-nowrap leading-tight ${count > 0 ? 'bg-[#0B1F3A] text-white' : 'bg-[#E5E7EB] text-[#4B5563]'}">
               ${count} Equipment
             </span>
           </button>
