@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PLTD Suppa (6 x 10,3 MW) — Portal Edukasi Peralatan 3D</title>
+  <title>PLTD Suppa (6 x 10,3 MW) - Portal Edukasi Peralatan 3D</title>
 
   <!-- Inisialisasi Tema Awal (Cegah Kedipan Warna Saat Reload) -->
   <script>
@@ -48,40 +48,40 @@
     body {
       font-family: 'Plus Jakarta Sans', Inter, sans-serif;
       background-color: #EEF0F3;
-      background-image:
-        radial-gradient(circle at 12% 10%, rgba(11, 31, 58, 0.08) 0%, transparent 45%),
-        radial-gradient(circle at 88% 18%, rgba(234, 88, 12, 0.08) 0%, transparent 40%),
-        radial-gradient(circle at 50% 85%, rgba(11, 31, 58, 0.05) 0%, transparent 50%);
       color: #111827;
       overflow-x: hidden;
     }
 
-    /* Glassmorphism Surfaces */
-    .glass-header {
-      background: rgba(11, 31, 58, 0.90);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+    /* Keyboard Accessibility Focus Ring */
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid #EA580C !important;
+      outline-offset: 2px;
     }
-    .glass-card {
-      background: rgba(255, 255, 255, 0.78);
+
+    /* Surfaces: Header Glass Accent (1 Element Cap), Solid Cards & Tiles */
+    .glass-header {
+      background: rgba(11, 31, 58, 0.94);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(209, 213, 219, 0.75);
-      box-shadow: 0 8px 28px rgba(11, 31, 58, 0.06);
+    }
+    .glass-card {
+      background: #FFFFFF;
+      border: 1px solid #D1D5DB;
+      box-shadow: 0 2px 8px rgba(11, 31, 58, 0.04);
     }
     .glass-tile {
-      background: rgba(255, 255, 255, 0.85);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(209, 213, 219, 0.85);
-      box-shadow: 0 4px 14px rgba(11, 31, 58, 0.04);
-      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+      background: #FFFFFF;
+      border: 1px solid #D1D5DB;
+      transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
     }
     .glass-tile:hover {
       border-color: #EA580C;
-      background: rgba(255, 255, 255, 0.98);
+      background: #FFFDFB;
       transform: translateY(-2px);
-      box-shadow: 0 10px 24px rgba(234, 88, 12, 0.12);
     }
 
     /* Scrollbar Utility */
@@ -123,7 +123,7 @@
     }
 
     /* ===================================================================== */
-    /* DARK MODE OVERRIDES (KONTRAST TINGGI — SEMUA TULISAN TERBACA JELAS)   */
+    /* DARK MODE OVERRIDES (KONTRAS TINGGI - SEMUA TULISAN TERBACA JELAS)    */
     /* ===================================================================== */
     html.dark {
       color-scheme: dark;
@@ -131,31 +131,25 @@
     html.dark,
     html.dark body {
       background-color: #07111F !important;
-      background-image:
-        radial-gradient(circle at 12% 10%, rgba(30, 58, 95, 0.35) 0%, transparent 45%),
-        radial-gradient(circle at 88% 18%, rgba(234, 88, 12, 0.12) 0%, transparent 40%),
-        radial-gradient(circle at 50% 85%, rgba(15, 29, 49, 0.5) 0%, transparent 50%) !important;
       color: #F1F5F9 !important;
     }
 
-    /* Glass & Card Surfaces */
+    /* Card & Tile Surfaces */
     html.dark .glass-card {
-      background: rgba(15, 29, 49, 0.86) !important;
-      border-color: rgba(148, 163, 184, 0.22) !important;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38) !important;
-    }
-    html.dark .glass-tile {
-      background: rgba(20, 38, 64, 0.82) !important;
-      border-color: rgba(148, 163, 184, 0.22) !important;
+      background: #0F1D31 !important;
+      border-color: #2B4263 !important;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28) !important;
     }
+    html.dark .glass-tile {
+      background: #142640 !important;
+      border-color: #2B4263 !important;
+    }
     html.dark .glass-tile:hover {
-      background: rgba(28, 52, 86, 0.96) !important;
+      background: #1C3456 !important;
       border-color: #EA580C !important;
-      box-shadow: 0 10px 26px rgba(234, 88, 12, 0.2) !important;
     }
     html.dark .glass-header {
-      background: rgba(7, 17, 31, 0.94) !important;
+      background: rgba(7, 17, 31, 0.95) !important;
       border-color: rgba(148, 163, 184, 0.18) !important;
     }
 
@@ -192,7 +186,7 @@
       border-color: #2B4263 !important;
     }
 
-    /* Typography — Semua Tulisan Terbaca Jelas */
+    /* Typography - Semua Tulisan Terbaca Jelas */
     html.dark .text-\[\#111827\] {
       color: #F8FAFC !important;
     }
@@ -294,7 +288,7 @@
 <body class="min-h-screen flex flex-col bg-[#EEF0F3] text-[#111827] antialiased">
 
   <!-- ===================================================================== -->
-  <!-- TOP HEADER PORTAL (GLASS DARK NAVY #0B1F3A — TANPA MENU KANAN ATAS)   -->
+  <!-- TOP HEADER PORTAL (DARK NAVY #0B1F3A - TANPA MENU KANAN ATAS)         -->
   <!-- ===================================================================== -->
   <header class="sticky top-0 z-40 w-full glass-header text-white border-b border-white/15 shadow-md">
     <div class="max-w-[1120px] mx-auto px-4 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-3">
@@ -442,9 +436,20 @@
       <div class="glass-card rounded-2xl p-3 sm:p-6">
         <div class="mb-3.5 sm:mb-5">
           <h2 class="font-bold text-base sm:text-xl text-[#111827]">Pilih Area Lokasi Pembangkit</h2>
+          <p class="text-xs sm:text-sm text-[#4B5563] mt-0.5">Telusuri peralatan dan model 3D berdasarkan 6 area utama PLTD Suppa</p>
         </div>
 
         <div id="locations-grid" class="grid grid-cols-3 gap-2 sm:gap-4"></div>
+      </div>
+
+      <!-- 4. Menu Media & Diagram Teknis (Terpisah di Bawah Menu Lokasi) -->
+      <div class="glass-card rounded-2xl p-3 sm:p-6">
+        <div class="mb-3.5 sm:mb-5">
+          <h2 class="font-bold text-base sm:text-xl text-[#111827]">Media &amp; Dokumen Diagram</h2>
+          <p class="text-xs sm:text-sm text-[#4B5563] mt-0.5">Putar video pembelajaran langsung di website atau lihat dan unduh dokumen PDF diagram teknis</p>
+        </div>
+
+        <div id="media-menus-grid" class="grid grid-cols-3 gap-2 sm:gap-4"></div>
       </div>
     </section>
 
@@ -456,11 +461,11 @@
       <div class="flex flex-col gap-3">
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <nav class="flex items-center gap-1.5 text-xs sm:text-sm text-[#4B5563]">
-            <button type="button" onclick="navigateTo('home')" class="font-semibold text-[#0B1F3A] hover:text-[#EA580C] transition-colors">Beranda</button>
+            <button type="button" onclick="navigateTo('home')" class="min-h-[44px] px-1.5 inline-flex items-center font-semibold text-[#0B1F3A] hover:text-[#EA580C] transition-colors">Beranda</button>
             <span>/</span>
             <span id="loc-breadcrumb-name" class="font-bold text-[#111827]">Lokasi</span>
           </nav>
-          <button type="button" onclick="navigateTo('home')" class="px-3 py-1.5 rounded-lg bg-white border border-[#D1D5DB] text-xs font-semibold text-[#0B1F3A] hover:border-[#EA580C] transition-colors">
+          <button type="button" onclick="navigateTo('home')" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#D1D5DB] text-xs font-semibold text-[#0B1F3A] hover:border-[#EA580C] transition-colors">
             ← Kembali
           </button>
         </div>
@@ -507,6 +512,7 @@
           </svg>
         </div>
         <h3 id="loc-empty-title" class="font-bold text-base sm:text-lg text-[#111827]">Belum ada peralatan terdaftar di area ini</h3>
+        <p id="loc-empty-desc" class="text-xs sm:text-sm text-[#4B5563] mt-1.5 max-w-md mx-auto">Admin dapat menambahkan peralatan baru pada lokasi ini melalui menu Kelola Peralatan di Dashboard Admin.</p>
       </div>
     </section>
 
@@ -517,13 +523,13 @@
       <!-- Breadcrumb -->
       <div class="flex items-center justify-between gap-2 flex-wrap">
         <nav class="flex items-center gap-1.5 text-xs sm:text-sm text-[#4B5563] flex-wrap">
-          <button type="button" onclick="navigateTo('home')" class="font-semibold text-[#0B1F3A] hover:text-[#EA580C] transition-colors">Beranda</button>
+          <button type="button" onclick="navigateTo('home')" class="min-h-[44px] px-1.5 inline-flex items-center font-semibold text-[#0B1F3A] hover:text-[#EA580C] transition-colors">Beranda</button>
           <span>/</span>
-          <button id="det-breadcrumb-loc" type="button" class="font-semibold text-[#0B1F3A] hover:text-[#EA580C] transition-colors">Lokasi</button>
+          <button id="det-breadcrumb-loc" type="button" class="min-h-[44px] px-1.5 inline-flex items-center font-semibold text-[#0B1F3A] hover:text-[#EA580C] transition-colors">Lokasi</button>
           <span>/</span>
           <span id="det-breadcrumb-name" class="font-bold text-[#111827]">Peralatan</span>
         </nav>
-        <button id="det-back-btn" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-[#D1D5DB] text-xs font-semibold text-[#0B1F3A] hover:border-[#EA580C] transition-colors">
+        <button id="det-back-btn" type="button" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#D1D5DB] text-xs font-semibold text-[#0B1F3A] hover:border-[#EA580C] transition-colors">
           ← Kembali
         </button>
       </div>
@@ -701,7 +707,97 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- DASHBOARD ADMIN (FULL CRUD — BANNER, PERALATAN & AKUN ADMIN)        -->
+    <!-- HALAMAN MENU MEDIA & DIAGRAM (VIDEO, WIRING DIAGRAM, P&ID DIAGRAM)  -->
+    <!-- =================================================================== -->
+    <section id="view-media" class="hidden space-y-5">
+      <!-- Breadcrumb & Tab Pindah Cepat Antar 3 Menu Non-Lokasi -->
+      <div class="flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <nav class="flex items-center gap-1.5 text-xs sm:text-sm text-[#4B5563]" aria-label="Breadcrumb">
+            <button type="button" onclick="navigateTo('home')" class="min-h-[44px] px-1.5 inline-flex items-center font-semibold text-[#0B1F3A] hover:text-[#EA580C] transition-colors">Beranda</button>
+            <span>/</span>
+            <span id="media-breadcrumb-name" class="font-bold text-[#111827]">Video</span>
+          </nav>
+          <button type="button" onclick="navigateTo('home')" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#D1D5DB] text-xs font-bold text-[#0B1F3A] hover:border-[#EA580C] transition-colors">
+            ← Kembali ke Beranda
+          </button>
+        </div>
+
+        <!-- Bar Pindah Cepat Khusus 3 Menu Media & Diagram (Bukan Lokasi) -->
+        <div id="media-quick-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+
+      <!-- Header Menu + Pencarian -->
+      <div class="glass-card rounded-2xl p-4 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div id="media-header-icon" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#F3F4F6] border border-[#D1D5DB] flex items-center justify-center shrink-0"></div>
+          <div>
+            <h1 id="media-header-title" class="font-extrabold text-lg sm:text-2xl text-[#111827]">Video Edukasi</h1>
+            <p id="media-header-desc" class="text-xs sm:text-sm text-[#4B5563] mt-0.5">Deskripsi menu</p>
+          </div>
+        </div>
+
+        <div class="relative w-full md:w-80">
+          <svg class="w-4 h-4 text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7"/>
+            <path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
+          </svg>
+          <input
+            id="media-search-input"
+            type="text"
+            placeholder="Cari judul atau kategori..."
+            class="w-full min-h-[44px] pl-10 pr-4 py-2.5 rounded-xl bg-white border border-[#D1D5DB] text-xs sm:text-sm text-[#111827] focus:border-[#EA580C]"
+          />
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div id="media-loading-state" class="hidden glass-card rounded-2xl p-10 text-center">
+        <div class="w-9 h-9 mx-auto rounded-full border-[3px] border-[#0B1F3A]/20 border-t-[#EA580C] animate-spin mb-3"></div>
+        <h3 id="media-loading-title" class="font-bold text-sm sm:text-base text-[#111827]">Memuat katalog...</h3>
+        <p class="text-xs text-[#4B5563] mt-1">Mengambil daftar terbaru dari server PLTD Suppa.</p>
+      </div>
+
+      <!-- Error State -->
+      <div id="media-error-state" class="hidden glass-card rounded-2xl p-8 text-center space-y-3">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-[#FEE2E2] text-[#B91C1C] flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/>
+            <path stroke-linecap="round" d="M12 8v4.5m0 3.5h.01"/>
+          </svg>
+        </div>
+        <div>
+          <h3 class="font-bold text-base text-[#111827]">Gagal memuat data dari server</h3>
+          <p id="media-error-desc" class="text-xs sm:text-sm text-[#4B5563] mt-1 max-w-md mx-auto">Periksa koneksi internet Anda lalu coba muat ulang katalog.</p>
+        </div>
+        <button type="button" onclick="retryLoadCatalog()" class="min-h-[44px] px-4 py-2 rounded-xl bg-[#0B1F3A] hover:bg-[#EA580C] text-white text-xs sm:text-sm font-bold transition-colors">
+          Coba Muat Ulang
+        </button>
+      </div>
+
+      <!-- Grid Daftar Video / Diagram -->
+      <div id="media-items-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5"></div>
+
+      <!-- Pagination -->
+      <div id="media-pagination" class="hidden flex items-center justify-between flex-wrap gap-3 pt-2"></div>
+
+      <!-- Empty State -->
+      <div id="media-empty-state" class="hidden glass-card rounded-2xl p-10 text-center space-y-3">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-[#E5E7EB] flex items-center justify-center text-[#4B5563]">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+        </div>
+        <div>
+          <h3 id="media-empty-title" class="font-bold text-base sm:text-lg text-[#111827]">Belum ada data tersedia</h3>
+          <p id="media-empty-desc" class="text-xs sm:text-sm text-[#4B5563] mt-1 max-w-md mx-auto"></p>
+        </div>
+        <div id="media-empty-actions" class="pt-1 flex items-center justify-center gap-2 flex-wrap"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- DASHBOARD ADMIN (FULL CRUD - BANNER, PERALATAN, MEDIA & ADMIN)      -->
     <!-- =================================================================== -->
     <section id="view-admin" class="hidden space-y-5">
       <!-- Header Dashboard Admin (Tanpa Sub-Tulisan) -->
@@ -725,14 +821,20 @@
       </div>
 
       <!-- Tab Bar Admin -->
-      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-        <button id="admin-tab-banners" type="button" onclick="switchAdminTab('banners')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#0B1F3A] text-white shrink-0 transition-colors">
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button id="admin-tab-banners" type="button" onclick="switchAdminTab('banners')" class="min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#0B1F3A] text-white shrink-0 transition-colors">
           Kelola Hero Banner
         </button>
-        <button id="admin-tab-equipment" type="button" onclick="switchAdminTab('equipment')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white border border-[#D1D5DB] text-[#4B5563] hover:text-[#0B1F3A] shrink-0 transition-colors">
+        <button id="admin-tab-equipment" type="button" onclick="switchAdminTab('equipment')" class="min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white border border-[#D1D5DB] text-[#4B5563] hover:text-[#0B1F3A] shrink-0 transition-colors">
           Kelola Peralatan
         </button>
-        <button id="admin-tab-admins" type="button" onclick="switchAdminTab('admins')" class="hidden px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white border border-[#D1D5DB] text-[#4B5563] hover:text-[#0B1F3A] shrink-0 transition-colors">
+        <button id="admin-tab-videos" type="button" onclick="switchAdminTab('videos')" class="min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white border border-[#D1D5DB] text-[#4B5563] hover:text-[#0B1F3A] shrink-0 transition-colors">
+          Kelola Video
+        </button>
+        <button id="admin-tab-diagrams" type="button" onclick="switchAdminTab('diagrams')" class="min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white border border-[#D1D5DB] text-[#4B5563] hover:text-[#0B1F3A] shrink-0 transition-colors">
+          Kelola Diagram (PDF)
+        </button>
+        <button id="admin-tab-admins" type="button" onclick="switchAdminTab('admins')" class="hidden min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white border border-[#D1D5DB] text-[#4B5563] hover:text-[#0B1F3A] shrink-0 transition-colors">
           Kelola Akun Admin
         </button>
       </div>
@@ -786,7 +888,78 @@
         <div id="admin-eq-pagination" class="hidden flex items-center justify-between flex-wrap gap-2 pt-1"></div>
       </div>
 
-      <!-- TAB 3: KELOLA AKUN ADMIN (KHUSUS SUPERADMIN) -->
+      <!-- TAB 3: KELOLA VIDEO EDUKASI (LINK YOUTUBE) -->
+      <div id="admin-panel-videos" class="hidden glass-card rounded-2xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-base sm:text-lg text-[#111827]">Daftar Video Edukasi</h2>
+            <p class="text-xs text-[#4B5563] mt-0.5">Masukkan link YouTube agar video dapat langsung diputar di dalam website.</p>
+          </div>
+          <button type="button" onclick="openVideoModal()" class="min-h-[44px] px-4 py-2 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs sm:text-sm font-bold transition-colors self-start sm:self-auto">
+            + Tambah Video
+          </button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <input id="admin-video-search" type="text" placeholder="Cari judul atau kategori video..." class="w-full sm:max-w-sm min-h-[42px] px-3.5 py-2 rounded-xl bg-white border border-[#D1D5DB] text-xs sm:text-sm focus:border-[#EA580C]" />
+          <p class="text-[11px] text-[#4B5563]">Gunakan tombol <span class="font-mono font-bold text-[#0B1F3A]">↑ / ↓</span> untuk mengatur urutan tampil video.</p>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-[#D1D5DB]">
+          <table class="w-full text-left border-collapse min-w-[660px]">
+            <thead>
+              <tr class="bg-[#0B1F3A] text-white text-[11px] uppercase tracking-wider">
+                <th class="py-3 px-4 w-28">Urutan</th>
+                <th class="py-3 px-4">Video &amp; Kategori</th>
+                <th class="py-3 px-4">ID YouTube</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="admin-videos-tbody" class="divide-y divide-[#D1D5DB] bg-white text-xs sm:text-sm"></tbody>
+          </table>
+        </div>
+        <div id="admin-videos-pagination" class="hidden flex items-center justify-between flex-wrap gap-2 pt-1"></div>
+      </div>
+
+      <!-- TAB 4: KELOLA WIRING DIAGRAM & P&ID DIAGRAM (FILE PDF) -->
+      <div id="admin-panel-diagrams" class="hidden glass-card rounded-2xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-base sm:text-lg text-[#111827]">Daftar Dokumen Wiring &amp; P&amp;ID Diagram</h2>
+            <p class="text-xs text-[#4B5563] mt-0.5">Unggah dokumen PDF agar dapat langsung dilihat (preview) atau diunduh dari website.</p>
+          </div>
+          <button id="btn-add-diagram" type="button" onclick="openDiagramModal()" class="min-h-[44px] px-4 py-2 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs sm:text-sm font-bold transition-colors self-start sm:self-auto">
+            + Tambah Wiring Diagram
+          </button>
+        </div>
+
+        <!-- Sub-Tab Pemisah Wiring Diagram vs P&ID Diagram -->
+        <div id="admin-diagram-type-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <input id="admin-diagram-search" type="text" placeholder="Cari judul, kode dokumen, atau kategori..." class="w-full sm:max-w-sm min-h-[42px] px-3.5 py-2 rounded-xl bg-white border border-[#D1D5DB] text-xs sm:text-sm focus:border-[#EA580C]" />
+          <p class="text-[11px] text-[#4B5563]">Gunakan tombol <span class="font-mono font-bold text-[#0B1F3A]">↑ / ↓</span> untuk mengatur urutan dokumen.</p>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-[#D1D5DB]">
+          <table class="w-full text-left border-collapse min-w-[680px]">
+            <thead>
+              <tr class="bg-[#0B1F3A] text-white text-[11px] uppercase tracking-wider">
+                <th class="py-3 px-4 w-28">Urutan</th>
+                <th class="py-3 px-4">Dokumen Diagram</th>
+                <th class="py-3 px-4">File PDF</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="admin-diagrams-tbody" class="divide-y divide-[#D1D5DB] bg-white text-xs sm:text-sm"></tbody>
+          </table>
+        </div>
+        <div id="admin-diagrams-pagination" class="hidden flex items-center justify-between flex-wrap gap-2 pt-1"></div>
+      </div>
+
+      <!-- TAB 5: KELOLA AKUN ADMIN (KHUSUS SUPERADMIN) -->
       <div id="admin-panel-admins" class="hidden glass-card rounded-2xl p-4 sm:p-6 space-y-4">
         <div class="flex items-center justify-between gap-3 flex-wrap">
           <h2 class="font-bold text-base sm:text-lg text-[#111827]">Daftar Akun Admin</h2>
@@ -982,7 +1155,7 @@
         <!-- 2. Multi-Model 3D Google Drive -->
         <div class="space-y-3">
           <div class="flex items-center justify-between border-b border-[#D1D5DB] pb-1.5">
-            <h4 class="font-bold text-sm text-[#0B1F3A]">2. Model 3D (.glb / .gltf) — Bisa Lebih Dari Satu</h4>
+            <h4 class="font-bold text-sm text-[#0B1F3A]">2. Model 3D (.glb / .gltf) - Bisa Lebih Dari Satu</h4>
             <button type="button" onclick="addModelRow()" class="px-3 py-1 rounded-lg bg-[#0B1F3A] hover:bg-[#EA580C] text-white text-[11px] font-bold transition-colors">+ Tambah Model 3D</button>
           </div>
           <div id="eq-models-rows" class="space-y-2.5"></div>
@@ -1087,6 +1260,245 @@
   </div>
 
   <!-- ===================================================================== -->
+  <!-- MODAL: FORM VIDEO EDUKASI (INPUT LINK YOUTUBE + PREVIEW LANGSUNG)     -->
+  <!-- ===================================================================== -->
+  <div id="modal-video" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-[#D1D5DB] shadow-2xl w-full max-w-lg my-auto overflow-hidden">
+      <div class="px-5 py-4 bg-[#0B1F3A] text-white flex items-center justify-between">
+        <h3 id="modal-video-title" class="font-bold text-base">Tambah Video Edukasi</h3>
+        <button type="button" onclick="closeVideoFormModal()" aria-label="Tutup form video" class="w-11 h-11 -mr-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 flex items-center justify-center text-lg leading-none">✕</button>
+      </div>
+      <form id="form-video" onsubmit="submitVideoForm(event)" class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+        <input type="hidden" id="vid-id" />
+
+        <div>
+          <label for="vid-title" class="block text-xs font-bold text-[#111827] mb-1">Judul Video *</label>
+          <input id="vid-title" type="text" required placeholder="Contoh: Prinsip Kerja Generator Sinkron 10,3 MW" class="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-[#D1D5DB] text-xs sm:text-sm focus:border-[#EA580C]" />
+        </div>
+
+        <div>
+          <label for="vid-category" class="block text-xs font-bold text-[#111827] mb-1">Kategori / Sistem</label>
+          <input id="vid-category" type="text" placeholder="Contoh: Power House / Kelistrikan Utama" class="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-[#D1D5DB] text-xs sm:text-sm focus:border-[#EA580C]" />
+        </div>
+
+        <div>
+          <label for="vid-youtube-url" class="block text-xs font-bold text-[#111827] mb-1">Link YouTube *</label>
+          <input id="vid-youtube-url" type="url" required oninput="updateAdminVideoPreview()" placeholder="https://www.youtube.com/watch?v=... atau https://youtu.be/..." class="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-[#D1D5DB] text-xs sm:text-sm font-mono focus:border-[#EA580C]" />
+          <p id="vid-url-hint" class="text-[11px] text-[#4B5563] mt-1">Mendukung link YouTube reguler, youtu.be, embed, maupun Shorts.</p>
+        </div>
+
+        <!-- Pratinjau Langsung Pemutar YouTube di Form Admin -->
+        <div id="vid-preview-box" class="hidden space-y-2 p-3 rounded-xl bg-[#F8F9FA] border border-[#D1D5DB]">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-[#111827]">Pratinjau Pemutar Website</span>
+            <span id="vid-detected-id" class="font-mono text-[11px] font-bold text-[#EA580C]"></span>
+          </div>
+          <div class="aspect-video w-full rounded-xl overflow-hidden bg-[#0B1F3A] border border-[#D1D5DB]">
+            <iframe
+              id="vid-preview-iframe"
+              src="about:blank"
+              title="Pratinjau Video YouTube"
+              class="w-full h-full border-0"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen
+            ></iframe>
+          </div>
+        </div>
+
+        <div>
+          <label for="vid-description" class="block text-xs font-bold text-[#111827] mb-1">Deskripsi Singkat (Opsional)</label>
+          <textarea id="vid-description" rows="3" placeholder="Ringkasan materi yang dibahas dalam video..." class="w-full px-3.5 py-2 rounded-xl border border-[#D1D5DB] text-xs sm:text-sm focus:border-[#EA580C]"></textarea>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#111827] cursor-pointer">
+          <input id="vid-active" type="checkbox" checked class="w-4 h-4 accent-[#EA580C]" />
+          Tampilkan di Portal Publik
+        </label>
+
+        <div class="pt-2 border-t border-[#D1D5DB] flex items-center justify-end gap-2">
+          <button type="button" onclick="closeVideoFormModal()" class="min-h-[44px] px-4 py-2 rounded-xl bg-[#E5E7EB] text-[#0B1F3A] text-xs sm:text-sm font-bold">Batal</button>
+          <button id="btn-video-save" type="submit" class="min-h-[44px] px-5 py-2 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs sm:text-sm font-bold transition-colors">Simpan Video</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: FORM WIRING DIAGRAM & P&ID DIAGRAM (UNGGAH PDF)                -->
+  <!-- ===================================================================== -->
+  <div id="modal-diagram" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-[#D1D5DB] shadow-2xl w-full max-w-lg my-auto overflow-hidden">
+      <div class="px-5 py-4 bg-[#0B1F3A] text-white flex items-center justify-between">
+        <h3 id="modal-diagram-title" class="font-bold text-base">Tambah Dokumen Diagram</h3>
+        <button type="button" onclick="closeDiagramFormModal()" aria-label="Tutup form diagram" class="w-11 h-11 -mr-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 flex items-center justify-center text-lg leading-none">✕</button>
+      </div>
+      <form id="form-diagram" onsubmit="submitDiagramForm(event)" class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+        <input type="hidden" id="diag-id" />
+        <input type="hidden" id="diag-drive-file-id" />
+        <input type="hidden" id="diag-drive-file-name" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="diag-type" class="block text-xs font-bold text-[#111827] mb-1">Jenis Menu Diagram *</label>
+            <select id="diag-type" required class="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-[#D1D5DB] text-xs sm:text-sm focus:border-[#EA580C]">
+              <option value="wiring">Wiring Diagram</option>
+              <option value="pid">P&amp;ID Diagram</option>
+            </select>
+          </div>
+          <div>
+            <label for="diag-doc-code" class="block text-xs font-bold text-[#111827] mb-1">Kode / Nomor Gambar</label>
+            <input id="diag-doc-code" type="text" placeholder="Contoh: 5767HH_401" class="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-[#D1D5DB] text-xs sm:text-sm font-mono focus:border-[#EA580C]" />
+          </div>
+        </div>
+
+        <div>
+          <label for="diag-title" class="block text-xs font-bold text-[#111827] mb-1">Judul Diagram *</label>
+          <input id="diag-title" type="text" required placeholder="Contoh: Wiring Diagram Sistem Eksitasi AVR UNITROL 1020" class="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-[#D1D5DB] text-xs sm:text-sm focus:border-[#EA580C]" />
+        </div>
+
+        <div>
+          <label for="diag-category" class="block text-xs font-bold text-[#111827] mb-1">Kategori / Sistem</label>
+          <input id="diag-category" type="text" placeholder="Contoh: Generator / Fuel Treatment / MV Room" class="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-[#D1D5DB] text-xs sm:text-sm focus:border-[#EA580C]" />
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-[#F8F9FA] border border-[#D1D5DB] space-y-2">
+          <label for="diag-file-input" class="block text-xs font-bold text-[#111827]">Unggah File Diagram (PDF) *</label>
+          <input id="diag-file-input" type="file" accept="application/pdf,.pdf" onchange="handleDiagramFileSelect(event)" class="w-full text-xs file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:bg-[#0B1F3A] file:text-white file:font-semibold hover:file:bg-[#EA580C]" />
+          <div class="flex items-center justify-between gap-2 flex-wrap pt-0.5">
+            <p id="diag-file-status" class="font-mono text-[11px] text-[#4B5563] truncate">Belum ada file PDF dipilih</p>
+            <button id="btn-diag-local-preview" type="button" onclick="previewPendingDiagramFile()" class="hidden px-2.5 py-1 rounded-lg bg-white border border-[#D1D5DB] hover:border-[#EA580C] text-[11px] font-bold text-[#0B1F3A]">
+              Cek Pratinjau PDF
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label for="diag-description" class="block text-xs font-bold text-[#111827] mb-1">Keterangan Singkat (Opsional)</label>
+          <textarea id="diag-description" rows="3" placeholder="Penjelasan cakupan komponen atau jalur pada gambar diagram..." class="w-full px-3.5 py-2 rounded-xl border border-[#D1D5DB] text-xs sm:text-sm focus:border-[#EA580C]"></textarea>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#111827] cursor-pointer">
+          <input id="diag-active" type="checkbox" checked class="w-4 h-4 accent-[#EA580C]" />
+          Tampilkan di Portal Publik
+        </label>
+
+        <div class="pt-2 border-t border-[#D1D5DB] flex items-center justify-end gap-2">
+          <button type="button" onclick="closeDiagramFormModal()" class="min-h-[44px] px-4 py-2 rounded-xl bg-[#E5E7EB] text-[#0B1F3A] text-xs sm:text-sm font-bold">Batal</button>
+          <button id="btn-diagram-save" type="submit" class="min-h-[44px] px-5 py-2 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs sm:text-sm font-bold transition-colors">Simpan Diagram</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL PUBLIK: PEMUTAR VIDEO YOUTUBE LAYAR LEBAR                       -->
+  <!-- ===================================================================== -->
+  <div id="modal-video-player" onclick="if(event.target===this) closeVideoPlayerModal()" class="hidden fixed inset-0 z-[65] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-2xl border border-[#D1D5DB] shadow-2xl w-full max-w-4xl overflow-hidden">
+      <div class="px-4 sm:px-5 py-3.5 bg-[#0B1F3A] text-white flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <span id="vp-modal-category" class="inline-block px-2 py-0.5 rounded bg-[#EA580C] text-white text-[10px] font-bold uppercase tracking-wide mb-0.5">Video</span>
+          <h3 id="vp-modal-title" class="font-bold text-sm sm:text-base truncate">Pemutar Video</h3>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="vp-modal-ext-link" href="#" target="_blank" rel="noopener noreferrer" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors">
+            <span>YouTube</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7v7m0-7L10 14M5 5H3v16h16v-2"/></svg>
+          </a>
+          <button type="button" onclick="closeVideoPlayerModal()" aria-label="Tutup pemutar video" class="w-11 h-11 rounded-xl bg-white/10 hover:bg-[#B91C1C] text-white flex items-center justify-center text-base font-bold transition-colors">✕</button>
+        </div>
+      </div>
+      <div class="aspect-video w-full bg-black">
+        <iframe
+          id="vp-modal-iframe"
+          src="about:blank"
+          title="Pemutar Video Edukasi PLTD Suppa"
+          class="w-full h-full border-0"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+        ></iframe>
+      </div>
+      <div id="vp-modal-desc-wrap" class="hidden px-4 sm:px-5 py-3.5 bg-[#F8F9FA] border-t border-[#D1D5DB]">
+        <p id="vp-modal-desc" class="text-xs sm:text-sm text-[#4B5563] leading-relaxed whitespace-pre-line"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL PUBLIK & ADMIN: PRATINJAU (PREVIEW) & UNDUH PDF DIAGRAM         -->
+  <!-- ===================================================================== -->
+  <div id="modal-pdf-preview" onclick="if(event.target===this) closePdfPreviewModal()" class="hidden fixed inset-0 z-[65] bg-black/75 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-5">
+    <div id="pdf-preview-card" class="bg-white rounded-2xl border border-[#D1D5DB] shadow-2xl w-full max-w-5xl h-[88vh] sm:h-[90vh] flex flex-col overflow-hidden">
+      <!-- Header Pratinjau PDF -->
+      <div class="px-3.5 sm:px-5 py-3 bg-[#0B1F3A] text-white flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span id="pdf-modal-badge" class="px-2 py-0.5 rounded bg-[#EA580C] text-white text-[10px] font-bold uppercase tracking-wide">Diagram PDF</span>
+            <span id="pdf-modal-code" class="hidden font-mono text-[11px] px-2 py-0.5 rounded bg-white/15 text-slate-100"></span>
+          </div>
+          <h3 id="pdf-modal-title" class="font-bold text-xs sm:text-base truncate mt-0.5">Pratinjau Dokumen Diagram</h3>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap shrink-0">
+          <!-- Pilihan Mode Viewer (Viewer Web Drive vs Browser PDF Lokal) -->
+          <button id="btn-pdf-mode-toggle" type="button" onclick="togglePdfPreviewEngine()" title="Ganti mode penampil PDF jika tidak muncul di perangkat Anda" class="min-h-[44px] px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[11px] sm:text-xs font-semibold transition-colors">
+            Mode Lokal
+          </button>
+          <!-- Tombol Download Langsung dari Modal -->
+          <button id="btn-pdf-modal-download" type="button" onclick="downloadCurrentPreviewPdf(this)" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-[11px] sm:text-xs font-bold flex items-center gap-1.5 transition-colors">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M4 19h16"/></svg>
+            <span>Download PDF</span>
+          </button>
+          <!-- Layar Penuh -->
+          <button type="button" onclick="togglePdfFullscreen()" title="Layar Penuh" aria-label="Layar Penuh PDF" class="w-11 h-11 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/></svg>
+          </button>
+          <!-- Tutup -->
+          <button type="button" onclick="closePdfPreviewModal()" aria-label="Tutup pratinjau PDF" class="w-11 h-11 rounded-xl bg-white/10 hover:bg-[#B91C1C] text-white flex items-center justify-center text-base font-bold transition-colors">✕</button>
+        </div>
+      </div>
+
+      <!-- Area Penampil PDF -->
+      <div class="relative flex-1 w-full bg-[#E5E7EB] overflow-hidden">
+        <!-- Loading State PDF -->
+        <div id="pdf-modal-loading" class="absolute inset-0 z-10 bg-[#0B1F3A]/85 flex flex-col items-center justify-center text-white p-4 text-center">
+          <div class="w-9 h-9 rounded-full border-[3px] border-white/25 border-t-[#EA580C] animate-spin mb-2.5"></div>
+          <p id="pdf-modal-loading-text" class="text-xs sm:text-sm font-bold">Menyiapkan pratinjau diagram PDF...</p>
+        </div>
+
+        <!-- Error State PDF -->
+        <div id="pdf-modal-error" class="hidden absolute inset-0 z-20 bg-[#F8F9FA] flex flex-col items-center justify-center p-6 text-center space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-[#FEE2E2] text-[#B91C1C] flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9"/>
+              <path stroke-linecap="round" d="M12 8v4.5m0 3.5h.01"/>
+            </svg>
+          </div>
+          <div>
+            <p class="font-bold text-sm sm:text-base text-[#111827]">Pratinjau langsung tidak dapat dimuat di browser ini</p>
+            <p id="pdf-modal-error-desc" class="text-xs text-[#4B5563] mt-1 max-w-md">Anda tetap dapat mengunduh file PDF secara langsung ke perangkat Anda melalui tombol di bawah ini.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap justify-center">
+            <button type="button" onclick="downloadCurrentPreviewPdf(this)" class="min-h-[42px] px-4 py-2 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-bold">
+              Download File PDF
+            </button>
+          </div>
+        </div>
+
+        <iframe
+          id="pdf-modal-iframe"
+          src="about:blank"
+          title="Penampil Dokumen PDF Diagram PLTD Suppa"
+          class="w-full h-full border-0 bg-white"
+          allow="autoplay"
+        ></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- CUSTOM CONFIRM DIALOG & TOAST NOTIFICATION                            -->
   <!-- ===================================================================== -->
   <div id="modal-confirm" class="hidden fixed inset-0 z-[70] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
@@ -1115,7 +1527,7 @@
 
     const STORAGE_KEYS = {
       SESSION: 'pltd_suppa_admin_session',
-      CATALOG: 'pltd_suppa_catalog_cache_v2',
+      CATALOG: 'pltd_suppa_catalog_cache_v3',
       THEME: 'pltd_suppa_theme'
     };
 
@@ -1133,7 +1545,7 @@
       {
         id: 'ccr',
         name: 'CCR',
-        desc: 'Central Control Room — ruang pemantauan SCADA, sinkronisasi, dan kendali operasi pembangkit.',
+        desc: 'Central Control Room: ruang pemantauan SCADA, sinkronisasi, dan kendali operasi pembangkit.',
         icon: `<svg class="w-6 h-6 sm:w-8 sm:h-8" viewBox="0 0 32 32" fill="none">
           <rect x="4" y="6" width="24" height="15" rx="2.5" stroke="#0B1F3A" stroke-width="2"/>
           <path d="M11 26H21M16 21V26" stroke="#0B1F3A" stroke-width="2" stroke-linecap="round"/>
@@ -1143,7 +1555,7 @@
       {
         id: 'mv-room',
         name: 'MV Room',
-        desc: 'Medium Voltage Room — ruang kubikel switchgear tegangan menengah dan proteksi feeder.',
+        desc: 'Medium Voltage Room: ruang kubikel switchgear tegangan menengah dan proteksi feeder.',
         icon: `<svg class="w-6 h-6 sm:w-8 sm:h-8" viewBox="0 0 32 32" fill="none">
           <rect x="5" y="5" width="22" height="22" rx="2.5" stroke="#0B1F3A" stroke-width="2"/>
           <path d="M16 5V27" stroke="#0B1F3A" stroke-width="1.8"/>
@@ -1188,6 +1600,54 @@
       }
     ];
 
+    // 3 Menu Dokumentasi & Media (Terpisah dari 6 Menu Lokasi)
+    const MEDIA_MENUS = [
+      {
+        id: 'video',
+        name: 'Video',
+        title: 'Video Edukasi',
+        unitLabel: 'Video',
+        searchPlaceholder: 'Cari judul atau kategori video...',
+        desc: 'Materi video pembelajaran pengoperasian dan prinsip kerja peralatan PLTD Suppa yang dapat diputar langsung di website.',
+        icon: `<svg class="w-6 h-6 sm:w-8 sm:h-8" viewBox="0 0 32 32" fill="none">
+          <rect x="4" y="6.5" width="24" height="17" rx="2.5" stroke="#0B1F3A" stroke-width="2"/>
+          <path d="M9 26.5H23" stroke="#0B1F3A" stroke-width="2" stroke-linecap="round"/>
+          <path d="M13.5 11.5L20.5 15L13.5 18.5V11.5Z" fill="#EA580C"/>
+        </svg>`
+      },
+      {
+        id: 'wiring',
+        name: 'Wiring Diagram',
+        title: 'Wiring Diagram',
+        unitLabel: 'PDF',
+        searchPlaceholder: 'Cari judul, kode gambar, atau sistem kelistrikan...',
+        desc: 'Dokumen PDF gambar pengawatan listrik, single line diagram, dan skematik kontrol peralatan yang dapat dilihat langsung atau diunduh.',
+        icon: `<svg class="w-6 h-6 sm:w-8 sm:h-8" viewBox="0 0 32 32" fill="none">
+          <path d="M5 9H12M20 9H27M12 9L18.5 5.5" stroke="#0B1F3A" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="12" cy="9" r="1.7" fill="#EA580C"/>
+          <circle cx="20" cy="9" r="1.7" fill="#EA580C"/>
+          <path d="M8 9V23H13M24 9V23H19" stroke="#0B1F3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="13" y="19.5" width="6" height="7" rx="1" stroke="#EA580C" stroke-width="2"/>
+        </svg>`
+      },
+      {
+        id: 'pid',
+        name: 'P&ID Diagram',
+        title: 'P&ID Diagram',
+        unitLabel: 'PDF',
+        searchPlaceholder: 'Cari judul, kode dokumen, atau sistem perpipaan...',
+        desc: 'Dokumen PDF Piping & Instrumentation Diagram sistem bahan bakar, pelumasan, udara start, dan air pendingin pembangkit.',
+        icon: `<svg class="w-6 h-6 sm:w-8 sm:h-8" viewBox="0 0 32 32" fill="none">
+          <path d="M4 21H10M22 21H28" stroke="#0B1F3A" stroke-width="2.1" stroke-linecap="round"/>
+          <path d="M10 17L16 21L10 25V17Z" stroke="#0B1F3A" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M22 17L16 21L22 25V17Z" stroke="#0B1F3A" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M16 21V14" stroke="#0B1F3A" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="16" cy="9.5" r="4.5" stroke="#EA580C" stroke-width="2"/>
+          <path d="M14.3 10.8L17.5 8" stroke="#EA580C" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>`
+      }
+    ];
+
     const LIGHTING_PRESETS = [
       { id: 'normal', label: 'Normal', exposure: 0.92, amb: 0.55, hemi: 0.65, key: 1.05, fill: 0.55, rim: 0.45, bottom: 0.25, env: 0.55 },
       { id: 'bright', label: 'Terang', exposure: 1.12, amb: 0.78, hemi: 0.85, key: 1.35, fill: 0.78, rim: 0.62, bottom: 0.35, env: 0.80 },
@@ -1202,11 +1662,16 @@
       currentView: 'home',
       currentLocationId: null,
       currentEquipmentId: null,
+      currentMediaMenuId: 'video',
       currentModelIndex: 0,
       banners: [],
       equipment: [],
+      videos: [],
+      diagrams: [],
       adminBanners: [],
       adminEquipment: [],
+      adminVideos: [],
+      adminDiagrams: [],
       adminUsers: [],
       session: null,
       heroIndex: 0,
@@ -1214,13 +1679,25 @@
       bannerDataUrls: {},
       locPage: 1,
       locPageSize: 6,
+      mediaPage: 1,
+      mediaPageSize: 6,
       adminEqPage: 1,
       adminEqPageSize: 10,
+      adminVideoPage: 1,
+      adminVideoPageSize: 10,
+      adminDiagramPage: 1,
+      adminDiagramPageSize: 10,
       adminTab: 'banners',
       adminEqLocationTab: 'power-house',
+      adminDiagramTypeTab: 'wiring',
       pendingBannerFile: null,
+      pendingDiagramFile: null,
+      pendingDiagramBlobUrl: null,
+      activePdfPreview: null,
       confirmResolver: null,
       catalogLoadedOnce: false,
+      catalogLoading: false,
+      catalogLoadError: '',
       adminDashboardLoaded: false,
       leftNavOpen: false,
       leftNavTimer: null
@@ -1317,13 +1794,19 @@
     // 4. INISIALISASI APLIKASI
     // =========================================================================
     document.addEventListener('DOMContentLoaded', () => {
+      const pdfIframe = document.getElementById('pdf-modal-iframe');
+      if (pdfIframe) {
+        pdfIframe.addEventListener('load', onPdfIframeLoaded);
+      }
       initThemeMode();
       setupLeftNavListeners();
+      setupGlobalModalKeyboardListener();
       populateLocationSelects();
       setupFilterListeners();
       setupCarouselTouchSwipe();
       renderAuthUI();
       renderLocationsGrid();
+      renderMediaMenusGrid();
 
       // Jalankan pemulihan cache katalog + pemuatan server + verifikasi sesi paralel
       bootstrapApp();
@@ -1336,8 +1819,11 @@
         if (cached && Array.isArray(cached.equipment)) {
           state.banners = Array.isArray(cached.banners) ? cached.banners : [];
           state.equipment = cached.equipment;
+          state.videos = Array.isArray(cached.videos) ? cached.videos : [];
+          state.diagrams = Array.isArray(cached.diagrams) ? cached.diagrams : [];
           state.catalogLoadedOnce = true;
           renderLocationsGrid();
+          renderMediaMenusGrid();
           renderHeroBanner();
         }
       } catch (e) {}
@@ -1358,34 +1844,57 @@
     }
 
     async function fetchPublicCatalog() {
+      state.catalogLoading = true;
+      state.catalogLoadError = '';
+      if (state.currentView === 'media' && !state.catalogLoadedOnce) {
+        renderMediaView(state.currentMediaMenuId);
+      }
       try {
         const res = await gasGet('getCatalog');
         if (res && res.success && res.data) {
           state.banners = Array.isArray(res.data.banners) ? res.data.banners : [];
           state.equipment = Array.isArray(res.data.equipment) ? res.data.equipment : [];
+          state.videos = Array.isArray(res.data.videos) ? res.data.videos : [];
+          state.diagrams = Array.isArray(res.data.diagrams) ? res.data.diagrams : [];
           state.catalogLoadedOnce = true;
+          state.catalogLoadError = '';
           try {
             localStorage.setItem(STORAGE_KEYS.CATALOG, JSON.stringify({
               banners: state.banners,
-              equipment: state.equipment
+              equipment: state.equipment,
+              videos: state.videos,
+              diagrams: state.diagrams
             }));
           } catch (e) {}
 
           renderHeroBanner();
           renderLocationsGrid();
+          renderMediaMenusGrid();
           if (state.currentView === 'location' && state.currentLocationId) {
             renderLocationView(state.currentLocationId);
+          } else if (state.currentView === 'media' && state.currentMediaMenuId) {
+            renderMediaView(state.currentMediaMenuId);
           } else if (state.currentView === 'detail' && state.currentEquipmentId) {
             const eq = state.equipment.find(item => item.id === state.currentEquipmentId);
             if (eq) renderDetailContent(eq);
           }
         } else {
+          state.catalogLoadError = (res && res.error) || 'Respons server tidak valid.';
           hideHeroLoading();
+          if (state.currentView === 'media') renderMediaView(state.currentMediaMenuId);
         }
       } catch (err) {
         console.error('Gagal memuat katalog:', err);
+        state.catalogLoadError = err && err.message ? err.message : 'Tidak dapat menghubungi server.';
         hideHeroLoading();
+        if (state.currentView === 'media') renderMediaView(state.currentMediaMenuId);
+      } finally {
+        state.catalogLoading = false;
       }
+    }
+
+    async function retryLoadCatalog() {
+      await fetchPublicCatalog();
     }
 
     // =========================================================================
@@ -1614,6 +2123,8 @@
           if (res.dashboard) {
             state.adminBanners = res.dashboard.banners || [];
             state.adminEquipment = res.dashboard.equipment || [];
+            state.adminVideos = res.dashboard.videos || [];
+            state.adminDiagrams = res.dashboard.diagrams || [];
             state.adminUsers = res.dashboard.admins || [];
             state.adminDashboardLoaded = true;
           }
@@ -1647,11 +2158,20 @@
     }
 
     // =========================================================================
-    // 8. NAVIGASI 3 TINGKAT (HOME -> LOCATION -> DETAIL / ADMIN)
+    // 8. NAVIGASI UTAMA (HOME -> LOCATION / MEDIA -> DETAIL / ADMIN)
     // =========================================================================
+    function stopAllInlineVideos() {
+      document.querySelectorAll('#media-items-grid iframe.inline-yt-iframe').forEach(ifr => {
+        try { ifr.src = 'about:blank'; } catch (e) {}
+      });
+    }
+
     function navigateTo(view, param = null) {
+      if (state.currentView === 'media' && view !== 'media') {
+        stopAllInlineVideos();
+      }
       state.currentView = view;
-      ['view-home', 'view-location', 'view-detail', 'view-admin'].forEach(id => {
+      ['view-home', 'view-location', 'view-detail', 'view-media', 'view-admin'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
       });
@@ -1659,6 +2179,7 @@
       if (view === 'home') {
         document.getElementById('view-home').classList.remove('hidden');
         renderLocationsGrid();
+        renderMediaMenusGrid();
         startHeroAutoplay();
       } else if (view === 'location') {
         stopHeroAutoplay();
@@ -1668,6 +2189,15 @@
         if (searchEl) searchEl.value = '';
         document.getElementById('view-location').classList.remove('hidden');
         renderLocationView(param);
+      } else if (view === 'media') {
+        stopHeroAutoplay();
+        stopAllInlineVideos();
+        state.currentMediaMenuId = param || 'video';
+        state.mediaPage = 1;
+        const searchEl = document.getElementById('media-search-input');
+        if (searchEl) searchEl.value = '';
+        document.getElementById('view-media').classList.remove('hidden');
+        renderMediaView(state.currentMediaMenuId);
       } else if (view === 'detail') {
         stopHeroAutoplay();
         document.getElementById('view-detail').classList.remove('hidden');
@@ -1890,18 +2420,661 @@
           <button
             type="button"
             onclick="navigateTo('location', '${loc.id}')"
-            class="glass-tile group w-full min-w-0 rounded-xl sm:rounded-2xl px-1.5 py-2.5 sm:p-5 flex flex-col items-center justify-center text-center focus:outline-none"
+            class="glass-tile group w-full min-w-0 min-h-[96px] sm:min-h-[132px] rounded-xl sm:rounded-2xl px-1.5 py-2.5 sm:p-5 flex flex-col items-center justify-center text-center"
           >
             <div class="w-10 h-10 sm:w-14 sm:h-14 shrink-0 aspect-square rounded-xl sm:rounded-2xl bg-[#F3F4F6] group-hover:bg-[#FFF7ED] border border-[#E5E7EB] flex items-center justify-center mb-1.5 sm:mb-3 transition-colors">
               ${loc.icon}
             </div>
-            <span class="font-bold text-[10px] sm:text-sm text-[#111827] group-hover:text-[#0B1F3A] leading-tight whitespace-nowrap truncate max-w-full">${escapeHtml(loc.name)}</span>
-            <span class="mt-1 sm:mt-1.5 font-mono text-[8.5px] sm:text-[11px] tracking-tight sm:tracking-normal font-bold px-1.5 sm:px-2.5 py-0.5 rounded-md whitespace-nowrap leading-tight ${count > 0 ? 'bg-[#0B1F3A] text-white' : 'bg-[#E5E7EB] text-[#4B5563]'}">
+            <span class="font-bold text-[10.5px] sm:text-sm text-[#111827] group-hover:text-[#0B1F3A] leading-tight whitespace-nowrap truncate max-w-full">${escapeHtml(loc.name)}</span>
+            <span class="mt-1 sm:mt-1.5 font-mono text-[9px] sm:text-[11px] tracking-tight sm:tracking-normal font-bold px-1.5 sm:px-2.5 py-0.5 rounded-md whitespace-nowrap leading-tight ${count > 0 ? 'bg-[#0B1F3A] text-white' : 'bg-[#E5E7EB] text-[#4B5563]'}">
               ${count} Equipment
             </span>
           </button>
         `;
       }).join('');
+    }
+
+    // =========================================================================
+    // 10B. MENU MEDIA & DIAGRAM (VIDEO, WIRING DIAGRAM, P&ID DIAGRAM)
+    // =========================================================================
+    function getMediaMenuCount(menuId) {
+      if (menuId === 'video') {
+        return (state.videos || []).filter(v => v && v.is_active !== false).length;
+      }
+      if (menuId === 'wiring') {
+        return (state.diagrams || []).filter(d => d && d.is_active !== false && d.diagram_type === 'wiring').length;
+      }
+      if (menuId === 'pid') {
+        return (state.diagrams || []).filter(d => d && d.is_active !== false && d.diagram_type === 'pid').length;
+      }
+      return 0;
+    }
+
+    function renderMediaMenusGrid() {
+      const grid = document.getElementById('media-menus-grid');
+      if (!grid) return;
+
+      grid.innerHTML = MEDIA_MENUS.map(menu => {
+        const count = getMediaMenuCount(menu.id);
+        return `
+          <button
+            type="button"
+            onclick="navigateTo('media', '${menu.id}')"
+            class="glass-tile group w-full min-w-0 min-h-[96px] sm:min-h-[132px] rounded-xl sm:rounded-2xl px-1.5 py-2.5 sm:p-5 flex flex-col items-center justify-center text-center"
+          >
+            <div class="w-10 h-10 sm:w-14 sm:h-14 shrink-0 aspect-square rounded-xl sm:rounded-2xl bg-[#F3F4F6] group-hover:bg-[#FFF7ED] border border-[#E5E7EB] flex items-center justify-center mb-1.5 sm:mb-3 transition-colors">
+              ${menu.icon}
+            </div>
+            <span class="font-bold text-[10.5px] sm:text-sm text-[#111827] group-hover:text-[#0B1F3A] leading-tight px-0.5">${escapeHtml(menu.name)}</span>
+            <span class="mt-1 sm:mt-1.5 font-mono text-[9px] sm:text-[11px] tracking-tight sm:tracking-normal font-bold px-1.5 sm:px-2.5 py-0.5 rounded-md whitespace-nowrap leading-tight ${count > 0 ? 'bg-[#0B1F3A] text-white' : 'bg-[#E5E7EB] text-[#4B5563]'}">
+              ${count} ${escapeHtml(menu.unitLabel)}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function extractYoutubeId(input) {
+      const raw = String(input || '').trim();
+      if (!raw) return '';
+      if (/^[A-Za-z0-9_-]{11}$/.test(raw)) return raw;
+
+      const patterns = [
+        /(?:youtube\.com\/watch\?.*v=)([A-Za-z0-9_-]{11})/i,
+        /(?:youtu\.be\/)([A-Za-z0-9_-]{11})/i,
+        /(?:youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/i,
+        /(?:youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/i,
+        /(?:youtube\.com\/live\/)([A-Za-z0-9_-]{11})/i,
+        /(?:youtube-nocookie\.com\/embed\/)([A-Za-z0-9_-]{11})/i
+      ];
+      for (let i = 0; i < patterns.length; i++) {
+        const m = raw.match(patterns[i]);
+        if (m && m[1]) return m[1];
+      }
+      return '';
+    }
+
+    function getYoutubeEmbedUrl(ytId, autoplay = false) {
+      if (!ytId) return 'about:blank';
+      const params = new URLSearchParams({
+        rel: '0',
+        modestbranding: '1',
+        playsinline: '1'
+      });
+      if (autoplay) params.set('autoplay', '1');
+      return `https://www.youtube.com/embed/${encodeURIComponent(ytId)}?${params.toString()}`;
+    }
+
+    function getYoutubeWatchUrl(ytId, rawUrl = '') {
+      if (ytId) return `https://www.youtube.com/watch?v=${encodeURIComponent(ytId)}`;
+      return rawUrl || 'https://www.youtube.com';
+    }
+
+    function getYoutubeThumbUrl(ytId) {
+      return `https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg`;
+    }
+
+    function renderMediaView(menuId) {
+      const menu = MEDIA_MENUS.find(m => m.id === menuId) || MEDIA_MENUS[0];
+      state.currentMediaMenuId = menu.id;
+
+      document.getElementById('media-breadcrumb-name').textContent = menu.name;
+      document.getElementById('media-header-icon').innerHTML = menu.icon;
+      document.getElementById('media-header-title').textContent = menu.title;
+      document.getElementById('media-header-desc').textContent = menu.desc;
+      const searchInput = document.getElementById('media-search-input');
+      if (searchInput) searchInput.placeholder = menu.searchPlaceholder;
+
+      // Bar Pindah Cepat Khusus 3 Menu Media & Diagram
+      const pillsEl = document.getElementById('media-quick-pills');
+      pillsEl.innerHTML = MEDIA_MENUS.map(m => {
+        const count = getMediaMenuCount(m.id);
+        const active = m.id === menu.id;
+        return `
+          <button
+            type="button"
+            onclick="navigateTo('media', '${m.id}')"
+            class="min-h-[44px] px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 border flex items-center gap-1.5 transition-colors ${active ? 'bg-[#0B1F3A] text-white border-[#0B1F3A]' : 'bg-white text-[#4B5563] border-[#D1D5DB] hover:border-[#EA580C]'}"
+          >
+            <span>${escapeHtml(m.name)}</span>
+            <span class="font-mono text-[10px] px-1.5 py-0.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-[#E5E7EB] text-[#0B1F3A]'}">${count}</span>
+          </button>
+        `;
+      }).join('');
+
+      renderMediaItems();
+    }
+
+    function clearMediaSearch() {
+      const searchEl = document.getElementById('media-search-input');
+      if (searchEl) searchEl.value = '';
+      state.mediaPage = 1;
+      renderMediaItems();
+    }
+
+    function renderMediaItems() {
+      const menu = MEDIA_MENUS.find(m => m.id === state.currentMediaMenuId) || MEDIA_MENUS[0];
+      const grid = document.getElementById('media-items-grid');
+      const emptyEl = document.getElementById('media-empty-state');
+      const loadingEl = document.getElementById('media-loading-state');
+      const errorEl = document.getElementById('media-error-state');
+      const pagEl = document.getElementById('media-pagination');
+      const keyword = (document.getElementById('media-search-input').value || '').trim().toLowerCase();
+
+      stopAllInlineVideos();
+
+      if (state.catalogLoading && !state.catalogLoadedOnce) {
+        grid.innerHTML = '';
+        pagEl.classList.add('hidden');
+        emptyEl.classList.add('hidden');
+        errorEl.classList.add('hidden');
+        document.getElementById('media-loading-title').textContent = `Memuat daftar ${menu.name}...`;
+        loadingEl.classList.remove('hidden');
+        return;
+      }
+
+      loadingEl.classList.add('hidden');
+
+      if (state.catalogLoadError && !state.catalogLoadedOnce) {
+        grid.innerHTML = '';
+        pagEl.classList.add('hidden');
+        emptyEl.classList.add('hidden');
+        document.getElementById('media-error-desc').textContent = state.catalogLoadError;
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      errorEl.classList.add('hidden');
+
+      if (menu.id === 'video') {
+        const filtered = (state.videos || [])
+          .filter(v => {
+            if (!v || v.is_active === false) return false;
+            if (!keyword) return true;
+            return (
+              String(v.title || '').toLowerCase().includes(keyword) ||
+              String(v.category || '').toLowerCase().includes(keyword) ||
+              String(v.description || '').toLowerCase().includes(keyword)
+            );
+          })
+          .sort((a, b) => (Number(a.sort_order) || 9999) - (Number(b.sort_order) || 9999));
+
+        if (filtered.length === 0) {
+          grid.innerHTML = '';
+          pagEl.classList.add('hidden');
+          emptyEl.classList.remove('hidden');
+          document.getElementById('media-empty-title').textContent = keyword
+            ? `Tidak ditemukan video dengan kata kunci "${keyword}"`
+            : 'Belum ada video edukasi yang dipublikasikan';
+          document.getElementById('media-empty-desc').textContent = keyword
+            ? 'Coba kata kunci lain atau tampilkan kembali seluruh daftar video.'
+            : 'Admin dapat menambahkan link video YouTube melalui tab Kelola Video di Dashboard Admin.';
+          document.getElementById('media-empty-actions').innerHTML = keyword
+            ? `<button type="button" onclick="clearMediaSearch()" class="min-h-[42px] px-4 py-2 rounded-xl bg-[#0B1F3A] hover:bg-[#EA580C] text-white text-xs font-bold transition-colors">Reset Pencarian</button>`
+            : (state.session
+                ? `<button type="button" onclick="navigateTo('admin'); switchAdminTab('videos'); openVideoModal();" class="min-h-[42px] px-4 py-2 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-bold transition-colors">+ Tambah Video di Admin</button>`
+                : '');
+          return;
+        }
+
+        emptyEl.classList.add('hidden');
+        const totalPages = Math.ceil(filtered.length / state.mediaPageSize);
+        if (state.mediaPage > totalPages) state.mediaPage = totalPages;
+        if (state.mediaPage < 1) state.mediaPage = 1;
+        const start = (state.mediaPage - 1) * state.mediaPageSize;
+        const pageItems = filtered.slice(start, start + state.mediaPageSize);
+
+        grid.innerHTML = pageItems.map(v => {
+          const ytId = v.youtube_id || extractYoutubeId(v.youtube_url);
+          const thumbUrl = ytId ? getYoutubeThumbUrl(ytId) : '';
+          const watchUrl = getYoutubeWatchUrl(ytId, v.youtube_url);
+          return `
+            <article class="glass-card rounded-2xl overflow-hidden flex flex-col justify-between">
+              <div>
+                <!-- Area Pemutar Langsung di Website (16:9) -->
+                <div id="video-stage-${escapeAttr(v.video_id)}" class="aspect-video w-full relative bg-[#0B1F3A] border-b border-[#D1D5DB] overflow-hidden">
+                  ${thumbUrl ? `<img src="${escapeAttr(thumbUrl)}" alt="${escapeAttr(v.title)}" loading="lazy" class="w-full h-full object-cover opacity-90" />` : ''}
+                  <button
+                    type="button"
+                    onclick="playInlineVideoCard('${escapeAttr(v.video_id)}')"
+                    aria-label="Putar video ${escapeAttr(v.title)} langsung di website"
+                    class="absolute inset-0 w-full h-full bg-[#0B1F3A]/40 hover:bg-[#0B1F3A]/25 flex flex-col items-center justify-center gap-2 transition-colors group"
+                  >
+                    <span class="w-14 h-14 rounded-2xl bg-[#EA580C] group-hover:bg-[#C2410C] text-white flex items-center justify-center shadow-lg transition-transform group-hover:scale-105">
+                      <svg class="w-7 h-7 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+                    </span>
+                    <span class="px-3 py-1 rounded-lg bg-[#0B1F3A]/90 text-white text-xs font-bold border border-white/15">Putar Video</span>
+                  </button>
+                </div>
+
+                <!-- Detail Video -->
+                <div class="p-4 sm:p-5 space-y-2">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="px-2.5 py-0.5 rounded-md bg-[#E5E7EB] text-[#0B1F3A] text-[10px] font-bold uppercase tracking-wide">${escapeHtml(v.category || 'Umum')}</span>
+                  </div>
+                  <h3 class="font-extrabold text-base text-[#111827] leading-snug">${escapeHtml(v.title)}</h3>
+                  ${v.description ? `<p class="text-xs sm:text-sm text-[#4B5563] leading-relaxed whitespace-pre-line">${escapeHtml(v.description)}</p>` : ''}
+                </div>
+              </div>
+
+              <div class="px-4 sm:px-5 py-3 bg-[#F8F9FA] border-t border-[#E5E7EB] flex items-center justify-between gap-2 flex-wrap">
+                <button
+                  type="button"
+                  onclick="openVideoPlayerModal('${escapeAttr(v.video_id)}')"
+                  class="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#0B1F3A] hover:bg-[#132E52] text-white text-xs font-bold flex items-center gap-1.5 transition-colors"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/></svg>
+                  <span>Layar Lebar</span>
+                </button>
+                <a
+                  href="${escapeAttr(watchUrl)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#D1D5DB] hover:border-[#EA580C] text-[#0B1F3A] text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                >
+                  <span>Buka di YouTube</span>
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7v7m0-7L10 14M5 5H3v16h16v-2"/></svg>
+                </a>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        renderPaginationUI(pagEl, state.mediaPage, totalPages, filtered.length, state.mediaPageSize, (newPage) => {
+          state.mediaPage = newPage;
+          renderMediaItems();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        return;
+      }
+
+      // --- WIRING DIAGRAM ATAU P&ID DIAGRAM (FILE PDF) ---
+      const targetType = menu.id === 'pid' ? 'pid' : 'wiring';
+      const filteredDiagrams = (state.diagrams || [])
+        .filter(d => {
+          if (!d || d.is_active === false || d.diagram_type !== targetType) return false;
+          if (!keyword) return true;
+          return (
+            String(d.title || '').toLowerCase().includes(keyword) ||
+            String(d.category || '').toLowerCase().includes(keyword) ||
+            String(d.doc_code || '').toLowerCase().includes(keyword) ||
+            String(d.description || '').toLowerCase().includes(keyword) ||
+            String(d.drive_file_name || '').toLowerCase().includes(keyword)
+          );
+        })
+        .sort((a, b) => (Number(a.sort_order) || 9999) - (Number(b.sort_order) || 9999));
+
+      if (filteredDiagrams.length === 0) {
+        grid.innerHTML = '';
+        pagEl.classList.add('hidden');
+        emptyEl.classList.remove('hidden');
+        document.getElementById('media-empty-title').textContent = keyword
+          ? `Tidak ditemukan dokumen ${menu.name} dengan kata kunci "${keyword}"`
+          : `Belum ada dokumen ${menu.name} yang diunggah`;
+        document.getElementById('media-empty-desc').textContent = keyword
+          ? 'Coba kata kunci lain atau tampilkan kembali seluruh dokumen diagram.'
+          : `Admin dapat mengunggah file PDF ${menu.name} melalui tab Kelola Diagram (PDF) di Dashboard Admin.`;
+        document.getElementById('media-empty-actions').innerHTML = keyword
+          ? `<button type="button" onclick="clearMediaSearch()" class="min-h-[42px] px-4 py-2 rounded-xl bg-[#0B1F3A] hover:bg-[#EA580C] text-white text-xs font-bold transition-colors">Reset Pencarian</button>`
+          : (state.session
+              ? `<button type="button" onclick="navigateTo('admin'); switchAdminTab('diagrams'); switchAdminDiagramTypeTab('${targetType}'); openDiagramModal();" class="min-h-[42px] px-4 py-2 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-bold transition-colors">+ Unggah ${escapeHtml(menu.name)}</button>`
+              : '');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      const totalPages = Math.ceil(filteredDiagrams.length / state.mediaPageSize);
+      if (state.mediaPage > totalPages) state.mediaPage = totalPages;
+      if (state.mediaPage < 1) state.mediaPage = 1;
+      const start = (state.mediaPage - 1) * state.mediaPageSize;
+      const pageItems = filteredDiagrams.slice(start, start + state.mediaPageSize);
+
+      grid.innerHTML = pageItems.map(d => {
+        const fileName = d.drive_file_name || `${slugifyClient(d.title)}.pdf`;
+        return `
+          <article class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 hover:border-[#EA580C] transition-colors">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2.5 py-0.5 rounded-md bg-[#E5E7EB] text-[#0B1F3A] text-[10px] font-bold uppercase tracking-wide">${escapeHtml(d.category || 'Umum')}</span>
+                  ${d.doc_code ? `<span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#FFF7ED] text-[#9A3412] border border-[#FDBA74]">${escapeHtml(d.doc_code)}</span>` : ''}
+                </div>
+                <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-[#0B1F3A] text-white">PDF</span>
+              </div>
+
+              <h3 class="font-extrabold text-base text-[#111827] leading-snug">${escapeHtml(d.title)}</h3>
+              ${d.description ? `<p class="text-xs sm:text-sm text-[#4B5563] leading-relaxed whitespace-pre-line">${escapeHtml(d.description)}</p>` : ''}
+
+              <div class="flex items-center gap-2 pt-1 text-[11px] font-mono text-[#4B5563]">
+                <svg class="w-4 h-4 text-[#EA580C] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                </svg>
+                <span class="truncate" title="${escapeAttr(fileName)}">${escapeHtml(fileName)}</span>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-[#E5E7EB] flex items-center gap-2 flex-wrap">
+              <button
+                type="button"
+                onclick="openDiagramPdfPreview('${escapeAttr(d.diagram_id)}')"
+                class="flex-1 min-h-[44px] px-3.5 py-2 rounded-xl bg-[#0B1F3A] hover:bg-[#132E52] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                <span>Preview Diagram</span>
+              </button>
+              <button
+                type="button"
+                onclick="downloadDiagramPdf('${escapeAttr(d.diagram_id)}', this)"
+                class="flex-1 min-h-[44px] px-3.5 py-2 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M4 19h16"/></svg>
+                <span>Download PDF</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      renderPaginationUI(pagEl, state.mediaPage, totalPages, filteredDiagrams.length, state.mediaPageSize, (newPage) => {
+        state.mediaPage = newPage;
+        renderMediaItems();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    function findVideoById(videoId) {
+      return (state.videos || []).find(item => item.video_id === videoId)
+        || (state.adminVideos || []).find(item => item.video_id === videoId)
+        || null;
+    }
+
+    function playInlineVideoCard(videoId) {
+      const v = findVideoById(videoId);
+      if (!v) return;
+      const ytId = v.youtube_id || extractYoutubeId(v.youtube_url);
+      if (!ytId) {
+        showToast('ID video YouTube tidak valid.', 'error');
+        return;
+      }
+
+      // Hentikan video lain yang sedang diputar di kartu lain
+      stopAllInlineVideos();
+
+      const stage = document.getElementById(`video-stage-${videoId}`);
+      if (!stage) return;
+      stage.innerHTML = `
+        <iframe
+          src="${escapeAttr(getYoutubeEmbedUrl(ytId, true))}"
+          title="${escapeAttr(v.title || 'Pemutar Video YouTube')}"
+          class="inline-yt-iframe w-full h-full border-0"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+        ></iframe>
+      `;
+    }
+
+    function openVideoPlayerModal(videoId) {
+      const v = findVideoById(videoId);
+      if (!v) return;
+      const ytId = v.youtube_id || extractYoutubeId(v.youtube_url);
+      if (!ytId) {
+        showToast('Link YouTube tidak valid.', 'error');
+        return;
+      }
+
+      stopAllInlineVideos();
+      document.getElementById('vp-modal-category').textContent = v.category || 'Video Edukasi';
+      document.getElementById('vp-modal-title').textContent = v.title || 'Video Edukasi';
+      document.getElementById('vp-modal-ext-link').href = getYoutubeWatchUrl(ytId, v.youtube_url);
+      document.getElementById('vp-modal-iframe').src = getYoutubeEmbedUrl(ytId, true);
+
+      const descWrap = document.getElementById('vp-modal-desc-wrap');
+      const descEl = document.getElementById('vp-modal-desc');
+      if (v.description) {
+        descEl.textContent = v.description;
+        descWrap.classList.remove('hidden');
+      } else {
+        descEl.textContent = '';
+        descWrap.classList.add('hidden');
+      }
+
+      openModal('modal-video-player');
+    }
+
+    function closeVideoPlayerModal() {
+      const ifr = document.getElementById('vp-modal-iframe');
+      if (ifr) ifr.src = 'about:blank';
+      closeModal('modal-video-player');
+    }
+
+    // --- PRATINJAU & UNDUH LANGSUNG PDF DIAGRAM ---
+    function findDiagramById(diagramId) {
+      return (state.diagrams || []).find(item => item.diagram_id === diagramId)
+        || (state.adminDiagrams || []).find(item => item.diagram_id === diagramId)
+        || null;
+    }
+
+    function getDrivePdfPreviewUrl(fileId) {
+      return `https://drive.google.com/file/d/${encodeURIComponent(fileId)}/preview`;
+    }
+
+    function getDrivePdfDirectDownloadUrl(fileId) {
+      return `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`;
+    }
+
+    function openDiagramPdfPreview(diagramId) {
+      const d = findDiagramById(diagramId);
+      if (!d || !d.drive_file_id) {
+        showToast('File PDF diagram tidak ditemukan.', 'error');
+        return;
+      }
+      openPdfPreviewWithConfig({
+        diagramId: d.diagram_id,
+        title: d.title || 'Dokumen Diagram',
+        badge: d.diagram_type === 'pid' ? 'P&ID Diagram' : 'Wiring Diagram',
+        docCode: d.doc_code || '',
+        driveFileId: String(d.drive_file_id).trim(),
+        fileName: d.drive_file_name || `${slugifyClient(d.title || 'diagram')}.pdf`,
+        localBlobUrl: null,
+        engine: 'drive'
+      });
+    }
+
+    function openPdfPreviewWithConfig(cfg) {
+      if (state.activePdfPreview && state.activePdfPreview.tempBlobUrl) {
+        try { URL.revokeObjectURL(state.activePdfPreview.tempBlobUrl); } catch (e) {}
+      }
+      state.activePdfPreview = { ...cfg, tempBlobUrl: null };
+
+      document.getElementById('pdf-modal-badge').textContent = cfg.badge || 'Diagram PDF';
+      const codeEl = document.getElementById('pdf-modal-code');
+      if (cfg.docCode) {
+        codeEl.textContent = cfg.docCode;
+        codeEl.classList.remove('hidden');
+      } else {
+        codeEl.textContent = '';
+        codeEl.classList.add('hidden');
+      }
+      document.getElementById('pdf-modal-title').textContent = cfg.title || 'Pratinjau PDF';
+
+      const toggleBtn = document.getElementById('btn-pdf-mode-toggle');
+      const dlBtn = document.getElementById('btn-pdf-modal-download');
+      if (cfg.localBlobUrl && !cfg.driveFileId) {
+        toggleBtn.classList.add('hidden');
+        dlBtn.classList.add('hidden');
+      } else {
+        toggleBtn.classList.remove('hidden');
+        dlBtn.classList.remove('hidden');
+      }
+
+      openModal('modal-pdf-preview');
+      loadPdfPreviewFrame();
+    }
+
+    async function loadPdfPreviewFrame() {
+      const cfg = state.activePdfPreview;
+      if (!cfg) return;
+
+      const iframe = document.getElementById('pdf-modal-iframe');
+      const loadingEl = document.getElementById('pdf-modal-loading');
+      const loadingText = document.getElementById('pdf-modal-loading-text');
+      const errorEl = document.getElementById('pdf-modal-error');
+      const toggleBtn = document.getElementById('btn-pdf-mode-toggle');
+
+      errorEl.classList.add('hidden');
+      loadingEl.classList.remove('hidden');
+
+      if (cfg.localBlobUrl && !cfg.driveFileId) {
+        loadingText.textContent = 'Membuka pratinjau file PDF lokal...';
+        iframe.src = cfg.localBlobUrl;
+        return;
+      }
+
+      if (cfg.engine === 'local') {
+        toggleBtn.textContent = 'Mode Viewer Web';
+        loadingText.textContent = 'Mengunduh & merender PDF di browser...';
+        try {
+          const pdfData = await fetchPdfArrayBufferWithCache(cfg.driveFileId, cfg.fileName);
+          if (state.activePdfPreview !== cfg) return;
+          if (cfg.tempBlobUrl) {
+            try { URL.revokeObjectURL(cfg.tempBlobUrl); } catch (e) {}
+          }
+          const blob = new Blob([pdfData.arrayBuffer], { type: 'application/pdf' });
+          cfg.tempBlobUrl = URL.createObjectURL(blob);
+          iframe.src = cfg.tempBlobUrl;
+        } catch (err) {
+          if (state.activePdfPreview !== cfg) return;
+          loadingEl.classList.add('hidden');
+          document.getElementById('pdf-modal-error-desc').textContent = (err && err.message) || 'Gagal memuat PDF lokal. Silakan gunakan tombol Download File PDF.';
+          errorEl.classList.remove('hidden');
+        }
+      } else {
+        toggleBtn.textContent = 'Mode PDF Browser';
+        loadingText.textContent = 'Menyiapkan pratinjau diagram PDF...';
+        iframe.src = getDrivePdfPreviewUrl(cfg.driveFileId);
+      }
+    }
+
+    function onPdfIframeLoaded() {
+      const iframe = document.getElementById('pdf-modal-iframe');
+      if (!iframe || iframe.src === 'about:blank') return;
+      const loadingEl = document.getElementById('pdf-modal-loading');
+      if (loadingEl) loadingEl.classList.add('hidden');
+    }
+
+    function togglePdfPreviewEngine() {
+      if (!state.activePdfPreview || !state.activePdfPreview.driveFileId) return;
+      state.activePdfPreview.engine = state.activePdfPreview.engine === 'drive' ? 'local' : 'drive';
+      loadPdfPreviewFrame();
+    }
+
+    function togglePdfFullscreen() {
+      const el = document.getElementById('pdf-preview-card');
+      if (!el) return;
+      if (!document.fullscreenElement) {
+        if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function closePdfPreviewModal() {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+      const iframe = document.getElementById('pdf-modal-iframe');
+      if (iframe) iframe.src = 'about:blank';
+      if (state.activePdfPreview && state.activePdfPreview.tempBlobUrl) {
+        try { URL.revokeObjectURL(state.activePdfPreview.tempBlobUrl); } catch (e) {}
+      }
+      state.activePdfPreview = null;
+      closeModal('modal-pdf-preview');
+    }
+
+    async function fetchPdfArrayBufferWithCache(fileId, fallbackName = 'diagram.pdf') {
+      const cacheKey = 'pdf_doc_' + fileId;
+      const cached = await idbCache.get(cacheKey);
+      if (cached && cached.arrayBuffer) {
+        return cached;
+      }
+      const res = await gasGet('getPdf', { fileId });
+      if (!res || !res.success || !res.base64) {
+        throw new Error((res && res.error) || 'Gagal mengunduh file PDF dari Google Drive.');
+      }
+      const arrayBuffer = await base64ToArrayBufferFast(res.base64);
+      const record = {
+        fileName: res.fileName || fallbackName,
+        arrayBuffer
+      };
+      idbCache.set(cacheKey, record);
+      return record;
+    }
+
+    function triggerBlobDownload(blob, fileName) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName.toLowerCase().endsWith('.pdf') ? fileName : `${fileName}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => {
+        try { URL.revokeObjectURL(url); } catch (e) {}
+      }, 4000);
+    }
+
+    async function downloadPdfByFileId(fileId, fileName, btnEl = null) {
+      if (!fileId) {
+        showToast('File PDF belum tersedia.', 'error');
+        return;
+      }
+      let prevHtml = '';
+      if (btnEl) {
+        prevHtml = btnEl.innerHTML;
+        btnEl.disabled = true;
+        btnEl.textContent = 'Mengunduh...';
+      }
+      try {
+        const pdfData = await fetchPdfArrayBufferWithCache(fileId, fileName);
+        const blob = new Blob([pdfData.arrayBuffer], { type: 'application/pdf' });
+        triggerBlobDownload(blob, fileName || pdfData.fileName || 'diagram.pdf');
+        showToast('File PDF berhasil diunduh.', 'success');
+      } catch (err) {
+        // Fallback langsung ke endpoint unduh Google Drive bila gagal via Base64
+        const directLink = document.createElement('a');
+        directLink.href = getDrivePdfDirectDownloadUrl(fileId);
+        directLink.target = '_blank';
+        directLink.rel = 'noopener noreferrer';
+        document.body.appendChild(directLink);
+        directLink.click();
+        directLink.remove();
+        showToast('Membuka unduhan langsung file PDF...', 'info');
+      } finally {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.innerHTML = prevHtml;
+        }
+      }
+    }
+
+    function downloadDiagramPdf(diagramId, btnEl = null) {
+      const d = findDiagramById(diagramId);
+      if (!d || !d.drive_file_id) {
+        showToast('File PDF diagram tidak ditemukan.', 'error');
+        return;
+      }
+      const outName = d.drive_file_name || `${slugifyClient(d.title || 'diagram')}.pdf`;
+      downloadPdfByFileId(String(d.drive_file_id).trim(), outName, btnEl);
+    }
+
+    function downloadCurrentPreviewPdf(btnEl = null) {
+      if (!state.activePdfPreview || !state.activePdfPreview.driveFileId) return;
+      downloadPdfByFileId(
+        state.activePdfPreview.driveFileId,
+        state.activePdfPreview.fileName || 'diagram.pdf',
+        btnEl
+      );
     }
 
     function renderLocationView(locationId) {
@@ -2849,7 +4022,7 @@
     }
 
     // =========================================================================
-    // 13. DASHBOARD ADMIN — FULL CRUD
+    // 13. DASHBOARD ADMIN - FULL CRUD
     // =========================================================================
     async function refreshAdminDashboard(showFeedback = false) {
       if (!state.session) return;
@@ -2858,9 +4031,12 @@
         if (res && res.success && res.data) {
           state.adminBanners = res.data.banners || [];
           state.adminEquipment = res.data.equipment || [];
+          state.adminVideos = res.data.videos || [];
+          state.adminDiagrams = res.data.diagrams || [];
           state.adminUsers = res.data.admins || [];
           state.adminDashboardLoaded = true;
           renderAllAdminTabs();
+          syncPublicFromAdmin();
           if (showFeedback) showToast('Data Dashboard Admin diperbarui.', 'success');
         } else if (res && res.error) {
           showToast(res.error, 'error');
@@ -2873,27 +4049,32 @@
     function syncPublicFromAdmin() {
       state.banners = state.adminBanners.filter(b => b.is_active).slice(0, 5);
       state.equipment = state.adminEquipment.filter(eq => eq.status !== 'draft');
+      state.videos = state.adminVideos.filter(v => v.is_active !== false);
+      state.diagrams = state.adminDiagrams.filter(d => d.is_active !== false);
       try {
         localStorage.setItem(STORAGE_KEYS.CATALOG, JSON.stringify({
           banners: state.banners,
-          equipment: state.equipment
+          equipment: state.equipment,
+          videos: state.videos,
+          diagrams: state.diagrams
         }));
       } catch (e) {}
       renderHeroBanner();
       renderLocationsGrid();
+      renderMediaMenusGrid();
     }
 
     function switchAdminTab(tab) {
       state.adminTab = tab;
-      ['banners', 'equipment', 'admins'].forEach(t => {
+      ['banners', 'equipment', 'videos', 'diagrams', 'admins'].forEach(t => {
         const panel = document.getElementById(`admin-panel-${t}`);
         const btn = document.getElementById(`admin-tab-${t}`);
         const active = t === tab;
         if (panel) panel.classList.toggle('hidden', !active);
         if (btn && !btn.classList.contains('hidden')) {
           btn.className = active
-            ? 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#0B1F3A] text-white shrink-0 transition-colors'
-            : 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white border border-[#D1D5DB] text-[#4B5563] hover:text-[#0B1F3A] shrink-0 transition-colors';
+            ? 'min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#0B1F3A] text-white shrink-0 transition-colors'
+            : 'min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white border border-[#D1D5DB] text-[#4B5563] hover:text-[#0B1F3A] shrink-0 transition-colors';
         }
       });
     }
@@ -2901,6 +4082,8 @@
     function renderAllAdminTabs() {
       renderAdminBanners();
       renderAdminEquipment();
+      renderAdminVideos();
+      renderAdminDiagrams();
       renderAdminUsers();
     }
 
@@ -3544,7 +4727,599 @@
       }
     }
 
-    // --- 13C. CRUD AKUN ADMIN (SUPERADMIN) ---
+    // --- 13C. CRUD VIDEO EDUKASI (LINK YOUTUBE) ---
+    function renderAdminVideos() {
+      const tbody = document.getElementById('admin-videos-tbody');
+      const pagEl = document.getElementById('admin-videos-pagination');
+      if (!tbody) return;
+
+      const searchEl = document.getElementById('admin-video-search');
+      const keyword = (searchEl ? searchEl.value : '').trim().toLowerCase();
+
+      const allSorted = [...(state.adminVideos || [])]
+        .sort((a, b) => (Number(a.sort_order) || 9999) - (Number(b.sort_order) || 9999));
+
+      const filtered = keyword
+        ? allSorted.filter(v =>
+            String(v.title || '').toLowerCase().includes(keyword) ||
+            String(v.category || '').toLowerCase().includes(keyword) ||
+            String(v.youtube_id || '').toLowerCase().includes(keyword)
+          )
+        : allSorted;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 px-4 text-center text-[#4B5563]">${keyword ? `Tidak ada video dengan kata kunci "${escapeHtml(keyword)}".` : 'Belum ada video edukasi. Klik "+ Tambah Video" untuk memasukkan link YouTube.'}</td></tr>`;
+        if (pagEl) pagEl.classList.add('hidden');
+        return;
+      }
+
+      const totalPages = Math.ceil(filtered.length / state.adminVideoPageSize);
+      if (state.adminVideoPage > totalPages) state.adminVideoPage = totalPages;
+      if (state.adminVideoPage < 1) state.adminVideoPage = 1;
+
+      const start = (state.adminVideoPage - 1) * state.adminVideoPageSize;
+      const rows = filtered.slice(start, start + state.adminVideoPageSize);
+      const canReorder = !keyword && allSorted.length > 1;
+
+      tbody.innerHTML = rows.map(v => {
+        const globalIdx = allSorted.findIndex(item => item.video_id === v.video_id);
+        const ytId = v.youtube_id || extractYoutubeId(v.youtube_url);
+        const thumb = ytId ? getYoutubeThumbUrl(ytId) : '';
+        return `
+          <tr class="hover:bg-[#F8F9FA]">
+            <td class="py-3 px-4 whitespace-nowrap">
+              <div class="flex items-center gap-1">
+                <span class="font-mono text-xs font-bold text-[#0B1F3A] w-6">#${globalIdx + 1}</span>
+                <button type="button" onclick="moveVideoOrder('${escapeAttr(v.video_id)}', -1)" ${(!canReorder || globalIdx <= 0) ? 'disabled' : ''} title="Naikkan Urutan" class="w-7 h-7 rounded-lg bg-white border border-[#D1D5DB] text-xs font-bold text-[#0B1F3A] disabled:opacity-35 hover:border-[#EA580C]">↑</button>
+                <button type="button" onclick="moveVideoOrder('${escapeAttr(v.video_id)}', 1)" ${(!canReorder || globalIdx >= allSorted.length - 1) ? 'disabled' : ''} title="Turunkan Urutan" class="w-7 h-7 rounded-lg bg-white border border-[#D1D5DB] text-xs font-bold text-[#0B1F3A] disabled:opacity-35 hover:border-[#EA580C]">↓</button>
+              </div>
+            </td>
+            <td class="py-3 px-4">
+              <div class="flex items-center gap-3">
+                <div class="w-20 h-12 rounded-lg overflow-hidden bg-[#0B1F3A] border border-[#D1D5DB] shrink-0 flex items-center justify-center">
+                  ${thumb ? `<img src="${escapeAttr(thumb)}" alt="" class="w-full h-full object-cover" />` : `<span class="text-[10px] text-white font-mono">YT</span>`}
+                </div>
+                <div class="min-w-0">
+                  <p class="font-bold text-[#111827] truncate max-w-[260px]">${escapeHtml(v.title)}</p>
+                  <p class="text-[11px] text-[#4B5563]">${escapeHtml(v.category || 'Umum')}</p>
+                </div>
+              </div>
+            </td>
+            <td class="py-3 px-4 font-mono text-xs text-[#4B5563]">${escapeHtml(ytId || '-')}</td>
+            <td class="py-3 px-4">
+              <span class="px-2 py-0.5 rounded text-[11px] font-bold ${v.is_active !== false ? 'bg-[#DCFCE7] text-[#15803D]' : 'bg-[#E5E7EB] text-[#4B5563]'}">${v.is_active !== false ? 'Aktif' : 'Nonaktif'}</span>
+            </td>
+            <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
+              <button type="button" onclick="openVideoPlayerModal('${escapeAttr(v.video_id)}')" class="px-2.5 py-1.5 rounded-lg bg-[#E5E7EB] hover:bg-[#0B1F3A] hover:text-white text-[#0B1F3A] text-xs font-bold transition-colors">Putar</button>
+              <button type="button" onclick="openVideoModal('${escapeAttr(v.video_id)}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-[#D1D5DB] hover:border-[#EA580C] text-[#0B1F3A] text-xs font-bold">Edit</button>
+              <button type="button" onclick="deleteVideo('${escapeAttr(v.video_id)}')" class="px-2.5 py-1.5 rounded-lg bg-[#FEE2E2] hover:bg-[#B91C1C] text-[#B91C1C] hover:text-white text-xs font-bold transition-colors">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      renderPaginationUI(pagEl, state.adminVideoPage, totalPages, filtered.length, state.adminVideoPageSize, (newPage) => {
+        state.adminVideoPage = newPage;
+        renderAdminVideos();
+      });
+    }
+
+    async function moveVideoOrder(videoId, direction) {
+      const sorted = [...(state.adminVideos || [])]
+        .sort((a, b) => (Number(a.sort_order) || 9999) - (Number(b.sort_order) || 9999));
+      const idx = sorted.findIndex(item => item.video_id === videoId);
+      const targetIdx = idx + direction;
+      if (idx < 0 || targetIdx < 0 || targetIdx >= sorted.length) return;
+
+      const swapped = [...sorted];
+      const temp = swapped[idx];
+      swapped[idx] = swapped[targetIdx];
+      swapped[targetIdx] = temp;
+
+      const orders = swapped.map((item, i) => ({ video_id: item.video_id, sort_order: i + 1 }));
+      const orderMap = Object.fromEntries(orders.map(o => [o.video_id, o.sort_order]));
+
+      state.adminVideos = state.adminVideos.map(item =>
+        orderMap[item.video_id] !== undefined ? { ...item, sort_order: orderMap[item.video_id] } : item
+      );
+      renderAdminVideos();
+      syncPublicFromAdmin();
+
+      try {
+        const res = await gasPost({ action: 'reorderVideos', orders });
+        if (res && res.success) {
+          if (Array.isArray(res.data)) {
+            state.adminVideos = res.data;
+            renderAdminVideos();
+            syncPublicFromAdmin();
+          }
+          showToast('Urutan video diperbarui.', 'success');
+        } else {
+          showToast((res && res.error) || 'Gagal memperbarui urutan video.', 'error');
+        }
+      } catch (e) {
+        showToast('Gagal menyimpan urutan video ke server.', 'error');
+      }
+    }
+
+    function openVideoModal(videoId = null) {
+      document.getElementById('form-video').reset();
+      document.getElementById('vid-preview-iframe').src = 'about:blank';
+      document.getElementById('vid-preview-box').classList.add('hidden');
+      document.getElementById('vid-url-hint').textContent = 'Mendukung link YouTube reguler, youtu.be, embed, maupun Shorts.';
+      document.getElementById('vid-url-hint').className = 'text-[11px] text-[#4B5563] mt-1';
+
+      if (videoId) {
+        const v = (state.adminVideos || []).find(item => item.video_id === videoId);
+        if (!v) return;
+        document.getElementById('modal-video-title').textContent = 'Edit Video Edukasi';
+        document.getElementById('vid-id').value = v.video_id;
+        document.getElementById('vid-title').value = v.title || '';
+        document.getElementById('vid-category').value = v.category || '';
+        document.getElementById('vid-youtube-url').value = v.youtube_url || '';
+        document.getElementById('vid-description').value = v.description || '';
+        document.getElementById('vid-active').checked = v.is_active !== false;
+        updateAdminVideoPreview();
+      } else {
+        document.getElementById('modal-video-title').textContent = 'Tambah Video Edukasi';
+        document.getElementById('vid-id').value = '';
+        document.getElementById('vid-active').checked = true;
+      }
+
+      openModal('modal-video');
+    }
+
+    function closeVideoFormModal() {
+      const ifr = document.getElementById('vid-preview-iframe');
+      if (ifr) ifr.src = 'about:blank';
+      closeModal('modal-video');
+    }
+
+    function updateAdminVideoPreview() {
+      const rawUrl = document.getElementById('vid-youtube-url').value.trim();
+      const box = document.getElementById('vid-preview-box');
+      const ifr = document.getElementById('vid-preview-iframe');
+      const hint = document.getElementById('vid-url-hint');
+      const idLabel = document.getElementById('vid-detected-id');
+
+      if (!rawUrl) {
+        ifr.src = 'about:blank';
+        box.classList.add('hidden');
+        hint.textContent = 'Mendukung link YouTube reguler, youtu.be, embed, maupun Shorts.';
+        hint.className = 'text-[11px] text-[#4B5563] mt-1';
+        return;
+      }
+
+      const ytId = extractYoutubeId(rawUrl);
+      if (!ytId) {
+        ifr.src = 'about:blank';
+        box.classList.add('hidden');
+        hint.textContent = 'Link belum dikenali sebagai URL video YouTube yang valid.';
+        hint.className = 'text-[11px] font-semibold text-[#B91C1C] mt-1';
+        return;
+      }
+
+      hint.textContent = 'Link YouTube valid. Video siap diputar langsung di website.';
+      hint.className = 'text-[11px] font-semibold text-[#15803D] mt-1';
+      idLabel.textContent = `ID: ${ytId}`;
+      const embedUrl = getYoutubeEmbedUrl(ytId, false);
+      if (ifr.src !== embedUrl) {
+        ifr.src = embedUrl;
+      }
+      box.classList.remove('hidden');
+    }
+
+    async function submitVideoForm(e) {
+      e.preventDefault();
+      const title = document.getElementById('vid-title').value.trim();
+      const youtubeUrl = document.getElementById('vid-youtube-url').value.trim();
+      const ytId = extractYoutubeId(youtubeUrl);
+
+      if (!ytId) {
+        showToast('Masukkan link video YouTube yang valid.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-video-save');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      try {
+        const videoId = document.getElementById('vid-id').value.trim();
+        const payloadVideo = {
+          video_id: videoId || undefined,
+          title,
+          category: document.getElementById('vid-category').value.trim() || 'Umum',
+          youtube_url: youtubeUrl,
+          youtube_id: ytId,
+          description: document.getElementById('vid-description').value.trim(),
+          is_active: document.getElementById('vid-active').checked
+        };
+
+        const res = await gasPost({
+          action: videoId ? 'updateVideo' : 'createVideo',
+          video: payloadVideo
+        });
+
+        if (!res || !res.success) {
+          throw new Error((res && res.error) || 'Gagal menyimpan video.');
+        }
+
+        state.adminVideos = res.data || [];
+        renderAdminVideos();
+        syncPublicFromAdmin();
+        closeVideoFormModal();
+        showToast('Video edukasi berhasil disimpan.', 'success');
+      } catch (err) {
+        showToast(err.message || 'Gagal menyimpan video edukasi.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Video';
+      }
+    }
+
+    async function deleteVideo(videoId) {
+      const ok = await showConfirm('Hapus Video Edukasi', 'Data video YouTube ini akan dihapus dari portal. Lanjutkan?');
+      if (!ok) return;
+      try {
+        const res = await gasPost({ action: 'deleteVideo', video_id: videoId });
+        if (res && res.success) {
+          state.adminVideos = res.data || [];
+          renderAdminVideos();
+          syncPublicFromAdmin();
+          showToast('Video berhasil dihapus.', 'success');
+        } else {
+          showToast((res && res.error) || 'Gagal menghapus video.', 'error');
+        }
+      } catch (e) {
+        showToast('Gagal menghapus video.', 'error');
+      }
+    }
+
+    // --- 13D. CRUD WIRING DIAGRAM & P&ID DIAGRAM (FILE PDF) ---
+    function renderAdminDiagramTypeTabs() {
+      const tabsEl = document.getElementById('admin-diagram-type-tabs');
+      if (!tabsEl) return;
+
+      const types = [
+        { id: 'wiring', name: 'Wiring Diagram' },
+        { id: 'pid', name: 'P&ID Diagram' }
+      ];
+
+      tabsEl.innerHTML = types.map(t => {
+        const count = (state.adminDiagrams || []).filter(d => d.diagram_type === t.id).length;
+        const active = state.adminDiagramTypeTab === t.id;
+        return `
+          <button
+            type="button"
+            onclick="switchAdminDiagramTypeTab('${t.id}')"
+            class="min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 border flex items-center gap-2 transition-colors ${active ? 'bg-[#EA580C] text-white border-[#EA580C] shadow-sm' : 'bg-white text-[#4B5563] border-[#D1D5DB] hover:border-[#EA580C] hover:text-[#0B1F3A]'}"
+          >
+            <span>${escapeHtml(t.name)}</span>
+            <span class="font-mono text-[10px] px-1.5 py-0.5 rounded-md ${active ? 'bg-white/20 text-white' : 'bg-[#E5E7EB] text-[#0B1F3A]'}">${count}</span>
+          </button>
+        `;
+      }).join('');
+
+      const addBtn = document.getElementById('btn-add-diagram');
+      if (addBtn) {
+        addBtn.textContent = state.adminDiagramTypeTab === 'pid'
+          ? '+ Tambah P&ID Diagram'
+          : '+ Tambah Wiring Diagram';
+      }
+    }
+
+    function switchAdminDiagramTypeTab(typeId) {
+      state.adminDiagramTypeTab = typeId === 'pid' ? 'pid' : 'wiring';
+      state.adminDiagramPage = 1;
+      const searchEl = document.getElementById('admin-diagram-search');
+      if (searchEl) searchEl.value = '';
+      renderAdminDiagrams();
+    }
+
+    function renderAdminDiagrams() {
+      renderAdminDiagramTypeTabs();
+
+      const tbody = document.getElementById('admin-diagrams-tbody');
+      const pagEl = document.getElementById('admin-diagrams-pagination');
+      if (!tbody) return;
+
+      const searchEl = document.getElementById('admin-diagram-search');
+      const keyword = (searchEl ? searchEl.value : '').trim().toLowerCase();
+      const typeLabel = state.adminDiagramTypeTab === 'pid' ? 'P&ID Diagram' : 'Wiring Diagram';
+
+      const typeItems = (state.adminDiagrams || [])
+        .filter(d => d.diagram_type === state.adminDiagramTypeTab)
+        .sort((a, b) => (Number(a.sort_order) || 9999) - (Number(b.sort_order) || 9999));
+
+      const filtered = keyword
+        ? typeItems.filter(d =>
+            String(d.title || '').toLowerCase().includes(keyword) ||
+            String(d.category || '').toLowerCase().includes(keyword) ||
+            String(d.doc_code || '').toLowerCase().includes(keyword) ||
+            String(d.drive_file_name || '').toLowerCase().includes(keyword)
+          )
+        : typeItems;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 px-4 text-center text-[#4B5563]">${keyword ? `Tidak ditemukan dokumen ${escapeHtml(typeLabel)} dengan kata kunci "${escapeHtml(keyword)}".` : `Belum ada dokumen ${escapeHtml(typeLabel)}. Klik tombol "+ Tambah ${escapeHtml(typeLabel)}" untuk mengunggah file PDF.`}</td></tr>`;
+        if (pagEl) pagEl.classList.add('hidden');
+        return;
+      }
+
+      const totalPages = Math.ceil(filtered.length / state.adminDiagramPageSize);
+      if (state.adminDiagramPage > totalPages) state.adminDiagramPage = totalPages;
+      if (state.adminDiagramPage < 1) state.adminDiagramPage = 1;
+
+      const start = (state.adminDiagramPage - 1) * state.adminDiagramPageSize;
+      const rows = filtered.slice(start, start + state.adminDiagramPageSize);
+      const canReorder = !keyword && typeItems.length > 1;
+
+      tbody.innerHTML = rows.map(d => {
+        const globalIdx = typeItems.findIndex(item => item.diagram_id === d.diagram_id);
+        return `
+          <tr class="hover:bg-[#F8F9FA]">
+            <td class="py-3 px-4 whitespace-nowrap">
+              <div class="flex items-center gap-1">
+                <span class="font-mono text-xs font-bold text-[#0B1F3A] w-6">#${globalIdx + 1}</span>
+                <button type="button" onclick="moveDiagramOrder('${escapeAttr(d.diagram_id)}', -1)" ${(!canReorder || globalIdx <= 0) ? 'disabled' : ''} title="Naikkan Urutan" class="w-7 h-7 rounded-lg bg-white border border-[#D1D5DB] text-xs font-bold text-[#0B1F3A] disabled:opacity-35 hover:border-[#EA580C]">↑</button>
+                <button type="button" onclick="moveDiagramOrder('${escapeAttr(d.diagram_id)}', 1)" ${(!canReorder || globalIdx >= typeItems.length - 1) ? 'disabled' : ''} title="Turunkan Urutan" class="w-7 h-7 rounded-lg bg-white border border-[#D1D5DB] text-xs font-bold text-[#0B1F3A] disabled:opacity-35 hover:border-[#EA580C]">↓</button>
+              </div>
+            </td>
+            <td class="py-3 px-4">
+              <div class="flex items-center gap-1.5 flex-wrap mb-0.5">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#E5E7EB] text-[#0B1F3A]">${escapeHtml(d.category || 'Umum')}</span>
+                ${d.doc_code ? `<span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-[#FFF7ED] text-[#9A3412] border border-[#FDBA74]">${escapeHtml(d.doc_code)}</span>` : ''}
+              </div>
+              <p class="font-bold text-[#111827]">${escapeHtml(d.title)}</p>
+            </td>
+            <td class="py-3 px-4 font-mono text-[11px] text-[#4B5563] max-w-[180px] truncate" title="${escapeAttr(d.drive_file_name || '')}">
+              ${escapeHtml(d.drive_file_name || d.drive_file_id || '-')}
+            </td>
+            <td class="py-3 px-4">
+              <span class="px-2 py-0.5 rounded text-[11px] font-bold ${d.is_active !== false ? 'bg-[#DCFCE7] text-[#15803D]' : 'bg-[#E5E7EB] text-[#4B5563]'}">${d.is_active !== false ? 'Aktif' : 'Nonaktif'}</span>
+            </td>
+            <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
+              <button type="button" onclick="openDiagramPdfPreview('${escapeAttr(d.diagram_id)}')" class="px-2.5 py-1.5 rounded-lg bg-[#E5E7EB] hover:bg-[#0B1F3A] hover:text-white text-[#0B1F3A] text-xs font-bold transition-colors">Preview</button>
+              <button type="button" onclick="downloadDiagramPdf('${escapeAttr(d.diagram_id)}', this)" class="px-2.5 py-1.5 rounded-lg bg-white border border-[#D1D5DB] hover:border-[#EA580C] text-[#0B1F3A] text-xs font-bold">Unduh</button>
+              <button type="button" onclick="openDiagramModal('${escapeAttr(d.diagram_id)}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-[#D1D5DB] hover:border-[#EA580C] text-[#0B1F3A] text-xs font-bold">Edit</button>
+              <button type="button" onclick="deleteDiagram('${escapeAttr(d.diagram_id)}')" class="px-2.5 py-1.5 rounded-lg bg-[#FEE2E2] hover:bg-[#B91C1C] text-[#B91C1C] hover:text-white text-xs font-bold transition-colors">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      renderPaginationUI(pagEl, state.adminDiagramPage, totalPages, filtered.length, state.adminDiagramPageSize, (newPage) => {
+        state.adminDiagramPage = newPage;
+        renderAdminDiagrams();
+      });
+    }
+
+    async function moveDiagramOrder(diagramId, direction) {
+      const typeItems = (state.adminDiagrams || [])
+        .filter(d => d.diagram_type === state.adminDiagramTypeTab)
+        .sort((a, b) => (Number(a.sort_order) || 9999) - (Number(b.sort_order) || 9999));
+
+      const idx = typeItems.findIndex(item => item.diagram_id === diagramId);
+      const targetIdx = idx + direction;
+      if (idx < 0 || targetIdx < 0 || targetIdx >= typeItems.length) return;
+
+      const swapped = [...typeItems];
+      const temp = swapped[idx];
+      swapped[idx] = swapped[targetIdx];
+      swapped[targetIdx] = temp;
+
+      const orders = swapped.map((item, i) => ({ diagram_id: item.diagram_id, sort_order: i + 1 }));
+      const orderMap = Object.fromEntries(orders.map(o => [o.diagram_id, o.sort_order]));
+
+      state.adminDiagrams = state.adminDiagrams.map(item =>
+        orderMap[item.diagram_id] !== undefined ? { ...item, sort_order: orderMap[item.diagram_id] } : item
+      );
+      renderAdminDiagrams();
+      syncPublicFromAdmin();
+
+      try {
+        const res = await gasPost({ action: 'reorderDiagrams', orders });
+        if (res && res.success) {
+          if (Array.isArray(res.data)) {
+            state.adminDiagrams = res.data;
+            renderAdminDiagrams();
+            syncPublicFromAdmin();
+          }
+          showToast('Urutan dokumen diagram diperbarui.', 'success');
+        } else {
+          showToast((res && res.error) || 'Gagal memperbarui urutan diagram.', 'error');
+        }
+      } catch (e) {
+        showToast('Gagal menyimpan urutan diagram ke server.', 'error');
+      }
+    }
+
+    function clearPendingDiagramLocalFile() {
+      state.pendingDiagramFile = null;
+      if (state.pendingDiagramBlobUrl) {
+        try { URL.revokeObjectURL(state.pendingDiagramBlobUrl); } catch (e) {}
+        state.pendingDiagramBlobUrl = null;
+      }
+      const btnPrev = document.getElementById('btn-diag-local-preview');
+      if (btnPrev) btnPrev.classList.add('hidden');
+    }
+
+    function openDiagramModal(diagramId = null) {
+      clearPendingDiagramLocalFile();
+      document.getElementById('form-diagram').reset();
+
+      if (diagramId) {
+        const d = (state.adminDiagrams || []).find(item => item.diagram_id === diagramId);
+        if (!d) return;
+        document.getElementById('modal-diagram-title').textContent = 'Edit Dokumen Diagram (PDF)';
+        document.getElementById('diag-id').value = d.diagram_id;
+        document.getElementById('diag-type').value = d.diagram_type === 'pid' ? 'pid' : 'wiring';
+        document.getElementById('diag-title').value = d.title || '';
+        document.getElementById('diag-category').value = d.category || '';
+        document.getElementById('diag-doc-code').value = d.doc_code || '';
+        document.getElementById('diag-description').value = d.description || '';
+        document.getElementById('diag-drive-file-id').value = d.drive_file_id || '';
+        document.getElementById('diag-drive-file-name').value = d.drive_file_name || '';
+        document.getElementById('diag-active').checked = d.is_active !== false;
+        document.getElementById('diag-file-status').textContent = d.drive_file_id
+          ? `Terpasang: ${d.drive_file_name || d.drive_file_id}`
+          : 'Belum ada file PDF dipilih';
+      } else {
+        const isPid = state.adminDiagramTypeTab === 'pid';
+        document.getElementById('modal-diagram-title').textContent = isPid
+          ? 'Tambah Dokumen P&ID Diagram'
+          : 'Tambah Dokumen Wiring Diagram';
+        document.getElementById('diag-id').value = '';
+        document.getElementById('diag-type').value = isPid ? 'pid' : 'wiring';
+        document.getElementById('diag-drive-file-id').value = '';
+        document.getElementById('diag-drive-file-name').value = '';
+        document.getElementById('diag-active').checked = true;
+        document.getElementById('diag-file-status').textContent = 'Belum ada file PDF dipilih';
+      }
+
+      openModal('modal-diagram');
+    }
+
+    function closeDiagramFormModal() {
+      clearPendingDiagramLocalFile();
+      closeModal('modal-diagram');
+    }
+
+    function handleDiagramFileSelect(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+      if (!isPdf) {
+        e.target.value = '';
+        showToast('Format file wajib berupa PDF (.pdf).', 'error');
+        return;
+      }
+
+      if (state.pendingDiagramBlobUrl) {
+        try { URL.revokeObjectURL(state.pendingDiagramBlobUrl); } catch (err) {}
+      }
+      state.pendingDiagramFile = file;
+      state.pendingDiagramBlobUrl = URL.createObjectURL(file);
+
+      const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+      document.getElementById('diag-file-status').textContent = `Siap unggah: ${file.name} (${sizeMb} MB)`;
+      document.getElementById('btn-diag-local-preview').classList.remove('hidden');
+    }
+
+    function previewPendingDiagramFile() {
+      if (!state.pendingDiagramFile || !state.pendingDiagramBlobUrl) return;
+      const diagType = document.getElementById('diag-type').value;
+      const title = document.getElementById('diag-title').value.trim() || state.pendingDiagramFile.name;
+      openPdfPreviewWithConfig({
+        diagramId: null,
+        title,
+        badge: diagType === 'pid' ? 'Pratinjau Lokal P&ID' : 'Pratinjau Lokal Wiring',
+        docCode: document.getElementById('diag-doc-code').value.trim(),
+        driveFileId: '',
+        fileName: state.pendingDiagramFile.name,
+        localBlobUrl: state.pendingDiagramBlobUrl,
+        engine: 'local'
+      });
+    }
+
+    async function submitDiagramForm(e) {
+      e.preventDefault();
+      const diagramId = document.getElementById('diag-id').value.trim();
+      const diagramType = document.getElementById('diag-type').value === 'pid' ? 'pid' : 'wiring';
+      const title = document.getElementById('diag-title').value.trim();
+      let driveFileId = document.getElementById('diag-drive-file-id').value.trim();
+      let driveFileName = document.getElementById('diag-drive-file-name').value.trim();
+
+      if (!driveFileId && !state.pendingDiagramFile) {
+        showToast('Silakan pilih file PDF diagram terlebih dahulu.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-diagram-save');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      try {
+        if (state.pendingDiagramFile) {
+          btn.textContent = 'Mengunggah PDF ke Drive...';
+          const b64 = await fileToBase64(state.pendingDiagramFile);
+          const upRes = await gasPost({
+            action: 'uploadDiagramPdf',
+            diagram_type: diagramType,
+            base64: b64,
+            fileName: state.pendingDiagramFile.name,
+            mimeType: 'application/pdf',
+            oldFileId: driveFileId
+          });
+          if (!upRes || !upRes.success) {
+            throw new Error((upRes && upRes.error) || 'Gagal mengunggah file PDF ke Google Drive.');
+          }
+          driveFileId = upRes.drive_file_id;
+          driveFileName = upRes.drive_file_name;
+
+          // Simpan salinan lokal ke IndexedDB agar preview/download berikutnya instan
+          try {
+            const buf = await state.pendingDiagramFile.arrayBuffer();
+            idbCache.set('pdf_doc_' + driveFileId, { fileName: driveFileName, arrayBuffer: buf });
+          } catch (cacheErr) {}
+        }
+
+        btn.textContent = 'Menyimpan dokumen...';
+        const payloadDiagram = {
+          diagram_id: diagramId || undefined,
+          diagram_type: diagramType,
+          title,
+          category: document.getElementById('diag-category').value.trim() || 'Umum',
+          doc_code: document.getElementById('diag-doc-code').value.trim(),
+          description: document.getElementById('diag-description').value.trim(),
+          drive_file_id: driveFileId,
+          drive_file_name: driveFileName,
+          is_active: document.getElementById('diag-active').checked
+        };
+
+        const res = await gasPost({
+          action: diagramId ? 'updateDiagram' : 'createDiagram',
+          diagram: payloadDiagram
+        });
+
+        if (!res || !res.success) {
+          throw new Error((res && res.error) || 'Gagal menyimpan data diagram.');
+        }
+
+        state.adminDiagrams = res.data || [];
+        state.adminDiagramTypeTab = diagramType;
+        renderAdminDiagrams();
+        syncPublicFromAdmin();
+        closeDiagramFormModal();
+        showToast('Dokumen diagram PDF berhasil disimpan.', 'success');
+      } catch (err) {
+        showToast(err.message || 'Gagal menyimpan dokumen diagram.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Diagram';
+      }
+    }
+
+    async function deleteDiagram(diagramId) {
+      const ok = await showConfirm('Hapus Dokumen Diagram', 'Dokumen ini beserta file PDF-nya di Google Drive akan dihapus. Lanjutkan?');
+      if (!ok) return;
+      try {
+        const res = await gasPost({ action: 'deleteDiagram', diagram_id: diagramId });
+        if (res && res.success) {
+          state.adminDiagrams = res.data || [];
+          renderAdminDiagrams();
+          syncPublicFromAdmin();
+          showToast('Dokumen diagram berhasil dihapus.', 'success');
+        } else {
+          showToast((res && res.error) || 'Gagal menghapus dokumen diagram.', 'error');
+        }
+      } catch (e) {
+        showToast('Gagal menghapus dokumen diagram.', 'error');
+      }
+    }
+
+    // --- 13E. CRUD AKUN ADMIN (SUPERADMIN) ---
     function renderAdminUsers() {
       const tbody = document.getElementById('admin-users-tbody');
       if (!tbody) return;
@@ -3664,6 +5439,13 @@
           renderLocationEquipmentCards();
         });
       }
+      const mediaSearch = document.getElementById('media-search-input');
+      if (mediaSearch) {
+        mediaSearch.addEventListener('input', () => {
+          state.mediaPage = 1;
+          renderMediaItems();
+        });
+      }
       const adminSearch = document.getElementById('admin-eq-search');
       if (adminSearch) {
         adminSearch.addEventListener('input', () => {
@@ -3671,6 +5453,64 @@
           renderAdminEquipment();
         });
       }
+      const adminVidSearch = document.getElementById('admin-video-search');
+      if (adminVidSearch) {
+        adminVidSearch.addEventListener('input', () => {
+          state.adminVideoPage = 1;
+          renderAdminVideos();
+        });
+      }
+      const adminDiagSearch = document.getElementById('admin-diagram-search');
+      if (adminDiagSearch) {
+        adminDiagSearch.addEventListener('input', () => {
+          state.adminDiagramPage = 1;
+          renderAdminDiagrams();
+        });
+      }
+    }
+
+    function setupGlobalModalKeyboardListener() {
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        const confirmModal = document.getElementById('modal-confirm');
+        if (confirmModal && !confirmModal.classList.contains('hidden')) {
+          resolveConfirm(false);
+          return;
+        }
+        const pdfModal = document.getElementById('modal-pdf-preview');
+        if (pdfModal && !pdfModal.classList.contains('hidden')) {
+          closePdfPreviewModal();
+          return;
+        }
+        const vpModal = document.getElementById('modal-video-player');
+        if (vpModal && !vpModal.classList.contains('hidden')) {
+          closeVideoPlayerModal();
+          return;
+        }
+        const vidFormModal = document.getElementById('modal-video');
+        if (vidFormModal && !vidFormModal.classList.contains('hidden')) {
+          closeVideoFormModal();
+          return;
+        }
+        const diagFormModal = document.getElementById('modal-diagram');
+        if (diagFormModal && !diagFormModal.classList.contains('hidden')) {
+          closeDiagramFormModal();
+          return;
+        }
+        ['modal-equipment', 'modal-banner', 'modal-admin-user', 'modal-login', 'modal-info'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el && !el.classList.contains('hidden')) {
+            closeModal(id);
+          }
+        });
+      });
+    }
+
+    function slugifyClient(text) {
+      return String(text || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'diagram';
     }
 
     function openInfoModal() { openModal('modal-info'); }
